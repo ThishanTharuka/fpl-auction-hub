@@ -136,6 +136,47 @@ describe("reconcileDailyPriceSnapshot", () => {
     });
   });
 
+  it("keeps a rollover move through later same-day syncs", () => {
+    // 01:53 UK: first sync of the 22nd sees the overnight +0.1m.
+    const rolledOver = reconcileDailyPriceSnapshot(
+      [{ id: 1, now_cost: 52 }],
+      snapshot({
+        date: "2026-10-21",
+        baselinePrices: { "1": 50 },
+        todayChanges: { "1": 1 },
+        history: { "2026-10-21": { "1": 1 } },
+      }),
+      "2026-10-22",
+    );
+    expect(rolledOver.snapshot.todayChanges).toEqual({ "1": 1 });
+
+    // 13:07 UK: nothing moved since, so the day's change must survive.
+    const later = reconcileDailyPriceSnapshot(
+      [{ id: 1, now_cost: 52 }],
+      rolledOver.snapshot,
+      "2026-10-22",
+    );
+
+    expect(later.changesMap.get(1)).toBe(1);
+    expect(later.snapshot.todayChanges).toEqual({ "1": 1 });
+    expect(later.snapshot.history?.["2026-10-22"]).toEqual({ "1": 1 });
+  });
+
+  it("starts the new day's baseline at the previous day's closing prices", () => {
+    const result = reconcileDailyPriceSnapshot(
+      [{ id: 1, now_cost: 52 }, { id: 3, now_cost: 45 }],
+      snapshot({
+        date: "2026-10-21",
+        baselinePrices: { "1": 50 },
+        todayChanges: { "1": 1 },
+      }),
+      "2026-10-22",
+    );
+
+    // Player 1 closed the 21st at 51; player 3 is new, so it starts at its current price.
+    expect(result.snapshot.baselinePrices).toEqual({ "1": 51, "3": 45 });
+  });
+
   it("attributes a multi-day gap to the current day only", () => {
     const result = reconcileDailyPriceSnapshot(
       [{ id: 1, now_cost: 54 }],
