@@ -213,12 +213,21 @@ export function reconcileDailyPriceSnapshot(
 
   for (const el of elements) {
     const key = el.id.toString();
-    baselinePrices[key] = el.now_cost;
-
     const baselineCost = baseline[key];
-    if (baselineCost === undefined) continue;
 
-    const diff = el.now_cost - baselineCost - (alreadyCredited[key] ?? 0);
+    if (baselineCost === undefined) {
+      // New player: no history to attribute, so start tracking from now.
+      baselinePrices[key] = el.now_cost;
+      continue;
+    }
+
+    // The new day starts from the previous day's closing price, not from
+    // `now_cost`: moves credited below must stay visible to later same-day
+    // syncs, which recompute the day as `now_cost - baseline`.
+    const previousClose = baselineCost + (alreadyCredited[key] ?? 0);
+    baselinePrices[key] = previousClose;
+
+    const diff = el.now_cost - previousClose;
     if (diff !== 0) {
       todayChanges[key] = diff;
       changesMap.set(el.id, diff);

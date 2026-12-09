@@ -1,7 +1,11 @@
 <!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
 <!-- END:nextjs-agent-rules -->
 
 # FPL Auction Hub
@@ -16,10 +20,18 @@ This version has breaking changes — APIs, conventions, and file structure may 
 | `npm run lint:fix` | Auto-fix lint |
 | `npm test` | Vitest (node env, `globals: true`, `@/*` alias); default include — `*.test.ts` / `*.spec.ts` |
 | `npm run test:watch` | Vitest watch mode |
+| `npx vitest run lib/__tests__/knockout.test.ts` | Single test file (add `-t "name"` to filter by test name) |
+| `npm run build` | Production build |
 
 Pre-commit order: `npm run type-check && npm run lint`. CI: `npm ci --include=optional && npm run type-check && npm run lint && npm test` (verify job), then `npx semantic-release` on push to `master`. Conventional commits required.
 
 CI quirk: `ci.yml` AND `release.yml` both trigger on push to `master` and both run verify + `npx semantic-release`; `discord.yml` only posts webhooks. Duplicate verify/release runs are expected — don't "fix" them.
+
+Scheduled jobs: `daily-price-sync.yml` POSTs `/api/fpl/daily-prices/sync` hourly (on purpose: a missed run merges days in the price history), and `vercel.json` also has a daily cron on the same route. Cron-style routes (`daily-prices/sync`, `tournaments/auto-score`) check `Authorization: Bearer $CRON_SECRET` only when `CRON_SECRET` is set.
+
+Env vars (see `.env.example`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `CRON_SECRET`.
+
+Other docs: `DESIGN.md` (design tokens and visual language, read before UI work), `PRODUCT.md` (users and product intent), `CONTRIBUTING.md`.
 
 Node 24 (`.nvmrc`). Install with `npm ci --include=optional` (`@emnapi/runtime` + `@emnapi/core` are optional deps required at runtime).
 
@@ -32,6 +44,10 @@ Node 24 (`.nvmrc`). Install with `npm ci --include=optional` (`@emnapi/runtime` 
 | `@/lib/supabase-server` (`createServerClient`) | Yes | RLS reads in Server Components |
 
 Rule: if the write hits an RLS policy, use `supabase-browser`.
+
+## Local Supabase (development)
+
+Development runs against a local stack (`supabase start`, Docker), never the hosted project, which is production only. Ports are shifted to 553xx in `supabase/config.toml` so the stack can run alongside other local Supabase projects: API `127.0.0.1:55321`, DB `55322`, Studio `55323`. `.env.development.local` (gitignored) points `next dev` at it and overrides `.env.local`. `supabase/seed.sql` restores the hosted API-role grants (anon/authenticated/service_role) that newer local Postgres images don't add by default; without it every PostgREST call fails with "permission denied". `supabase db reset` wipes local data (migrations + seed only).
 
 ## Supabase free tier constraints
 
@@ -68,6 +84,11 @@ Replaces `next: { revalidate }` (Vercel free tier drops >2MB; FPL bootstrap ~2.6
   - `round-robin.ts`: Berger / circle algorithm for single and double round-robin schedules.
   - `parser.ts`: parses raw pasted text fixtures and fuzzy-matches team names to the roster.
   - `standings.ts`: computes group tables (MP, W, D, L, GF, GA, GD, Points) with tiebreakers.
+  - `schedule.ts`: builds fixture drafts and brackets from a `CompetitionConfig`.
+  - `chips.ts`: FPL chip handling (`active_chip` from the picks endpoint) per competition config.
+  - `api.ts`: shared helpers for the `/api/tournaments/*` route handlers (auth'd server client, JSON responses).
+  - `types.ts`: shared domain types (`CompetitionConfig`, `FixtureDraft`, brackets).
+- **Hooks**: auction chat lives in `hooks/use-chat.ts` and `hooks/use-chat-read-sync.ts`.
 - **FPL Live vs Finalized Scoring**:
   - During live gameweeks (`finished: false`, `data_checked: false`), FPL's `entry_history.points` in `/api/entry/{id}/event/{gw}/picks/` is snapshotted in batch cycles and may lag behind live match element sums on the FPL mobile app until the gameweek is finalized or updated overnight.
 - **Fixture Breakdown Route**:
