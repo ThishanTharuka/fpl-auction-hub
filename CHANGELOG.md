@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.35.1](https://github.com/ThishanTharuka/fpl-auction-hub/compare/v1.35.0...v1.35.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** apply npm audit fix ([0a579a1](https://github.com/ThishanTharuka/fpl-auction-hub/commit/0a579a16a261635cb6f6ff11314810688c7fba19))
+* **deps:** upgrade dependencies and repair lockfile for CI ([99dacc7](https://github.com/ThishanTharuka/fpl-auction-hub/commit/99dacc71df9093d1842efd4ed68577e8ab4b9a07))
+* **insights:** keep daily price changes after later same-day syncs ([e22ede7](https://github.com/ThishanTharuka/fpl-auction-hub/commit/e22ede74818acd3e202909727625355048b7c394))
+
 # [1.35.0](https://github.com/ThishanTharuka/fpl-auction-hub/compare/v1.34.1...v1.35.0) (2026-11-10)
 
 
