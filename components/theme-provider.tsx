@@ -19,10 +19,7 @@ interface ThemeProviderProps {
   defaultTheme?: Theme;
 }
 
-export function ThemeProvider({
-  children,
-  defaultTheme = "dark",
-}: ThemeProviderProps) {
+export function ThemeProvider({ children, defaultTheme = "dark" }: ThemeProviderProps) {
   const [theme, setThemeState] = useState<Theme>(() => {
     if (typeof window === "undefined") return defaultTheme;
     try {
@@ -49,8 +46,7 @@ export function ThemeProvider({
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
     const syncTheme = () => {
-      const active =
-        theme === "system" ? (mediaQuery.matches ? "dark" : "light") : theme;
+      const active = theme === "system" ? (mediaQuery.matches ? "dark" : "light") : theme;
 
       setResolvedTheme(active);
 
@@ -95,11 +91,7 @@ export function ThemeProvider({
     [theme, resolvedTheme],
   );
 
-  return (
-    <ThemeContext.Provider value={value}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {

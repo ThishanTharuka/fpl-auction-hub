@@ -16,10 +16,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { useServerClock } from "@/lib/use-server-clock";
 import { buildStats, metricTone } from "@/components/player-stats-bar";
 import type { EnrichedPlayer } from "@/lib/fpl-types";
-import type {
-  RealtimeChannel,
-  RealtimePostgresChangesPayload,
-} from "@supabase/supabase-js";
+import type { RealtimeChannel, RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 import type {
   SpectateLeague,
   SpectateNomination,
@@ -69,15 +66,11 @@ function normalizeNomination(raw: Record<string, unknown>): SpectateNomination {
     ...(raw as unknown as SpectateNomination),
     starting_price: Number(raw.starting_price),
     current_bid: Number(raw.current_bid),
-    current_bidder_id:
-      typeof raw.current_bidder_id === "string" ? raw.current_bidder_id : null,
+    current_bidder_id: typeof raw.current_bidder_id === "string" ? raw.current_bidder_id : null,
     current_bidder_name:
-      typeof raw.current_bidder_name === "string"
-        ? raw.current_bidder_name
-        : null,
+      typeof raw.current_bidder_name === "string" ? raw.current_bidder_name : null,
     is_paused: Boolean(raw.is_paused),
-    paused_seconds:
-      typeof raw.paused_seconds === "number" ? raw.paused_seconds : null,
+    paused_seconds: typeof raw.paused_seconds === "number" ? raw.paused_seconds : null,
   };
 }
 
@@ -91,7 +84,6 @@ function dedupeBids(bids: SpectateBid[]): SpectateBid[] {
   }
   return unique;
 }
-
 
 export function SpectateContent({
   league,
@@ -111,9 +103,7 @@ export function SpectateContent({
   const serverClock = useServerClock();
   const reduceMotion = useReducedMotion();
 
-  const [nomination, setNomination] = useState<SpectateNomination | null>(
-    initialNomination,
-  );
+  const [nomination, setNomination] = useState<SpectateNomination | null>(initialNomination);
   const [strike, setStrike] = useState<StrikeState | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [results, setResults] = useState<SpectateResult[]>(initialResults);
@@ -135,16 +125,12 @@ export function SpectateContent({
       const meta = u.user_metadata as Record<string, unknown> | undefined;
       setSpectator({
         id: u.id,
-        name:
-          `Viewer - ${meta?.display_name ?? meta?.["full_name"] ?? u.email ?? "Unknown"}`,
+        name: `Viewer - ${meta?.display_name ?? meta?.["full_name"] ?? u.email ?? "Unknown"}`,
       });
     });
   }, [supabase]);
 
-  const fplMap = useMemo(
-    () => new Map(initialPlayers.map((p) => [p.id, p])),
-    [initialPlayers],
-  );
+  const fplMap = useMemo(() => new Map(initialPlayers.map((p) => [p.id, p])), [initialPlayers]);
   const participantsById = useMemo(
     () => new Map(initialParticipants.map((p) => [p.id, p])),
     [initialParticipants],
@@ -177,9 +163,7 @@ export function SpectateContent({
   const loadAllResults = useCallback(async () => {
     const { data } = await supabase
       .from("auction_results")
-      .select(
-        "fpl_player_id,participant_id,price_paid,position_slot,player_name,player_team",
-      )
+      .select("fpl_player_id,participant_id,price_paid,position_slot,player_name,player_team")
       .eq("league_id", id)
       .order("created_at", { ascending: false });
     if (data) setResults(data as SpectateResult[]);
@@ -198,9 +182,7 @@ export function SpectateContent({
           filter: `league_id=eq.${id}`,
         },
         (payload: RealtimePostgresChangesPayload<SpectateNomination>) => {
-          const row = normalizeNomination(
-            payload.new as Record<string, unknown>,
-          );
+          const row = normalizeNomination(payload.new as Record<string, unknown>);
 
           if (row.status === "open") {
             setNomination(row);
@@ -209,11 +191,7 @@ export function SpectateContent({
             return;
           }
 
-          if (
-            row.status === "sold" ||
-            row.status === "unsold" ||
-            row.status === "cancelled"
-          ) {
+          if (row.status === "sold" || row.status === "unsold" || row.status === "cancelled") {
             const player = fplMap.get(row.fpl_player_id);
             const winner = row.current_bidder_id
               ? participantsById.get(row.current_bidder_id)
@@ -261,9 +239,7 @@ export function SpectateContent({
             const r = payload.new as SpectateResult;
             setResults((prev) =>
               prev.some(
-                (x) =>
-                  x.fpl_player_id === r.fpl_player_id &&
-                  x.participant_id === r.participant_id,
+                (x) => x.fpl_player_id === r.fpl_player_id && x.participant_id === r.participant_id,
               )
                 ? prev
                 : [r, ...prev],
@@ -311,8 +287,7 @@ export function SpectateContent({
               ? {
                   ...prev,
                   current_bid: bid.amount,
-                  current_bidder_id:
-                    bid.participant_id ?? prev.current_bidder_id,
+                  current_bidder_id: bid.participant_id ?? prev.current_bidder_id,
                   current_bidder_name: bid.participant_name,
                 }
               : prev,
@@ -343,11 +318,7 @@ export function SpectateContent({
     }
     const remaining = Math.max(
       0,
-      Math.round(
-        (new Date(nomination.bid_end_time).getTime() -
-          serverClock.getServerNow()) /
-          1000,
-      ),
+      Math.round((new Date(nomination.bid_end_time).getTime() - serverClock.getServerNow()) / 1000),
     );
     setSecondsLeft(remaining);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -416,9 +387,7 @@ export function SpectateContent({
 
   const soldCount = results.filter((r) => r.participant_id).length;
   const totalSpent = results.reduce((s, r) => s + r.price_paid, 0);
-  const fplPlayer = nomination
-    ? (fplMap.get(nomination.fpl_player_id) ?? null)
-    : null;
+  const fplPlayer = nomination ? (fplMap.get(nomination.fpl_player_id) ?? null) : null;
 
   let timerDisplayValue: number | string = "\u2014";
   if (nomination) {
@@ -431,13 +400,9 @@ export function SpectateContent({
   const timerUnit = nomination?.is_paused ? "paused" : "left";
 
   const timerExpired =
-    !!nomination &&
-    !nomination.is_paused &&
-    secondsLeft === 0 &&
-    !!nomination.bid_end_time;
+    !!nomination && !nomination.is_paused && secondsLeft === 0 && !!nomination.bid_end_time;
 
-  const colorOf = (pid: string | null) =>
-    pid ? participantsById.get(pid)?.color : undefined;
+  const colorOf = (pid: string | null) => (pid ? participantsById.get(pid)?.color : undefined);
 
   return (
     <div className="min-h-screen lg:h-screen overflow-y-auto lg:overflow-hidden">
@@ -460,12 +425,8 @@ export function SpectateContent({
           <div className="flex items-center gap-4 sm:gap-6 shrink-0">
             <StatusPill status={league.status} />
             <div className="text-right">
-              <div className="font-mono text-xl font-bold text-foreground">
-                {soldCount}
-              </div>
-              <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                sold
-              </div>
+              <div className="font-mono text-xl font-bold text-foreground">{soldCount}</div>
+              <div className="text-[10px] uppercase tracking-wider text-muted-foreground">sold</div>
             </div>
             <div className="text-right">
               <div className="font-mono text-xl font-bold text-primary">
@@ -492,8 +453,7 @@ export function SpectateContent({
               <div className="px-2 py-1.5 flex-1 min-h-0 overflow-y-auto space-y-0.5 max-h-44 lg:max-h-none">
                 {soldHistory.length === 0 && (
                   <p className="text-xs text-muted-foreground italic text-center py-2">
-                    Nothing sold yet — players will appear here as they&apos;re
-                    won.
+                    Nothing sold yet — players will appear here as they&apos;re won.
                   </p>
                 )}
                 {soldHistory.map((ev) => (
@@ -504,12 +464,8 @@ export function SpectateContent({
                     <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] font-bold uppercase text-primary">
-                          SOLD
-                        </span>
-                        <span className="text-foreground truncate">
-                          {ev.playerName}
-                        </span>
+                        <span className="text-[10px] font-bold uppercase text-primary">SOLD</span>
+                        <span className="text-foreground truncate">{ev.playerName}</span>
                       </div>
                       <div className="flex items-center justify-between gap-1 mt-0.5">
                         <span
@@ -539,7 +495,7 @@ export function SpectateContent({
                   fplPlayer={fplPlayer}
                   timerDisplayValue={timerDisplayValue}
                   timerUnit={timerUnit}
-                                    timerExpired={timerExpired}
+                  timerExpired={timerExpired}
                   participantsById={participantsById}
                 />
                 <div className="rounded-xl border border-border bg-card flex flex-col overflow-hidden flex-1 min-h-0 max-h-87">
@@ -555,20 +511,14 @@ export function SpectateContent({
                       </p>
                     )}
                     {recentBids.map((b) => (
-                      <div
-                        key={b.id}
-                        className="flex items-center gap-2 px-2 py-1.5 text-sm"
-                      >
+                      <div key={b.id} className="flex items-center gap-2 px-2 py-1.5 text-sm">
                         <span
                           className="h-2 w-2 rounded-full shrink-0"
                           style={{
-                            backgroundColor:
-                              colorOf(b.participant_id) ?? "#849585",
+                            backgroundColor: colorOf(b.participant_id) ?? "#849585",
                           }}
                         />
-                        <span className="text-foreground truncate">
-                          {b.participant_name}
-                        </span>
+                        <span className="text-foreground truncate">{b.participant_name}</span>
                         <span className="font-mono text-primary ml-auto shrink-0">
                           &pound;{b.amount}m
                         </span>
@@ -578,10 +528,7 @@ export function SpectateContent({
                 </div>
               </>
             ) : (
-              <EmptyBlock
-                status={league.status}
-                participants={initialParticipants}
-              />
+              <EmptyBlock status={league.status} participants={initialParticipants} />
             )}
           </main>
 
@@ -596,22 +543,12 @@ export function SpectateContent({
               </div>
               <div>
                 {standings.map((t) => (
-                  <div
-                    key={t.id}
-                    className="border-b border-border last:border-b-0"
-                  >
+                  <div key={t.id} className="border-b border-border last:border-b-0">
                     <button
-                      onClick={() =>
-                        setExpandedTeamId(expandedTeamId === t.id ? null : t.id)
-                      }
+                      onClick={() => setExpandedTeamId(expandedTeamId === t.id ? null : t.id)}
                       className="w-full flex items-center gap-2.5 px-4 py-2.5 text-left hover:bg-muted transition-colors"
                     >
-                      <TeamAvatar
-                        name={t.name}
-                        color={t.color}
-                        src={t.avatar_url}
-                        size="sm"
-                      />
+                      <TeamAvatar name={t.name} color={t.color} src={t.avatar_url} size="sm" />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-sm font-medium text-foreground truncate">
@@ -633,11 +570,7 @@ export function SpectateContent({
                               style={{
                                 width: `${Math.min(
                                   100,
-                                  Math.round(
-                                    (t.spent /
-                                      (league.budget_per_team || 200)) *
-                                      100,
-                                  ),
+                                  Math.round((t.spent / (league.budget_per_team || 200)) * 100),
                                 )}%`,
                                 backgroundColor: t.color ?? "#00e478",
                               }}
@@ -657,9 +590,7 @@ export function SpectateContent({
                           </p>
                         )}
                         {(["GKP", "DEF", "MID", "FWD"] as const).map((pos) => {
-                          const players = t.squad.filter(
-                            (p) => p.position === pos,
-                          );
+                          const players = t.squad.filter((p) => p.position === pos);
                           if (players.length === 0) return null;
                           return (
                             <div key={pos}>
@@ -671,9 +602,7 @@ export function SpectateContent({
                                   key={p.id}
                                   className="flex items-center justify-between text-xs bg-muted rounded px-2.5 py-1"
                                 >
-                                  <span className="text-foreground truncate">
-                                    {p.name}
-                                  </span>
+                                  <span className="text-foreground truncate">{p.name}</span>
                                   <span className="font-mono text-muted-foreground ml-2 shrink-0">
                                     &pound;{p.price}m
                                   </span>
@@ -734,19 +663,11 @@ function StatusPill({ status }: { status: string | null }) {
   );
 }
 
-function PlayerPortrait({
-  player,
-  className,
-}: {
-  player: EnrichedPlayer;
-  className?: string;
-}) {
+function PlayerPortrait({ player, className }: { player: EnrichedPlayer; className?: string }) {
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
   return (
-    <div
-      className={`relative shrink-0 overflow-hidden rounded-lg bg-muted ${className ?? ""}`}
-    >
+    <div className={`relative shrink-0 overflow-hidden rounded-lg bg-muted ${className ?? ""}`}>
       {error ? (
         <img
           src="/player-fallback.png"
@@ -823,14 +744,14 @@ function LotCard({
   fplPlayer,
   timerDisplayValue,
   timerUnit,
-    timerExpired,
+  timerExpired,
   participantsById,
 }: {
   nomination: SpectateNomination;
   fplPlayer: EnrichedPlayer | null;
   timerDisplayValue: number | string;
   timerUnit: string;
-    timerExpired: boolean;
+  timerExpired: boolean;
   participantsById: Map<string, SpectateParticipant>;
 }) {
   const fullName = fplPlayer?.full_name ?? nomination.player_name;
@@ -843,25 +764,15 @@ function LotCard({
     <div className="rounded-xl border border-border bg-card overflow-hidden shrink-0 sticky top-0 z-10">
       <div className="flex flex-col sm:flex-row gap-5 p-5 lg:p-6">
         <div className="flex gap-4 min-w-0">
-          {fplPlayer && (
-            <PlayerPortrait
-              player={fplPlayer}
-              className="w-20 h-28 sm:w-24 sm:h-32"
-            />
-          )}
+          {fplPlayer && <PlayerPortrait player={fplPlayer} className="w-20 h-28 sm:w-24 sm:h-32" />}
           <div className="min-w-0">
             <div className="flex items-center gap-2 mb-1.5">
-              <Badge
-                variant="outline"
-                className={POSITION_COLORS[nomination.position] ?? ""}
-              >
+              <Badge variant="outline" className={POSITION_COLORS[nomination.position] ?? ""}>
                 {nomination.position}
               </Badge>
               {fplPlayer && <ClubCrest player={fplPlayer} />}
               {clubName && (
-                <span className="text-xs text-muted-foreground truncate">
-                  {clubName}
-                </span>
+                <span className="text-xs text-muted-foreground truncate">{clubName}</span>
               )}
             </div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground leading-tight">
@@ -899,14 +810,10 @@ function LotCard({
                 gradientFrom="transparent"
                 gap={2}
                 horizontalPadding={0}
-                places={[...String(timerDisplayValue)].map(
-                  (_, i, a) => 10 ** (a.length - i - 1),
-                )}
+                places={[...String(timerDisplayValue)].map((_, i, a) => 10 ** (a.length - i - 1))}
               />
             ) : (
-              <span className="text-4xl text-muted-foreground">
-                {timerDisplayValue}
-              </span>
+              <span className="text-4xl text-muted-foreground">{timerDisplayValue}</span>
             )}
           </div>
           <div className="text-xs text-muted-foreground text-right">{timerUnit}</div>
@@ -953,9 +860,7 @@ function LotCard({
               </span>
             </div>
           ) : (
-            <span className="text-xs text-muted-foreground">
-              Opening price &mdash; no bids yet
-            </span>
+            <span className="text-xs text-muted-foreground">Opening price &mdash; no bids yet</span>
           )}
         </div>
       </div>
@@ -1012,16 +917,8 @@ function StrikeCard({
   reduceMotion: boolean | null;
 }) {
   const sold = strike.kind === "sold";
-  const word = sold
-    ? "SOLD"
-    : strike.kind === "unsold"
-      ? "WENT UNSOLD"
-      : "WITHDRAWN";
-  const wordColor = sold
-    ? "#00e478"
-    : strike.kind === "unsold"
-      ? "#facc15"
-      : "#f87171";
+  const word = sold ? "SOLD" : strike.kind === "unsold" ? "WENT UNSOLD" : "WITHDRAWN";
+  const wordColor = sold ? "#00e478" : strike.kind === "unsold" ? "#facc15" : "#f87171";
   const borderColor = sold
     ? (strike.winnerColor ?? "#00e478")
     : strike.kind === "unsold"
@@ -1055,9 +952,7 @@ function StrikeCard({
           initial={reduceMotion ? { opacity: 0 } : { y: -70, opacity: 0 }}
           animate={reduceMotion ? { opacity: 1 } : { y: 0, opacity: 1 }}
           transition={
-            reduceMotion
-              ? { duration: 0.2 }
-              : { type: "spring", stiffness: 380, damping: 14 }
+            reduceMotion ? { duration: 0.2 } : { type: "spring", stiffness: 380, damping: 14 }
           }
         >
           <LottiePlayer
@@ -1138,9 +1033,7 @@ function StrikeCard({
         </motion.div>
       )}
 
-      <p className="mt-6 text-xs text-muted-foreground">
-        Next player coming up&hellip;
-      </p>
+      <p className="mt-6 text-xs text-muted-foreground">Next player coming up&hellip;</p>
     </div>
   );
 }

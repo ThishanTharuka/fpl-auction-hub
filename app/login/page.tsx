@@ -127,16 +127,11 @@ function LoginForm() {
       >
         {/* Logo / title */}
         <div className="text-center space-y-1">
-          <h1
-            className="text-2xl font-bold tracking-tight"
-            style={{ color: "var(--primary)" }}
-          >
+          <h1 className="text-2xl font-bold tracking-tight" style={{ color: "var(--primary)" }}>
             FPL Auction Hub
           </h1>
           <p className="text-sm" style={{ color: "var(--muted-foreground)" }}>
-            {mode === "sign_in"
-              ? "Sign in to your account"
-              : "Create a new account"}
+            {mode === "sign_in" ? "Sign in to your account" : "Create a new account"}
           </p>
         </div>
 
@@ -181,9 +176,7 @@ function LoginForm() {
             <Input
               id="password"
               type="password"
-              autoComplete={
-                mode === "sign_in" ? "current-password" : "new-password"
-              }
+              autoComplete={mode === "sign_in" ? "current-password" : "new-password"}
               required
               minLength={6}
               value={password}
@@ -227,10 +220,7 @@ function LoginForm() {
           )}
         </form>
 
-        <p
-          className="text-center text-sm"
-          style={{ color: "var(--muted-foreground)" }}
-        >
+        <p className="text-center text-sm" style={{ color: "var(--muted-foreground)" }}>
           {mode === "sign_in" ? (
             <>
               No account?{" "}

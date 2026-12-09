@@ -56,42 +56,237 @@ const PHASE_CONFIG: Record<
     loserDropsTo?: string;
   }
 > = {
-  q1: { title: "Qualifier 1", originHome: "Seed A1", originAway: "Seed B1", category: "qualifiers", roundName: "Opening", gwLabel: "GW 30 · 31", winnerAdvancesTo: "Q5", loserDropsTo: "E5" },
-  q2: { title: "Qualifier 2", originHome: "Seed A2", originAway: "Seed B2", category: "qualifiers", roundName: "Opening", gwLabel: "GW 30 · 31", winnerAdvancesTo: "Q6", loserDropsTo: "E6" },
-  q3: { title: "Qualifier 3", originHome: "Seed A3", originAway: "Seed B3", category: "qualifiers", roundName: "Opening", gwLabel: "GW 30 · 31", winnerAdvancesTo: "Q6", loserDropsTo: "E6" },
-  q4: { title: "Qualifier 4", originHome: "Seed A4", originAway: "Seed B4", category: "qualifiers", roundName: "Opening", gwLabel: "GW 30 · 31", winnerAdvancesTo: "Q5", loserDropsTo: "E5" },
-  q5: { title: "Qualifier 5", originHome: "Winner Q1", originAway: "Winner Q4", category: "qualifiers", roundName: "Qualifiers Semis", gwLabel: "GW 32 · 33", winnerAdvancesTo: "Q7", loserDropsTo: "E9" },
-  q6: { title: "Qualifier 6", originHome: "Winner Q2", originAway: "Winner Q3", category: "qualifiers", roundName: "Qualifiers Semis", gwLabel: "GW 32 · 33", winnerAdvancesTo: "Q7", loserDropsTo: "E9" },
-  q7: { title: "Qualifier 7", originHome: "Winner Q5", originAway: "Winner Q6", category: "qualifiers", roundName: "Qualifiers Final", gwLabel: "GW 36", winnerAdvancesTo: "Grand Final", loserDropsTo: "E13" },
+  q1: {
+    title: "Qualifier 1",
+    originHome: "Seed A1",
+    originAway: "Seed B1",
+    category: "qualifiers",
+    roundName: "Opening",
+    gwLabel: "GW 30 · 31",
+    winnerAdvancesTo: "Q5",
+    loserDropsTo: "E5",
+  },
+  q2: {
+    title: "Qualifier 2",
+    originHome: "Seed A2",
+    originAway: "Seed B2",
+    category: "qualifiers",
+    roundName: "Opening",
+    gwLabel: "GW 30 · 31",
+    winnerAdvancesTo: "Q6",
+    loserDropsTo: "E6",
+  },
+  q3: {
+    title: "Qualifier 3",
+    originHome: "Seed A3",
+    originAway: "Seed B3",
+    category: "qualifiers",
+    roundName: "Opening",
+    gwLabel: "GW 30 · 31",
+    winnerAdvancesTo: "Q6",
+    loserDropsTo: "E6",
+  },
+  q4: {
+    title: "Qualifier 4",
+    originHome: "Seed A4",
+    originAway: "Seed B4",
+    category: "qualifiers",
+    roundName: "Opening",
+    gwLabel: "GW 30 · 31",
+    winnerAdvancesTo: "Q5",
+    loserDropsTo: "E5",
+  },
+  q5: {
+    title: "Qualifier 5",
+    originHome: "Winner Q1",
+    originAway: "Winner Q4",
+    category: "qualifiers",
+    roundName: "Qualifiers Semis",
+    gwLabel: "GW 32 · 33",
+    winnerAdvancesTo: "Q7",
+    loserDropsTo: "E9",
+  },
+  q6: {
+    title: "Qualifier 6",
+    originHome: "Winner Q2",
+    originAway: "Winner Q3",
+    category: "qualifiers",
+    roundName: "Qualifiers Semis",
+    gwLabel: "GW 32 · 33",
+    winnerAdvancesTo: "Q7",
+    loserDropsTo: "E9",
+  },
+  q7: {
+    title: "Qualifier 7",
+    originHome: "Winner Q5",
+    originAway: "Winner Q6",
+    category: "qualifiers",
+    roundName: "Qualifiers Final",
+    gwLabel: "GW 36",
+    winnerAdvancesTo: "Grand Final",
+    loserDropsTo: "E13",
+  },
 
-  e1: { title: "Eliminator 1", originHome: "Seed A5", originAway: "Seed B5", category: "eliminators", roundName: "Opening", gwLabel: "GW 30 · 31", winnerAdvancesTo: "E7" },
-  e2: { title: "Eliminator 2", originHome: "Seed A6", originAway: "Seed B6", category: "eliminators", roundName: "Opening", gwLabel: "GW 30 · 31", winnerAdvancesTo: "E8" },
-  e3: { title: "Eliminator 3", originHome: "Seed A7", originAway: "Seed B7", category: "eliminators", roundName: "Opening", gwLabel: "GW 30 · 31", winnerAdvancesTo: "E8" },
-  e4: { title: "Eliminator 4", originHome: "Seed A8", originAway: "Seed B8", category: "eliminators", roundName: "Opening", gwLabel: "GW 30 · 31", winnerAdvancesTo: "E7" },
-  e5: { title: "Eliminator 5", originHome: "Loser Q1", originAway: "Loser Q4", category: "eliminators", roundName: "Round 1", gwLabel: "GW 32 · 33", winnerAdvancesTo: "E10" },
-  e6: { title: "Eliminator 6", originHome: "Loser Q2", originAway: "Loser Q3", category: "eliminators", roundName: "Round 1", gwLabel: "GW 32 · 33", winnerAdvancesTo: "E11" },
-  e7: { title: "Eliminator 7", originHome: "Winner E1", originAway: "Winner E4", category: "eliminators", roundName: "Round 2", gwLabel: "GW 32 · 33", winnerAdvancesTo: "E11" },
-  e8: { title: "Eliminator 8", originHome: "Winner E2", originAway: "Winner E3", category: "eliminators", roundName: "Round 2", gwLabel: "GW 32 · 33", winnerAdvancesTo: "E10" },
-  e9: { title: "Eliminator 9", originHome: "Loser Q5", originAway: "Loser Q6", category: "eliminators", roundName: "Round 3", gwLabel: "GW 34 · 35", winnerAdvancesTo: "Decider" },
-  e10: { title: "Eliminator 10", originHome: "Winner E5", originAway: "Winner E8", category: "eliminators", roundName: "Round 3", gwLabel: "GW 34 · 35", winnerAdvancesTo: "Decider" },
-  e11: { title: "Eliminator 11", originHome: "Winner E6", originAway: "Winner E7", category: "eliminators", roundName: "Round 4", gwLabel: "GW 34 · 35", winnerAdvancesTo: "Decider" },
-  decider: { title: "Triangular Decider", originHome: "Winner E9", originAway: "Winner E10/E11", category: "decider", roundName: "Triangular Match", gwLabel: "GW 36", winnerAdvancesTo: "E13" },
-  e13: { title: "Eliminator 13", originHome: "Loser Q7", originAway: "Winner Decider", category: "eliminators", roundName: "Lower Final", gwLabel: "GW 37", winnerAdvancesTo: "Grand Final" },
+  e1: {
+    title: "Eliminator 1",
+    originHome: "Seed A5",
+    originAway: "Seed B5",
+    category: "eliminators",
+    roundName: "Opening",
+    gwLabel: "GW 30 · 31",
+    winnerAdvancesTo: "E7",
+  },
+  e2: {
+    title: "Eliminator 2",
+    originHome: "Seed A6",
+    originAway: "Seed B6",
+    category: "eliminators",
+    roundName: "Opening",
+    gwLabel: "GW 30 · 31",
+    winnerAdvancesTo: "E8",
+  },
+  e3: {
+    title: "Eliminator 3",
+    originHome: "Seed A7",
+    originAway: "Seed B7",
+    category: "eliminators",
+    roundName: "Opening",
+    gwLabel: "GW 30 · 31",
+    winnerAdvancesTo: "E8",
+  },
+  e4: {
+    title: "Eliminator 4",
+    originHome: "Seed A8",
+    originAway: "Seed B8",
+    category: "eliminators",
+    roundName: "Opening",
+    gwLabel: "GW 30 · 31",
+    winnerAdvancesTo: "E7",
+  },
+  e5: {
+    title: "Eliminator 5",
+    originHome: "Loser Q1",
+    originAway: "Loser Q4",
+    category: "eliminators",
+    roundName: "Round 1",
+    gwLabel: "GW 32 · 33",
+    winnerAdvancesTo: "E10",
+  },
+  e6: {
+    title: "Eliminator 6",
+    originHome: "Loser Q2",
+    originAway: "Loser Q3",
+    category: "eliminators",
+    roundName: "Round 1",
+    gwLabel: "GW 32 · 33",
+    winnerAdvancesTo: "E11",
+  },
+  e7: {
+    title: "Eliminator 7",
+    originHome: "Winner E1",
+    originAway: "Winner E4",
+    category: "eliminators",
+    roundName: "Round 2",
+    gwLabel: "GW 32 · 33",
+    winnerAdvancesTo: "E11",
+  },
+  e8: {
+    title: "Eliminator 8",
+    originHome: "Winner E2",
+    originAway: "Winner E3",
+    category: "eliminators",
+    roundName: "Round 2",
+    gwLabel: "GW 32 · 33",
+    winnerAdvancesTo: "E10",
+  },
+  e9: {
+    title: "Eliminator 9",
+    originHome: "Loser Q5",
+    originAway: "Loser Q6",
+    category: "eliminators",
+    roundName: "Round 3",
+    gwLabel: "GW 34 · 35",
+    winnerAdvancesTo: "Decider",
+  },
+  e10: {
+    title: "Eliminator 10",
+    originHome: "Winner E5",
+    originAway: "Winner E8",
+    category: "eliminators",
+    roundName: "Round 3",
+    gwLabel: "GW 34 · 35",
+    winnerAdvancesTo: "Decider",
+  },
+  e11: {
+    title: "Eliminator 11",
+    originHome: "Winner E6",
+    originAway: "Winner E7",
+    category: "eliminators",
+    roundName: "Round 4",
+    gwLabel: "GW 34 · 35",
+    winnerAdvancesTo: "Decider",
+  },
+  decider: {
+    title: "Triangular Decider",
+    originHome: "Winner E9",
+    originAway: "Winner E10/E11",
+    category: "decider",
+    roundName: "Triangular Match",
+    gwLabel: "GW 36",
+    winnerAdvancesTo: "E13",
+  },
+  e13: {
+    title: "Eliminator 13",
+    originHome: "Loser Q7",
+    originAway: "Winner Decider",
+    category: "eliminators",
+    roundName: "Lower Final",
+    gwLabel: "GW 37",
+    winnerAdvancesTo: "Grand Final",
+  },
 
-  final: { title: "Grand Final", originHome: "Winner Q7", originAway: "Winner E13", category: "final", roundName: "Grand Final", gwLabel: "GW 38", winnerAdvancesTo: "Champion" },
+  final: {
+    title: "Grand Final",
+    originHome: "Winner Q7",
+    originAway: "Winner E13",
+    category: "final",
+    roundName: "Grand Final",
+    gwLabel: "GW 38",
+    winnerAdvancesTo: "Champion",
+  },
 };
 
 function getDeciderMatchInfo(tieIndex: number) {
   if (tieIndex === 21 || tieIndex === 1) {
-    return { title: "Decider Match 1", originHome: "Winner E9", originAway: "Winner E10", label: "DECIDER 1" };
+    return {
+      title: "Decider Match 1",
+      originHome: "Winner E9",
+      originAway: "Winner E10",
+      label: "DECIDER 1",
+    };
   }
   if (tieIndex === 22 || tieIndex === 2) {
-    return { title: "Decider Match 2", originHome: "Winner E9", originAway: "Winner E11", label: "DECIDER 2" };
+    return {
+      title: "Decider Match 2",
+      originHome: "Winner E9",
+      originAway: "Winner E11",
+      label: "DECIDER 2",
+    };
   }
   if (tieIndex === 23 || tieIndex === 3) {
-    return { title: "Decider Match 3", originHome: "Winner E10", originAway: "Winner E11", label: "DECIDER 3" };
+    return {
+      title: "Decider Match 3",
+      originHome: "Winner E10",
+      originAway: "Winner E11",
+      label: "DECIDER 3",
+    };
   }
-  return { title: "Decider Match", originHome: "Decider Team A", originAway: "Decider Team B", label: "DECIDER" };
+  return {
+    title: "Decider Match",
+    originHome: "Decider Team A",
+    originAway: "Decider Team B",
+    label: "DECIDER",
+  };
 }
 
 // ── SVG Bracket Forks & Routing Connectors ───────────────────────────────────
@@ -111,10 +306,7 @@ function BracketFork({
 }) {
   const mid = (topPercent + bottomPercent) / 2;
   return (
-    <div
-      className="relative shrink-0 self-stretch pointer-events-none"
-      style={{ width }}
-    >
+    <div className="relative shrink-0 self-stretch pointer-events-none" style={{ width }}>
       <svg
         className="w-full h-full overflow-visible"
         viewBox="0 0 32 100"
@@ -137,12 +329,7 @@ function BracketFork({
           vectorEffect="non-scaling-stroke"
           strokeLinecap="round"
         />
-        {showArrow && (
-          <polygon
-            points={`28,${mid - 3.5} 32,${mid} 28,${mid + 3.5}`}
-            fill={color}
-          />
-        )}
+        {showArrow && <polygon points={`28,${mid - 3.5} 32,${mid} 28,${mid + 3.5}`} fill={color} />}
       </svg>
     </div>
   );
@@ -160,7 +347,11 @@ function EliminatorsConnectorR1ToR2({
 }) {
   return (
     <div className="relative shrink-0 self-stretch pointer-events-none" style={{ width }}>
-      <svg className="w-full h-full overflow-visible" viewBox="0 0 80 100" preserveAspectRatio="none">
+      <svg
+        className="w-full h-full overflow-visible"
+        viewBox="0 0 80 100"
+        preserveAspectRatio="none"
+      >
         {/* Drop indicator into E6 (y=11) from Q2L & Q3L (dashed, closer to card at x=64) */}
         <path
           d="M 64 2 V 11 H 80"
@@ -175,8 +366,23 @@ function EliminatorsConnectorR1ToR2({
         <polygon points="75,9.5 80,11 75,12.5" fill={dropColor} />
 
         {/* E1 (y=11) and E4 (y=37) into E7 (y=37) */}
-        <path d="M 0 11 H 22 V 37 H 80" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M 0 37 H 22" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+        <path
+          d="M 0 11 H 22 V 37 H 80"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M 0 37 H 22"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
         <polygon points="75,35.5 80,37 75,38.5" fill={color} />
 
         {/* Drop indicator into E5 (y=63) from Q1L & Q4L (dashed, starts in gap at y=48 so it doesn't cross E7) */}
@@ -193,8 +399,23 @@ function EliminatorsConnectorR1ToR2({
         <polygon points="75,61.5 80,63 75,64.5" fill={dropColor} />
 
         {/* E2 (y=63) and E3 (y=89) into E8 (y=89) */}
-        <path d="M 0 63 H 22 V 89 H 80" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M 0 89 H 22" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+        <path
+          d="M 0 63 H 22 V 89 H 80"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M 0 89 H 22"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
         <polygon points="75,87.5 80,89 75,90.5" fill={color} />
       </svg>
     </div>
@@ -213,7 +434,11 @@ function EliminatorsConnectorR2ToR3({
 }) {
   return (
     <div className="relative shrink-0 self-stretch pointer-events-none" style={{ width }}>
-      <svg className="w-full h-full overflow-visible" viewBox="0 0 96 100" preserveAspectRatio="none">
+      <svg
+        className="w-full h-full overflow-visible"
+        viewBox="0 0 96 100"
+        preserveAspectRatio="none"
+      >
         {/* Drop into E9 (y=16) from Q5L & Q6L - positioned close to the card at x=76 with dashed line so it doesn't cross E6 */}
         <path
           d="M 76 2 V 16 H 96"
@@ -228,13 +453,44 @@ function EliminatorsConnectorR2ToR3({
         <polygon points="91,14.5 96,16 91,17.5" fill={dropColor} />
 
         {/* E6 (y=11) and E7 (y=37) into E11 (y=50) */}
-        <path d="M 0 11 H 40 V 50 H 96" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M 0 37 H 40" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+        <path
+          d="M 0 11 H 40 V 50 H 96"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M 0 37 H 40"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
         <polygon points="91,48.5 96,50 91,51.5" fill={color} />
 
         {/* E5 (y=63) and E8 (y=89) into E10 (y=84) */}
-        <path d="M 0 63 H 40 V 84 H 96" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M 0 89 H 40 V 84" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          d="M 0 63 H 40 V 84 H 96"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M 0 89 H 40 V 84"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
         <polygon points="91,82.5 96,84 91,85.5" fill={color} />
       </svg>
     </div>
@@ -251,11 +507,37 @@ function EliminatorsConnectorR3ToDecider({
 }) {
   return (
     <div className="relative shrink-0 self-stretch pointer-events-none" style={{ width }}>
-      <svg className="w-full h-full overflow-visible" viewBox="0 0 72 100" preserveAspectRatio="none">
+      <svg
+        className="w-full h-full overflow-visible"
+        viewBox="0 0 72 100"
+        preserveAspectRatio="none"
+      >
         {/* E9 (y=16), E11 (y=50), E10 (y=84) converge into Decider (y=50) */}
-        <path d="M 0 16 H 28 V 84 H 0" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M 0 50 H 28" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
-        <path d="M 28 50 H 72" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+        <path
+          d="M 0 16 H 28 V 84 H 0"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M 0 50 H 28"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 28 50 H 72"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
         <polygon points="67,48.5 72,50 67,51.5" fill={color} />
       </svg>
     </div>
@@ -274,9 +556,20 @@ function EliminatorsConnectorDeciderToE13({
 }) {
   return (
     <div className="relative shrink-0 self-stretch pointer-events-none" style={{ width }}>
-      <svg className="w-full h-full overflow-visible" viewBox="0 0 64 100" preserveAspectRatio="none">
+      <svg
+        className="w-full h-full overflow-visible"
+        viewBox="0 0 64 100"
+        preserveAspectRatio="none"
+      >
         {/* Decider Winner into E13 (y=50) */}
-        <path d="M 0 50 H 64" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+        <path
+          d="M 0 50 H 64"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
         <polygon points="59,48.5 64,50 59,51.5" fill={color} />
 
         {/* Drop from Q7L into E13 (dashed) */}
@@ -310,8 +603,19 @@ function EliminatorsConnectorE13ToFinal({
 }) {
   return (
     <div className="relative shrink-0 self-stretch pointer-events-none" style={{ width }}>
-      <svg className="w-full h-full overflow-visible" viewBox="0 0 64 100" preserveAspectRatio="none">
-        <path d="M 0 50 H 64" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+      <svg
+        className="w-full h-full overflow-visible"
+        viewBox="0 0 64 100"
+        preserveAspectRatio="none"
+      >
+        <path
+          d="M 0 50 H 64"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
         <polygon points="58,47.5 64,50 58,52.5" fill={color} />
       </svg>
     </div>
@@ -332,22 +636,74 @@ function FullBracketSpacer1Upper({
 }) {
   return (
     <div className="relative shrink-0 self-stretch pointer-events-none" style={{ width }}>
-      <svg className="w-full h-full overflow-visible" viewBox="0 0 80 620" preserveAspectRatio="none">
+      <svg
+        className="w-full h-full overflow-visible"
+        viewBox="0 0 80 620"
+        preserveAspectRatio="none"
+      >
         {/* Q1 (y=74) & Q4 (y=202) into Q5 (y=138) */}
-        <path d="M 0 74 H 40 V 202 H 0" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M 40 138 H 80" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+        <path
+          d="M 0 74 H 40 V 202 H 0"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M 40 138 H 80"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
         <polygon points="75,136.5 80,138 75,139.5" fill={color} />
 
         {/* Q2 (y=418) & Q3 (y=546) into Q6 (y=482) */}
-        <path d="M 0 418 H 40 V 546 H 0" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M 40 482 H 80" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+        <path
+          d="M 0 418 H 40 V 546 H 0"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M 40 482 H 80"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
         <polygon points="75,480.5 80,482 75,483.5" fill={color} />
 
         {/* Drop from Q1L & Q4L downward into E5 at x=52 */}
-        <path d="M 52 138 V 620" fill="none" stroke={dropColor} strokeWidth="1.5" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          d="M 52 138 V 620"
+          fill="none"
+          stroke={dropColor}
+          strokeWidth="1.5"
+          strokeDasharray="4 3"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
 
         {/* Drop from Q2L & Q3L downward into E6 at x=64 */}
-        <path d="M 64 482 V 620" fill="none" stroke={dropColor} strokeWidth="1.5" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          d="M 64 482 V 620"
+          fill="none"
+          stroke={dropColor}
+          strokeWidth="1.5"
+          strokeDasharray="4 3"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
     </div>
   );
@@ -362,11 +718,31 @@ function FullBracketSpacer1Mid({
 }) {
   return (
     <div className="relative shrink-0 self-stretch pointer-events-none" style={{ width }}>
-      <svg className="w-full h-full overflow-visible" viewBox="0 0 80 80" preserveAspectRatio="none">
+      <svg
+        className="w-full h-full overflow-visible"
+        viewBox="0 0 80 80"
+        preserveAspectRatio="none"
+      >
         {/* Drop from Q1L & Q4L to E5 */}
-        <path d="M 52 0 V 80" fill="none" stroke={dropColor} strokeWidth="1.5" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+        <path
+          d="M 52 0 V 80"
+          fill="none"
+          stroke={dropColor}
+          strokeWidth="1.5"
+          strokeDasharray="4 3"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
         {/* Drop from Q2L & Q3L to E6 */}
-        <path d="M 64 0 V 80" fill="none" stroke={dropColor} strokeWidth="1.5" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+        <path
+          d="M 64 0 V 80"
+          fill="none"
+          stroke={dropColor}
+          strokeWidth="1.5"
+          strokeDasharray="4 3"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
       </svg>
     </div>
   );
@@ -383,7 +759,11 @@ function FullBracketSpacer1Lower({
 }) {
   return (
     <div className="relative shrink-0 self-stretch pointer-events-none" style={{ width }}>
-      <svg className="w-full h-full overflow-visible" viewBox="0 0 80 620" preserveAspectRatio="none">
+      <svg
+        className="w-full h-full overflow-visible"
+        viewBox="0 0 80 620"
+        preserveAspectRatio="none"
+      >
         {/* Drop into E6 (y=74) continuing seamlessly from top at x=64 */}
         <path
           d="M 64 0 V 74 H 80"
@@ -398,8 +778,23 @@ function FullBracketSpacer1Lower({
         <polygon points="75,72.5 80,74 75,75.5" fill={dropColor} />
 
         {/* E1 (y=74) and E4 (y=202) into E7 (y=202) */}
-        <path d="M 0 74 H 22 V 202 H 80" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M 0 202 H 22" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+        <path
+          d="M 0 74 H 22 V 202 H 80"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M 0 202 H 22"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
         <polygon points="75,200.5 80,202 75,203.5" fill={color} />
 
         {/* Drop into E5 (y=418) continuing seamlessly from top at x=52 */}
@@ -416,8 +811,23 @@ function FullBracketSpacer1Lower({
         <polygon points="75,416.5 80,418 75,419.5" fill={dropColor} />
 
         {/* E2 (y=418) and E3 (y=546) into E8 (y=546) */}
-        <path d="M 0 418 H 22 V 546 H 80" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M 0 546 H 22" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+        <path
+          d="M 0 418 H 22 V 546 H 80"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M 0 546 H 22"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
         <polygon points="75,544.5 80,546 75,547.5" fill={color} />
       </svg>
     </div>
@@ -436,11 +846,38 @@ function FullBracketSpacer2Upper({
 }) {
   return (
     <div className="relative shrink-0 self-stretch pointer-events-none" style={{ width }}>
-      <svg className="w-full h-full overflow-visible" viewBox="0 0 96 620" preserveAspectRatio="none">
-        <path d="M 0 138 H 96" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
-        <path d="M 0 482 H 96" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+      <svg
+        className="w-full h-full overflow-visible"
+        viewBox="0 0 96 620"
+        preserveAspectRatio="none"
+      >
+        <path
+          d="M 0 138 H 96"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 0 482 H 96"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
         {/* Drop from Q5/Q6 downward into E9 starting at Q5 stem (y=138) */}
-        <path d="M 76 138 V 620" fill="none" stroke={dropColor} strokeWidth="1.5" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          d="M 76 138 V 620"
+          fill="none"
+          stroke={dropColor}
+          strokeWidth="1.5"
+          strokeDasharray="4 3"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
     </div>
   );
@@ -455,8 +892,20 @@ function FullBracketSpacer2Mid({
 }) {
   return (
     <div className="relative shrink-0 self-stretch pointer-events-none" style={{ width }}>
-      <svg className="w-full h-full overflow-visible" viewBox="0 0 96 80" preserveAspectRatio="none">
-        <path d="M 76 0 V 80" fill="none" stroke={dropColor} strokeWidth="1.5" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+      <svg
+        className="w-full h-full overflow-visible"
+        viewBox="0 0 96 80"
+        preserveAspectRatio="none"
+      >
+        <path
+          d="M 76 0 V 80"
+          fill="none"
+          stroke={dropColor}
+          strokeWidth="1.5"
+          strokeDasharray="4 3"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
       </svg>
     </div>
   );
@@ -473,7 +922,11 @@ function FullBracketSpacer2Lower({
 }) {
   return (
     <div className="relative shrink-0 self-stretch pointer-events-none" style={{ width }}>
-      <svg className="w-full h-full overflow-visible" viewBox="0 0 96 620" preserveAspectRatio="none">
+      <svg
+        className="w-full h-full overflow-visible"
+        viewBox="0 0 96 620"
+        preserveAspectRatio="none"
+      >
         {/* Drop into E9 (y=74) continuing seamlessly from top at x=76 */}
         <path
           d="M 76 0 V 74 H 96"
@@ -488,13 +941,43 @@ function FullBracketSpacer2Lower({
         <polygon points="91,72.5 96,74 91,75.5" fill={dropColor} />
 
         {/* E6 (y=74) and E7 (y=202) into E11 (y=310) */}
-        <path d="M 0 74 H 40 V 310 H 96" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M 0 202 H 40" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+        <path
+          d="M 0 74 H 40 V 310 H 96"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M 0 202 H 40"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
         <polygon points="91,308.5 96,310 91,311.5" fill={color} />
 
         {/* E5 (y=418) and E8 (y=546) into E10 (y=546) */}
-        <path d="M 0 418 H 40 V 546 H 96" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M 0 546 H 40" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+        <path
+          d="M 0 418 H 40 V 546 H 96"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M 0 546 H 40"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
         <polygon points="91,544.5 96,546 91,547.5" fill={color} />
       </svg>
     </div>
@@ -511,9 +994,28 @@ function FullBracketSpacer3Upper({
 }) {
   return (
     <div className="relative shrink-0 self-stretch pointer-events-none" style={{ width }}>
-      <svg className="w-full h-full overflow-visible" viewBox="0 0 72 620" preserveAspectRatio="none">
-        <path d="M 0 138 H 36 V 482 H 0" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M 36 310 H 72" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+      <svg
+        className="w-full h-full overflow-visible"
+        viewBox="0 0 72 620"
+        preserveAspectRatio="none"
+      >
+        <path
+          d="M 0 138 H 36 V 482 H 0"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M 36 310 H 72"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
         <polygon points="67,308.5 72,310 67,311.5" fill={color} />
       </svg>
     </div>
@@ -529,11 +1031,37 @@ function FullBracketSpacer3Lower({
 }) {
   return (
     <div className="relative shrink-0 self-stretch pointer-events-none" style={{ width }}>
-      <svg className="w-full h-full overflow-visible" viewBox="0 0 72 620" preserveAspectRatio="none">
+      <svg
+        className="w-full h-full overflow-visible"
+        viewBox="0 0 72 620"
+        preserveAspectRatio="none"
+      >
         {/* E9 (y=74), E11 (y=310), E10 (y=546) converge into Decider (y=310) */}
-        <path d="M 0 74 H 28 V 546 H 0" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M 0 310 H 28" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
-        <path d="M 28 310 H 72" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+        <path
+          d="M 0 74 H 28 V 546 H 0"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M 0 310 H 28"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 28 310 H 72"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
         <polygon points="67,308.5 72,310 67,311.5" fill={color} />
       </svg>
     </div>
@@ -552,11 +1080,31 @@ function FullBracketSpacer4Upper({
 }) {
   return (
     <div className="relative shrink-0 self-stretch pointer-events-none" style={{ width }}>
-      <svg className="w-full h-full overflow-visible" viewBox="0 0 64 620" preserveAspectRatio="none">
+      <svg
+        className="w-full h-full overflow-visible"
+        viewBox="0 0 64 620"
+        preserveAspectRatio="none"
+      >
         {/* Winner stem out of Q7 (y=310) to Col 5 */}
-        <path d="M 0 310 H 64" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+        <path
+          d="M 0 310 H 64"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
         {/* Drop from Q7 (y=310) down to E13 */}
-        <path d="M 28 310 V 620" fill="none" stroke={dropColor} strokeWidth="1.5" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          d="M 28 310 V 620"
+          fill="none"
+          stroke={dropColor}
+          strokeWidth="1.5"
+          strokeDasharray="4 3"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
     </div>
   );
@@ -570,9 +1118,24 @@ function FullBracketSpacer4Mid({
   width?: number;
 }) {
   return (
-    <div className="relative shrink-0 self-stretch pointer-events-none flex items-center justify-center" style={{ width }}>
-      <svg className="absolute inset-0 w-full h-full overflow-visible" viewBox="0 0 64 80" preserveAspectRatio="none">
-        <path d="M 28 0 V 80" fill="none" stroke={dropColor} strokeWidth="1.5" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+    <div
+      className="relative shrink-0 self-stretch pointer-events-none flex items-center justify-center"
+      style={{ width }}
+    >
+      <svg
+        className="absolute inset-0 w-full h-full overflow-visible"
+        viewBox="0 0 64 80"
+        preserveAspectRatio="none"
+      >
+        <path
+          d="M 28 0 V 80"
+          fill="none"
+          stroke={dropColor}
+          strokeWidth="1.5"
+          strokeDasharray="4 3"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
       </svg>
       <span className="relative z-10 text-[9px] font-medium text-blue-600 dark:text-blue-400 bg-card border border-blue-500/40 px-1.5 py-0.5 rounded whitespace-nowrap shadow-xs">
         Q7L Drop
@@ -592,9 +1155,20 @@ function FullBracketSpacer4Lower({
 }) {
   return (
     <div className="relative shrink-0 self-stretch pointer-events-none" style={{ width }}>
-      <svg className="w-full h-full overflow-visible" viewBox="0 0 64 620" preserveAspectRatio="none">
+      <svg
+        className="w-full h-full overflow-visible"
+        viewBox="0 0 64 620"
+        preserveAspectRatio="none"
+      >
         {/* Decider into E13 (y=310) */}
-        <path d="M 0 310 H 64" fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+        <path
+          d="M 0 310 H 64"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+        />
         <polygon points="59,308.5 64,310 59,311.5" fill={color} />
 
         {/* Drop from Q7L entering seamlessly from top at x=28 down into E13 */}
@@ -624,7 +1198,11 @@ function FullBracketSpacer5Upper({
 }) {
   return (
     <div className="relative shrink-0 self-stretch pointer-events-none" style={{ width }}>
-      <svg className="w-full h-full overflow-visible" viewBox="0 0 64 620" preserveAspectRatio="none">
+      <svg
+        className="w-full h-full overflow-visible"
+        viewBox="0 0 64 620"
+        preserveAspectRatio="none"
+      >
         {/* Exits Upper Champion at (0, 310), turns down at x=28 to bottom edge (28, 620) */}
         <path
           d="M 0 310 H 28 V 620"
@@ -649,7 +1227,11 @@ function FullBracketSpacer5Mid({
 }) {
   return (
     <div className="relative shrink-0 self-stretch pointer-events-none" style={{ width }}>
-      <svg className="w-full h-full overflow-visible" viewBox="0 0 64 80" preserveAspectRatio="none">
+      <svg
+        className="w-full h-full overflow-visible"
+        viewBox="0 0 64 80"
+        preserveAspectRatio="none"
+      >
         {/* Upper line enters from top (28, 0) and meets at center (28, 40) */}
         <path
           d="M 28 0 V 40 H 64"
@@ -686,7 +1268,11 @@ function FullBracketSpacer5Lower({
 }) {
   return (
     <div className="relative shrink-0 self-stretch pointer-events-none" style={{ width }}>
-      <svg className="w-full h-full overflow-visible" viewBox="0 0 64 620" preserveAspectRatio="none">
+      <svg
+        className="w-full h-full overflow-visible"
+        viewBox="0 0 64 620"
+        preserveAspectRatio="none"
+      >
         {/* Exits E13 at (0, 310), turns up at x=28 to top edge (28, 0) */}
         <path
           d="M 0 310 H 28 V 0"
@@ -717,7 +1303,9 @@ function DirectStem({
       style={{ width }}
     >
       {label && (
-        <span className="text-[9px] font-medium text-muted-foreground mb-1 tracking-tight">{label}</span>
+        <span className="text-[9px] font-medium text-muted-foreground mb-1 tracking-tight">
+          {label}
+        </span>
       )}
       <svg className="w-full h-5 overflow-visible" viewBox="0 0 36 20">
         <path
@@ -748,8 +1336,14 @@ export function TournamentBracket({
   const [highlightedPhase, setHighlightedPhase] = useState<string | null>(null);
 
   const teamById = useMemo(() => new Map(teams.map((t) => [t.id, t])), [teams]);
-  const teamName = useCallback((id: string | null) => (id ? teamById.get(id)?.name ?? "TBD" : "TBD"), [teamById]);
-  const teamMeta = useCallback((id: string | null) => (id ? teamById.get(id) ?? null : null), [teamById]);
+  const teamName = useCallback(
+    (id: string | null) => (id ? (teamById.get(id)?.name ?? "TBD") : "TBD"),
+    [teamById],
+  );
+  const teamMeta = useCallback(
+    (id: string | null) => (id ? (teamById.get(id) ?? null) : null),
+    [teamById],
+  );
 
   // Group fixtures by tie
   const matches = useMemo(() => {
@@ -841,18 +1435,32 @@ export function TournamentBracket({
     }
 
     const order = [
-      "q1", "q2", "q3", "q4",
-      "e1", "e2", "e3", "e4",
-      "q5", "q6",
-      "e5", "e6",
-      "e7", "e8",
-      "e9", "e10",
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+      "e1",
+      "e2",
+      "e3",
+      "e4",
+      "q5",
+      "q6",
+      "e5",
+      "e6",
+      "e7",
+      "e8",
+      "e9",
+      "e10",
       "e11",
-      "q7", "decider",
+      "q7",
+      "decider",
       "e13",
       "final",
     ];
-    list.sort((a, b) => order.indexOf(a.phase) - order.indexOf(b.phase) || a.gw - b.gw || a.tieIndex - b.tieIndex);
+    list.sort(
+      (a, b) =>
+        order.indexOf(a.phase) - order.indexOf(b.phase) || a.gw - b.gw || a.tieIndex - b.tieIndex,
+    );
     return list;
   }, [fixtures]);
 
@@ -970,9 +1578,7 @@ export function TournamentBracket({
     };
     const dropLabel = getDropLabel(m.phase);
 
-    const phaseTag = isDecider
-      ? getDeciderMatchInfo(m.tieIndex).label
-      : m.phase.toUpperCase();
+    const phaseTag = isDecider ? getDeciderMatchInfo(m.tieIndex).label : m.phase.toUpperCase();
 
     return (
       <div
@@ -1035,7 +1641,11 @@ export function TournamentBracket({
                 className="text-muted-foreground hover:text-foreground ml-1 inline-flex items-center"
                 title="Toggle leg breakdown"
               >
-                {isExpanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                {isExpanded ? (
+                  <ChevronUp className="h-3 w-3" />
+                ) : (
+                  <ChevronDown className="h-3 w-3" />
+                )}
               </button>
             )}
           </div>
@@ -1046,9 +1656,7 @@ export function TournamentBracket({
           {/* Home Team */}
           <div
             className={`flex items-center justify-between gap-2 px-2 py-1.5 rounded transition-colors ${
-              isHomeWinner
-                ? "bg-primary/10 text-primary"
-                : "text-foreground hover:bg-muted/60"
+              isHomeWinner ? "bg-primary/10 text-primary" : "text-foreground hover:bg-muted/60"
             }`}
           >
             <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -1059,7 +1667,9 @@ export function TournamentBracket({
                 size="sm"
               />
               <div className="min-w-0 flex-1">
-                <p className={`text-xs truncate ${m.homeId ? (isHomeWinner ? "font-bold text-primary" : "font-medium text-foreground") : "text-muted-foreground italic font-normal"}`}>
+                <p
+                  className={`text-xs truncate ${m.homeId ? (isHomeWinner ? "font-bold text-primary" : "font-medium text-foreground") : "text-muted-foreground italic font-normal"}`}
+                >
                   {teamName(m.homeId)}
                 </p>
                 {!m.homeId && (
@@ -1086,9 +1696,7 @@ export function TournamentBracket({
           {/* Away Team */}
           <div
             className={`flex items-center justify-between gap-2 px-2 py-1.5 rounded transition-colors ${
-              isAwayWinner
-                ? "bg-primary/10 text-primary"
-                : "text-foreground hover:bg-muted/60"
+              isAwayWinner ? "bg-primary/10 text-primary" : "text-foreground hover:bg-muted/60"
             }`}
           >
             <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -1099,7 +1707,9 @@ export function TournamentBracket({
                 size="sm"
               />
               <div className="min-w-0 flex-1">
-                <p className={`text-xs truncate ${m.awayId ? (isAwayWinner ? "font-bold text-primary" : "font-medium text-foreground") : "text-muted-foreground italic font-normal"}`}>
+                <p
+                  className={`text-xs truncate ${m.awayId ? (isAwayWinner ? "font-bold text-primary" : "font-medium text-foreground") : "text-muted-foreground italic font-normal"}`}
+                >
                   {teamName(m.awayId)}
                 </p>
                 {!m.awayId && (
@@ -1133,7 +1743,9 @@ export function TournamentBracket({
             </div>
             {m.legs.map((l) => (
               <div key={l.leg} className="flex justify-between items-center text-muted-foreground">
-                <span>Leg {l.leg} (GW{l.gw}):</span>
+                <span>
+                  Leg {l.leg} (GW{l.gw}):
+                </span>
                 <span className="font-medium tabular-nums text-foreground">
                   {l.homePoints ?? "—"} : {l.awayPoints ?? "—"}
                 </span>
@@ -1191,7 +1803,9 @@ export function TournamentBracket({
               }`}
             >
               <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                <span className={`text-[10px] px-1 rounded shrink-0 font-bold ${isWinner ? "text-violet-700 dark:text-violet-200" : "text-muted-foreground"}`}>
+                <span
+                  className={`text-[10px] px-1 rounded shrink-0 font-bold ${isWinner ? "text-violet-700 dark:text-violet-200" : "text-muted-foreground"}`}
+                >
                   #{idx + 1}
                 </span>
                 {team.teamId ? (
@@ -1207,7 +1821,9 @@ export function TournamentBracket({
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className={`text-xs truncate ${team.teamId ? (isWinner ? "font-bold text-violet-900 dark:text-violet-100" : "font-medium text-foreground") : "text-muted-foreground italic font-normal"}`}>
+                  <p
+                    className={`text-xs truncate ${team.teamId ? (isWinner ? "font-bold text-violet-900 dark:text-violet-100" : "font-medium text-foreground") : "text-muted-foreground italic font-normal"}`}
+                  >
                     {team.name}
                   </p>
                   {!team.teamId && team.origin && (
@@ -1283,7 +1899,8 @@ export function TournamentBracket({
           <div className="flex items-center gap-2 bg-card border border-border px-3 py-1.5 rounded-lg whitespace-nowrap shadow-xs">
             <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
             <span className="text-muted-foreground">
-              <strong className="text-foreground font-bold">{matchCounts.scored}</strong> / {matchCounts.total} Played
+              <strong className="text-foreground font-bold">{matchCounts.scored}</strong> /{" "}
+              {matchCounts.total} Played
             </span>
           </div>
         </div>
@@ -1423,7 +2040,8 @@ export function TournamentBracket({
                 <div className="w-[72px] shrink-0" />
                 <div className="w-[260px] shrink-0 bg-card border border-violet-500/30 px-2.5 py-2 rounded-lg text-center shadow-xs">
                   <p className="text-xs font-semibold text-violet-600 dark:text-violet-300 flex items-center justify-center gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5 text-violet-500 dark:text-violet-400" /> Triangular Decider
+                    <Sparkles className="h-3.5 w-3.5 text-violet-500 dark:text-violet-400" />{" "}
+                    Triangular Decider
                   </p>
                   <p className="text-[10px] text-muted-foreground">GW 36 · 3 Teams</p>
                 </div>
@@ -1564,7 +2182,9 @@ export function TournamentBracket({
                 </div>
                 <div className="w-[72px] shrink-0" />
                 <div className="w-[260px] shrink-0 bg-card border border-violet-500/30 px-2.5 py-2 rounded-lg text-center shadow-xs">
-                  <p className="text-xs font-semibold text-foreground">Qualifiers Final & Decider</p>
+                  <p className="text-xs font-semibold text-foreground">
+                    Qualifiers Final & Decider
+                  </p>
                   <p className="text-[10px] text-muted-foreground">GW 36 · 1 Leg</p>
                 </div>
                 <div className="w-[64px] shrink-0" />
@@ -1635,14 +2255,38 @@ export function TournamentBracket({
 
                     {/* Col 3 Upper: GW 34-35 Qualifiers Bye */}
                     <div className="relative w-[240px] shrink-0 self-stretch flex items-center justify-center">
-                      <svg className="absolute inset-0 w-full h-full overflow-visible pointer-events-none" viewBox="0 0 240 620" preserveAspectRatio="none">
-                        <path d="M 0 138 H 240" fill="none" stroke="var(--bracket-line, var(--border))" strokeWidth="1.5" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
-                        <path d="M 0 482 H 240" fill="none" stroke="var(--bracket-line, var(--border))" strokeWidth="1.5" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+                      <svg
+                        className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
+                        viewBox="0 0 240 620"
+                        preserveAspectRatio="none"
+                      >
+                        <path
+                          d="M 0 138 H 240"
+                          fill="none"
+                          stroke="var(--bracket-line, var(--border))"
+                          strokeWidth="1.5"
+                          strokeDasharray="4 3"
+                          vectorEffect="non-scaling-stroke"
+                          strokeLinecap="round"
+                        />
+                        <path
+                          d="M 0 482 H 240"
+                          fill="none"
+                          stroke="var(--bracket-line, var(--border))"
+                          strokeWidth="1.5"
+                          strokeDasharray="4 3"
+                          vectorEffect="non-scaling-stroke"
+                          strokeLinecap="round"
+                        />
                       </svg>
                       <div className="relative z-10 w-[210px] rounded-lg border border-dashed border-border bg-card/90 dark:bg-card/85 backdrop-blur-xs p-3 text-center shadow-xs">
-                        <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">Qualifiers Bye</span>
+                        <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">
+                          Qualifiers Bye
+                        </span>
                         <p className="text-xs font-semibold text-foreground mt-0.5">GW 34 · 35</p>
-                        <p className="text-[10px] text-muted-foreground mt-1">Q5 & Q6 winners advance to Q7</p>
+                        <p className="text-[10px] text-muted-foreground mt-1">
+                          Q5 & Q6 winners advance to Q7
+                        </p>
                       </div>
                     </div>
 
@@ -1662,8 +2306,20 @@ export function TournamentBracket({
 
                     {/* Col 5 Upper: Upper Champion */}
                     <div className="relative w-[240px] shrink-0 self-stretch flex items-center justify-center">
-                      <svg className="absolute inset-0 w-full h-full overflow-visible pointer-events-none" viewBox="0 0 240 620" preserveAspectRatio="none">
-                        <path d="M 0 310 H 240" fill="none" stroke="var(--primary)" strokeWidth="1.5" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+                      <svg
+                        className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
+                        viewBox="0 0 240 620"
+                        preserveAspectRatio="none"
+                      >
+                        <path
+                          d="M 0 310 H 240"
+                          fill="none"
+                          stroke="var(--primary)"
+                          strokeWidth="1.5"
+                          strokeDasharray="4 3"
+                          vectorEffect="non-scaling-stroke"
+                          strokeLinecap="round"
+                        />
                       </svg>
                       <div className="relative z-10 w-[210px] rounded-lg border border-primary/40 bg-card/90 dark:bg-card/90 backdrop-blur-xs p-3 text-center shadow-xs">
                         <div className="flex items-center justify-center gap-1.5 text-[10px] font-semibold text-primary uppercase tracking-wider">
@@ -1671,7 +2327,9 @@ export function TournamentBracket({
                           <span>Upper Champion</span>
                         </div>
                         <p className="text-xs font-semibold text-foreground mt-0.5">GW 37 Bye</p>
-                        <p className="text-[10px] text-muted-foreground mt-1">Advances to Grand Final</p>
+                        <p className="text-[10px] text-muted-foreground mt-1">
+                          Advances to Grand Final
+                        </p>
                       </div>
                     </div>
 

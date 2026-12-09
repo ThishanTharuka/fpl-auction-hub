@@ -7,8 +7,8 @@ export async function POST(request: Request) {
   const cronSecret = process.env.CRON_SECRET;
   if (cronSecret) {
     const authHeader = request.headers.get("authorization");
-    const providedSecret = authHeader?.replace(/^Bearer\s+/i, "") ||
-      new URL(request.url).searchParams.get("secret");
+    const providedSecret =
+      authHeader?.replace(/^Bearer\s+/i, "") || new URL(request.url).searchParams.get("secret");
 
     if (providedSecret !== cronSecret) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -22,10 +22,7 @@ export async function POST(request: Request) {
     .in("status", ["setup", "active"]);
 
   if (error || !competitions) {
-    return NextResponse.json(
-      { error: "Failed to fetch competitions" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Failed to fetch competitions" }, { status: 500 });
   }
 
   const results = [];

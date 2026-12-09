@@ -12,10 +12,7 @@ export type ImportResolution = {
   awayMatch: TeamMatch;
 };
 
-export async function GET(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const authed = await getAuthedSupabase(request);
   if (!authed.ok) return authed.response;
   const { supabase } = authed;
@@ -79,10 +76,7 @@ export async function GET(
   return NextResponse.json({ fixtures });
 }
 
-export async function POST(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const authed = await getAuthedSupabase(request);
   if (!authed.ok) return authed.response;
   const { supabase, userId } = authed;
@@ -145,10 +139,7 @@ export async function POST(
   return NextResponse.json({ error: "Invalid mode." }, { status: 400 });
 }
 
-export async function PUT(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const authed = await getAuthedSupabase(request);
   if (!authed.ok) return authed.response;
   const { supabase, userId } = authed;
@@ -194,7 +185,9 @@ export async function PUT(
     }
     if (d.gw < 1 || d.gw > 38) {
       return NextResponse.json(
-        { error: `Gameweek ${d.gw} is invalid. FPL tournament fixtures must be between Gameweek 1 and 38.` },
+        {
+          error: `Gameweek ${d.gw} is invalid. FPL tournament fixtures must be between Gameweek 1 and 38.`,
+        },
         { status: 400 },
       );
     }
@@ -209,9 +202,7 @@ export async function PUT(
     return NextResponse.json({ error: "Failed to replace fixtures." }, { status: 500 });
   }
 
-  const { error: insErr } = await supabase
-    .from("competition_fixtures")
-    .insert(drafts);
+  const { error: insErr } = await supabase.from("competition_fixtures").insert(drafts);
   if (insErr) {
     console.error("[tournaments fixtures insert]", insErr);
     return NextResponse.json({ error: "Failed to save fixtures." }, { status: 500 });

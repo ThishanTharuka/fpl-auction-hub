@@ -74,9 +74,7 @@ function addToIndex(
   }
 }
 
-function collect(
-  ...buckets: Array<ShortlistCandidate[] | undefined>
-): ShortlistCandidate[] {
+function collect(...buckets: Array<ShortlistCandidate[] | undefined>): ShortlistCandidate[] {
   const seen = new Set<number>();
   const out: ShortlistCandidate[] = [];
   for (const bucket of buckets) {
@@ -102,9 +100,7 @@ function resolveEntry(
   if (named.length === 0) return null;
 
   if (club) {
-    const atClub = named.filter(
-      (player) => player.team_short.toUpperCase() === club,
-    );
+    const atClub = named.filter((player) => player.team_short.toUpperCase() === club);
     if (atClub.length > 0) return atClub[0]!;
     // The club code disagrees with every holder of this name. Trust the name
     // when it is unambiguous (codes go stale after transfers); otherwise bail.
@@ -139,12 +135,7 @@ export function parseShortlist(
     const entry = parseEntry(part);
     if (!entry) continue;
 
-    const player = resolveEntry(
-      normalizePlayerKey(entry.name),
-      entry.club,
-      byWebName,
-      byFullName,
-    );
+    const player = resolveEntry(normalizePlayerKey(entry.name), entry.club, byWebName, byFullName);
 
     if (!player) {
       unmatched.push(part.trim());

@@ -85,24 +85,16 @@ export async function POST(request: Request) {
   const leagueAId = typeof body.leagueAId === "string" ? body.leagueAId : "";
   const leagueBId = typeof body.leagueBId === "string" ? body.leagueBId : "";
   const startGw = typeof body.startGw === "number" ? Math.floor(body.startGw) : 0;
-  const config = isSupportedConfig(body.formatConfig)
-    ? body.formatConfig
-    : DEFAULT_FORMAT_CONFIG;
+  const config = isSupportedConfig(body.formatConfig) ? body.formatConfig : DEFAULT_FORMAT_CONFIG;
 
   if (!name) {
     return NextResponse.json({ error: "Name is required." }, { status: 400 });
   }
   if (!leagueAId || !leagueBId || leagueAId === leagueBId) {
-    return NextResponse.json(
-      { error: "Pick two different leagues." },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "Pick two different leagues." }, { status: 400 });
   }
   if (!Number.isInteger(startGw) || startGw < 1) {
-    return NextResponse.json(
-      { error: "A starting gameweek is required." },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "A starting gameweek is required." }, { status: 400 });
   }
 
   const { data: owned, error: leagueErr } = await supabase
@@ -111,16 +103,10 @@ export async function POST(request: Request) {
     .in("id", [leagueAId, leagueBId]);
 
   if (leagueErr || !owned || owned.length !== 2) {
-    return NextResponse.json(
-      { error: "One or both leagues were not found." },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "One or both leagues were not found." }, { status: 400 });
   }
   if (owned.some((l) => l.created_by !== userId)) {
-    return NextResponse.json(
-      { error: "You must own both leagues." },
-      { status: 403 },
-    );
+    return NextResponse.json({ error: "You must own both leagues." }, { status: 403 });
   }
 
   const qualifiers = config.qualification.qualifiers_per_group;
@@ -171,10 +157,7 @@ export async function POST(request: Request) {
 
   if (createErr || !competition) {
     console.error("[tournaments create]", createErr);
-    return NextResponse.json(
-      { error: "Failed to create the tournament." },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Failed to create the tournament." }, { status: 500 });
   }
 
   const teamRows = [
@@ -202,17 +185,12 @@ export async function POST(request: Request) {
     })),
   ];
 
-  const { error: teamsErr } = await supabase
-    .from("competition_teams")
-    .insert(teamRows);
+  const { error: teamsErr } = await supabase.from("competition_teams").insert(teamRows);
 
   if (teamsErr) {
     console.error("[tournaments create] team snapshot failed:", teamsErr);
     await supabase.from("competitions").delete().eq("id", competition.id);
-    return NextResponse.json(
-      { error: "Failed to snapshot teams." },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Failed to snapshot teams." }, { status: 500 });
   }
 
   return NextResponse.json({ competition }, { status: 201 });

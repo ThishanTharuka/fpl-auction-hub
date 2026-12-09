@@ -78,7 +78,12 @@ function formatDateLabel(dateStr: string, todayStr: string, yesterdayStr: string
 function formatDateFull(dateStr: string): string {
   const { year, month, day } = parseDateParts(dateStr);
   const d = new Date(year, month, day);
-  return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  return d.toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 }
 
 const SPRING_ROW = { type: "spring" as const, bounce: 0, duration: 0.26 };
@@ -112,7 +117,10 @@ export function MarketRadarTab({ data }: MarketRadarTabProps) {
 
   const handleDateChange = (newDate: string) => {
     setSelectedDate(newDate);
-    if (newDate !== todayStr && (activeView === "predictedRisers" || activeView === "predictedFallers")) {
+    if (
+      newDate !== todayStr &&
+      (activeView === "predictedRisers" || activeView === "predictedFallers")
+    ) {
       setActiveView("dailyRisers");
     }
   };
@@ -148,8 +156,12 @@ export function MarketRadarTab({ data }: MarketRadarTabProps) {
       }
     }
 
-    risers.sort((a, b) => b.costChangeDay - a.costChangeDay || b.netTransfersEvent - a.netTransfersEvent);
-    fallers.sort((a, b) => a.costChangeDay - b.costChangeDay || a.netTransfersEvent - b.netTransfersEvent);
+    risers.sort(
+      (a, b) => b.costChangeDay - a.costChangeDay || b.netTransfersEvent - a.netTransfersEvent,
+    );
+    fallers.sort(
+      (a, b) => a.costChangeDay - b.costChangeDay || a.netTransfersEvent - b.netTransfersEvent,
+    );
 
     return { selectedDateRisers: risers, selectedDateFallers: fallers };
   }, [isToday, data.dailyRisers, data.dailyFallers, data.summaries, dateChangesMap]);
@@ -316,7 +328,7 @@ export function MarketRadarTab({ data }: MarketRadarTabProps) {
                     "flex items-center gap-1.5 min-h-[32px] px-3 py-1 rounded-full text-xs font-medium transition-all shrink-0",
                     isSelected
                       ? "bg-primary text-primary-foreground font-semibold shadow-xs"
-                      : "bg-muted/60 text-muted-foreground hover:text-foreground border border-border/60 hover:bg-muted"
+                      : "bg-muted/60 text-muted-foreground hover:text-foreground border border-border/60 hover:bg-muted",
                   )}
                 >
                   <span>{pillLabel}</span>
@@ -379,7 +391,9 @@ export function MarketRadarTab({ data }: MarketRadarTabProps) {
                 <div className="mt-2 text-2xl font-black text-emerald-700 dark:text-primary">
                   {selectedDateRisers.length}
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-0.5">Price rise today (+£0.1m)</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  Price rise today (+£0.1m)
+                </p>
               </button>
 
               <button
@@ -400,7 +414,9 @@ export function MarketRadarTab({ data }: MarketRadarTabProps) {
                 <div className="mt-2 text-2xl font-black text-rose-400">
                   {selectedDateFallers.length}
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-0.5">Price drop today (-£0.1m)</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  Price drop today (-£0.1m)
+                </p>
               </button>
 
               <button
@@ -421,7 +437,9 @@ export function MarketRadarTab({ data }: MarketRadarTabProps) {
                 <div className="mt-2 text-2xl font-black text-foreground">
                   {data.predictedRisersTonight.length}
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-0.5">Projected &ge; 100% next update</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  Projected &ge; 100% next update
+                </p>
               </button>
 
               <button
@@ -442,7 +460,9 @@ export function MarketRadarTab({ data }: MarketRadarTabProps) {
                 <div className="mt-2 text-2xl font-black text-foreground">
                   {data.predictedFallersTonight.length}
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-0.5">Projected &le; -100% next update</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  Projected &le; -100% next update
+                </p>
               </button>
             </>
           ) : (
@@ -465,7 +485,9 @@ export function MarketRadarTab({ data }: MarketRadarTabProps) {
                 <div className="mt-2 text-2xl font-black text-emerald-700 dark:text-primary">
                   {selectedDateRisers.length}
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-0.5">Price rise on date (+£0.1m)</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  Price rise on date (+£0.1m)
+                </p>
               </button>
 
               <button
@@ -486,7 +508,9 @@ export function MarketRadarTab({ data }: MarketRadarTabProps) {
                 <div className="mt-2 text-2xl font-black text-rose-700 dark:text-rose-400">
                   {selectedDateFallers.length}
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-0.5">Price drop on date (-£0.1m)</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  Price drop on date (-£0.1m)
+                </p>
               </button>
 
               <button
@@ -525,12 +549,16 @@ export function MarketRadarTab({ data }: MarketRadarTabProps) {
                   <Zap className="w-4 h-4 text-emerald-700 dark:text-primary" />
                 </div>
                 <div className="mt-2 text-2xl font-black text-foreground flex items-center gap-2">
-                  <span>{data.predictedRisersTonight.length + data.predictedFallersTonight.length}</span>
+                  <span>
+                    {data.predictedRisersTonight.length + data.predictedFallersTonight.length}
+                  </span>
                   <span className="text-xs font-normal text-emerald-700 dark:text-primary bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
                     Live Today
                   </span>
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-0.5">Switch to Today&apos;s radar</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  Switch to Today&apos;s radar
+                </p>
               </button>
             </>
           )
@@ -646,14 +674,22 @@ export function MarketRadarTab({ data }: MarketRadarTabProps) {
           )}
         </div>
         <div className="text-xs text-muted-foreground self-center sm:self-auto tabular-nums">
-          Showing <span className="font-semibold text-foreground">{currentList.length}</span> player{currentList.length === 1 ? "" : "s"}
+          Showing <span className="font-semibold text-foreground">{currentList.length}</span> player
+          {currentList.length === 1 ? "" : "s"}
         </div>
       </div>
 
       {/* Main Table */}
-      <div className="rounded-2xl border border-border/60 bg-card overflow-hidden shadow-sm" style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.04)" }}>
+      <div
+        className="rounded-2xl border border-border/60 bg-card overflow-hidden shadow-sm"
+        style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.04)" }}
+      >
         {currentList.length === 0 ? (
-          timeframe === "today" && !isToday && selectedDateRisers.length === 0 && selectedDateFallers.length === 0 && !search.trim() ? (
+          timeframe === "today" &&
+          !isToday &&
+          selectedDateRisers.length === 0 &&
+          selectedDateFallers.length === 0 &&
+          !search.trim() ? (
             <div className="p-8 text-center space-y-3">
               <div className="inline-flex p-3 rounded-full bg-background border border-border text-muted-foreground">
                 <Calendar className="w-5 h-5 text-muted-foreground" />
@@ -662,8 +698,8 @@ export function MarketRadarTab({ data }: MarketRadarTabProps) {
                 No price changes recorded on {formatDateFull(selectedDate)}
               </div>
               <p className="text-xs text-muted-foreground max-w-md mx-auto">
-                FPL applies price changes once daily at 00:00 UK time, and only
-                when a player&apos;s progress towards the threshold reaches 100%.
+                FPL applies price changes once daily at 00:00 UK time, and only when a player&apos;s
+                progress towards the threshold reaches 100%.
               </p>
               <button
                 type="button"
@@ -684,13 +720,15 @@ export function MarketRadarTab({ data }: MarketRadarTabProps) {
                 No price changes projected for the next update
               </div>
               <p className="text-xs text-muted-foreground max-w-md mx-auto">
-                FPL&apos;s Price Change Predictor refreshes every 15 minutes.
-                A player needs 100% projected progress to change at 00:00 UK time.
+                FPL&apos;s Price Change Predictor refreshes every 15 minutes. A player needs 100%
+                projected progress to change at 00:00 UK time.
               </p>
             </div>
           ) : (
             <div className="p-8 text-center text-muted-foreground text-sm">
-              {search.trim() ? `No players found matching "${search}".` : "No players found matching your criteria."}
+              {search.trim()
+                ? `No players found matching "${search}".`
+                : "No players found matching your criteria."}
             </div>
           )
         ) : (
@@ -736,10 +774,7 @@ export function MarketRadarTab({ data }: MarketRadarTabProps) {
                       priceLocked,
                       ownershipPercent,
                     }) => (
-                      <tr
-                        key={player.id}
-                        className="hover:bg-muted/80 transition-colors"
-                      >
+                      <tr key={player.id} className="hover:bg-muted/80 transition-colors">
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-3">
                             <div className="relative w-8 h-8 rounded-full overflow-hidden bg-muted border border-border shrink-0">
@@ -754,9 +789,7 @@ export function MarketRadarTab({ data }: MarketRadarTabProps) {
                               ) : null}
                             </div>
                             <div>
-                              <div className="font-semibold text-foreground">
-                                {player.web_name}
-                              </div>
+                              <div className="font-semibold text-foreground">{player.web_name}</div>
                               <div className="text-xs text-muted-foreground">
                                 {player.team_name} · {ownershipPercent}% owned
                               </div>
@@ -764,7 +797,9 @@ export function MarketRadarTab({ data }: MarketRadarTabProps) {
                           </div>
                         </td>
                         <td className="py-3 px-3">
-                          <span className={`px-2 py-0.5 rounded text-[11px] font-bold border ${getPositionBadgeClass(player.position)}`}>
+                          <span
+                            className={`px-2 py-0.5 rounded text-[11px] font-bold border ${getPositionBadgeClass(player.position)}`}
+                          >
                             {player.position}
                           </span>
                         </td>
@@ -822,7 +857,9 @@ export function MarketRadarTab({ data }: MarketRadarTabProps) {
                                 <div className="w-full bg-muted h-1.5 rounded-full overflow-hidden border border-border/60">
                                   <div
                                     className={`h-full rounded-full transition-all ${
-                                      targetProgressPercent >= 0 ? "bg-emerald-600 dark:bg-primary" : "bg-rose-500"
+                                      targetProgressPercent >= 0
+                                        ? "bg-emerald-600 dark:bg-primary"
+                                        : "bg-rose-500"
                                     }`}
                                     style={{
                                       width: `${Math.min(100, Math.max(0, Math.abs(targetProgressPercent)))}%`,
@@ -939,7 +976,9 @@ export function MarketRadarTab({ data }: MarketRadarTabProps) {
                           <div className="text-[11px] text-muted-foreground flex items-center gap-1.5 mt-0.5">
                             <span>{player.team_short}</span>
                             <span>·</span>
-                            <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${getPositionBadgeClass(player.position)}`}>
+                            <span
+                              className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${getPositionBadgeClass(player.position)}`}
+                            >
                               {player.position}
                             </span>
                           </div>
@@ -972,7 +1011,13 @@ export function MarketRadarTab({ data }: MarketRadarTabProps) {
                               <span className="text-muted-foreground">£0.0m</span>
                             )}
                             <span className="text-muted-foreground ml-1">GW:</span>
-                            <span className={costChangeEvent >= 0 ? "text-emerald-700 dark:text-primary" : "text-rose-700 dark:text-rose-400"}>
+                            <span
+                              className={
+                                costChangeEvent >= 0
+                                  ? "text-emerald-700 dark:text-primary"
+                                  : "text-rose-700 dark:text-rose-400"
+                              }
+                            >
                               {costChangeEvent >= 0
                                 ? `+£${(costChangeEvent / 10).toFixed(1)}m`
                                 : `-£${Math.abs(costChangeEvent / 10).toFixed(1)}m`}
@@ -1028,7 +1073,9 @@ export function MarketRadarTab({ data }: MarketRadarTabProps) {
                           <div className="w-full bg-muted h-1.5 rounded-full overflow-hidden border border-border/60">
                             <div
                               className={`h-full rounded-full transition-all ${
-                                targetProgressPercent >= 0 ? "bg-emerald-600 dark:bg-primary" : "bg-rose-500"
+                                targetProgressPercent >= 0
+                                  ? "bg-emerald-600 dark:bg-primary"
+                                  : "bg-rose-500"
                               }`}
                               style={{
                                 width: `${Math.min(100, Math.max(0, Math.abs(targetProgressPercent)))}%`,
@@ -1053,7 +1100,13 @@ export function MarketRadarTab({ data }: MarketRadarTabProps) {
                             <span className="text-muted-foreground">£0.0m</span>
                           )}
                           <span className="text-muted-foreground ml-1">Season:</span>
-                          <span className={costChangeStart >= 0 ? "text-emerald-700 dark:text-primary" : "text-rose-700 dark:text-rose-400"}>
+                          <span
+                            className={
+                              costChangeStart >= 0
+                                ? "text-emerald-700 dark:text-primary"
+                                : "text-rose-700 dark:text-rose-400"
+                            }
+                          >
                             {costChangeStart >= 0
                               ? `+£${(costChangeStart / 10).toFixed(1)}m`
                               : `-£${Math.abs(costChangeStart / 10).toFixed(1)}m`}
@@ -1068,7 +1121,10 @@ export function MarketRadarTab({ data }: MarketRadarTabProps) {
                                 : "bg-rose-500/15 text-rose-700 dark:text-rose-400"
                             }`}
                           >
-                            Net: {netTransfersEvent > 0 ? `+${netTransfersEvent.toLocaleString()}` : netTransfersEvent.toLocaleString()}
+                            Net:{" "}
+                            {netTransfersEvent > 0
+                              ? `+${netTransfersEvent.toLocaleString()}`
+                              : netTransfersEvent.toLocaleString()}
                           </span>
                         </div>
                       </div>

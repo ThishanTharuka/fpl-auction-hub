@@ -7,8 +7,7 @@ function isAuthorized(request: Request): boolean {
 
   const authHeader = request.headers.get("authorization");
   const providedSecret =
-    authHeader?.replace(/^Bearer\s+/i, "") ||
-    new URL(request.url).searchParams.get("secret");
+    authHeader?.replace(/^Bearer\s+/i, "") || new URL(request.url).searchParams.get("secret");
 
   return providedSecret === cronSecret;
 }

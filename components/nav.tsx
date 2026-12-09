@@ -60,8 +60,7 @@ export function Nav() {
     return null;
   }
 
-  const isLinkActive = (href: string) =>
-    pathname === href || pathname.startsWith(href);
+  const isLinkActive = (href: string) => pathname === href || pathname.startsWith(href);
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/40 dark:border-white/[0.06] bg-background/70 dark:bg-[#061423]/75 backdrop-blur-xl backdrop-saturate-180 shadow-[0_1px_0_0_rgba(255,255,255,0.06)_inset,0_2px_8px_-2px_rgba(0,0,0,0.04)] transition-colors">
@@ -210,21 +209,9 @@ export function Nav() {
             {menuOpen && signedIn && (
               <motion.nav
                 key="nav-drawer"
-                initial={
-                  prefersReducedMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, y: -8, scale: 0.99 }
-                }
-                animate={
-                  prefersReducedMotion
-                    ? { opacity: 1 }
-                    : { opacity: 1, y: 0, scale: 1 }
-                }
-                exit={
-                  prefersReducedMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, y: -8, scale: 0.99 }
-                }
+                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.99 }}
+                animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.99 }}
                 transition={
                   prefersReducedMotion
                     ? { duration: 0.15 }
@@ -237,54 +224,54 @@ export function Nav() {
                   backdropFilter: "blur(24px) saturate(180%)",
                 }}
               >
-                    <div className="flex flex-col gap-1">
-                      {links.map(({ href, label }) => {
-                        const active = isLinkActive(href);
-                        return (
-                          <Link
-                            key={href}
-                            href={href}
-                            className={cn(
-                              "min-h-[44px] flex items-center rounded-xl px-3.5 py-2 text-sm font-medium transition-all select-none",
-                              "active:scale-[0.98] duration-100 ease-out",
-                              active
-                                ? "bg-primary/15 text-primary font-semibold border border-primary/25 shadow-xs"
-                                : "text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04] dark:hover:bg-white/[0.06]",
-                            )}
-                            onClick={() => setMenuOpen(false)}
-                          >
-                            {label}
-                          </Link>
-                        );
-                      })}
-                      {user && (
-                        <>
-                          <div className="my-1.5 border-t border-border/40 dark:border-white/[0.06] sm:hidden" />
-                          <Link
-                            href="/profile"
-                            className="min-h-[44px] flex items-center justify-between sm:hidden rounded-xl px-3.5 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04] dark:hover:bg-white/[0.06] active:scale-[0.98] transition-all duration-100 ease-out select-none"
-                            onClick={() => setMenuOpen(false)}
-                          >
-                            <span>Profile</span>
-                            {user.email && (
-                              <span className="text-xs text-muted-foreground/70 font-normal truncate max-w-[160px]">
-                                {user.email}
-                              </span>
-                            )}
-                          </Link>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setMenuOpen(false);
-                              signOut();
-                            }}
-                            className="min-h-[44px] flex items-center sm:hidden rounded-xl px-3.5 py-2 text-sm font-medium text-destructive hover:bg-destructive/10 active:scale-[0.98] transition-all duration-100 ease-out select-none text-left w-full"
-                          >
-                            Sign out
-                          </button>
-                        </>
-                      )}
-                    </div>
+                <div className="flex flex-col gap-1">
+                  {links.map(({ href, label }) => {
+                    const active = isLinkActive(href);
+                    return (
+                      <Link
+                        key={href}
+                        href={href}
+                        className={cn(
+                          "min-h-[44px] flex items-center rounded-xl px-3.5 py-2 text-sm font-medium transition-all select-none",
+                          "active:scale-[0.98] duration-100 ease-out",
+                          active
+                            ? "bg-primary/15 text-primary font-semibold border border-primary/25 shadow-xs"
+                            : "text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04] dark:hover:bg-white/[0.06]",
+                        )}
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        {label}
+                      </Link>
+                    );
+                  })}
+                  {user && (
+                    <>
+                      <div className="my-1.5 border-t border-border/40 dark:border-white/[0.06] sm:hidden" />
+                      <Link
+                        href="/profile"
+                        className="min-h-[44px] flex items-center justify-between sm:hidden rounded-xl px-3.5 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-foreground/[0.04] dark:hover:bg-white/[0.06] active:scale-[0.98] transition-all duration-100 ease-out select-none"
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        <span>Profile</span>
+                        {user.email && (
+                          <span className="text-xs text-muted-foreground/70 font-normal truncate max-w-[160px]">
+                            {user.email}
+                          </span>
+                        )}
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuOpen(false);
+                          signOut();
+                        }}
+                        className="min-h-[44px] flex items-center sm:hidden rounded-xl px-3.5 py-2 text-sm font-medium text-destructive hover:bg-destructive/10 active:scale-[0.98] transition-all duration-100 ease-out select-none text-left w-full"
+                      >
+                        Sign out
+                      </button>
+                    </>
+                  )}
+                </div>
               </motion.nav>
             )}
           </AnimatePresence>,

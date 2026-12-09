@@ -41,10 +41,7 @@ export default function ForgotPasswordPage() {
         style={{ background: "var(--card)", borderColor: "var(--border)" }}
       >
         <div className="text-center space-y-1">
-          <h1
-            className="text-2xl font-bold tracking-tight"
-            style={{ color: "var(--primary)" }}
-          >
+          <h1 className="text-2xl font-bold tracking-tight" style={{ color: "var(--primary)" }}>
             Reset Password
           </h1>
           <p className="text-sm" style={{ color: "var(--muted-foreground)" }}>

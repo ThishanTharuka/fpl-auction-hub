@@ -33,11 +33,7 @@ function FixtureCell({
   );
 }
 
-export function FixtureTickerTab({
-  teams,
-  fixtures,
-  currentGw,
-}: FixtureTickerTabProps) {
+export function FixtureTickerTab({ teams, fixtures, currentGw }: FixtureTickerTabProps) {
   const shouldReduce = useReducedMotion();
   const [horizon, setHorizon] = useState<number>(6);
   const [sortAscending, setSortAscending] = useState<boolean>(true);
@@ -50,7 +46,6 @@ export function FixtureTickerTab({
   }, [teams, fixtures, currentGw, horizon, sortAscending]);
 
   const targetGws = Array.from({ length: horizon }, (_, i) => currentGw + i);
-
 
   return (
     <div className="space-y-4">
@@ -68,7 +63,7 @@ export function FixtureTickerTab({
                   "px-3.5 py-1 rounded-full text-xs font-medium transition-all",
                   horizon === h
                     ? "bg-primary text-primary-foreground font-semibold shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 Next {h} GWs
@@ -84,14 +79,14 @@ export function FixtureTickerTab({
           className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-muted/60 border border-border/50 text-xs font-medium text-foreground hover:bg-muted transition-colors self-start md:self-auto cursor-pointer"
         >
           <ArrowUpDown className="w-3.5 h-3.5 text-primary" />
-          <span>
-            {sortAscending ? "Easiest Runs First" : "Hardest Runs First"}
-          </span>
+          <span>{sortAscending ? "Easiest Runs First" : "Hardest Runs First"}</span>
         </motion.button>
 
         {/* FDR Legend with official FPL colors */}
         <div className="flex items-center gap-1.5 text-[11px] self-start md:self-auto flex-wrap">
-          <span className="text-[10px] uppercase tracking-widest font-medium text-muted-foreground mr-1">FDR:</span>
+          <span className="text-[10px] uppercase tracking-widest font-medium text-muted-foreground mr-1">
+            FDR:
+          </span>
           {[1, 2, 3, 4, 5].map((diff) => {
             const theme = getFdrTheme(diff);
             return (
@@ -108,7 +103,10 @@ export function FixtureTickerTab({
       </div>
 
       {/* Fixture Table Matrix */}
-      <div className="rounded-2xl border border-border/60 bg-card overflow-hidden shadow-sm" style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.04)" }}>
+      <div
+        className="rounded-2xl border border-border/60 bg-card overflow-hidden shadow-sm"
+        style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.04)" }}
+      >
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm border-collapse">
             <thead className="bg-muted text-muted-foreground text-xs uppercase border-b border-border">
@@ -116,10 +114,7 @@ export function FixtureTickerTab({
                 <th className="py-3 px-4 min-w-[160px]">Team</th>
                 <th className="py-3 px-3 text-center w-20">Avg FDR</th>
                 {targetGws.map((gw) => (
-                  <th
-                    key={gw}
-                    className="py-3 px-2 text-center min-w-[70px] font-semibold"
-                  >
+                  <th key={gw} className="py-3 px-2 text-center min-w-[70px] font-semibold">
                     GW {gw}
                   </th>
                 ))}
@@ -127,10 +122,7 @@ export function FixtureTickerTab({
             </thead>
             <tbody className="divide-y divide-border/40">
               {rows.map(({ team, fixtures: teamFixtures, avgDifficulty }) => (
-                <tr
-                  key={team.id}
-                  className="hover:bg-muted/80 transition-colors"
-                >
+                <tr key={team.id} className="hover:bg-muted/80 transition-colors">
                   <td className="py-2.5 px-4 font-semibold text-foreground">
                     <div className="flex items-center gap-2.5">
                       <div className="relative w-6 h-6 shrink-0">

@@ -39,9 +39,7 @@ export default function ProfilePage() {
       }
 
       setDisplayName(
-        typeof user.user_metadata?.display_name === "string"
-          ? user.user_metadata.display_name
-          : "",
+        typeof user.user_metadata?.display_name === "string" ? user.user_metadata.display_name : "",
       );
 
       setLoadingProfile(false);
@@ -236,18 +234,17 @@ export default function ProfilePage() {
 
         <div
           className="space-y-4 rounded-xl border p-5"
-          style={{ borderColor: "var(--destructive-border, hsl(0 80% 50%))", background: "var(--card)" }}
+          style={{
+            borderColor: "var(--destructive-border, hsl(0 80% 50%))",
+            background: "var(--card)",
+          }}
         >
           <h2 className="text-lg font-semibold text-red-400">Delete Account</h2>
           <p className="text-sm" style={{ color: "var(--muted-foreground)" }}>
-            Permanently delete your account and all associated data. This
-            action cannot be undone.
+            Permanently delete your account and all associated data. This action cannot be undone.
           </p>
           {!confirmDelete ? (
-            <Button
-              variant="destructive"
-              onClick={() => setConfirmDelete(true)}
-            >
+            <Button variant="destructive" onClick={() => setConfirmDelete(true)}>
               Delete my account
             </Button>
           ) : (

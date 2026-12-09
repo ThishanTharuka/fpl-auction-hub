@@ -1,0 +1,17 @@
+# Prettier also skips everything in .gitignore.
+
+# Vendored agent skills (third-party, kept as published)
+.agents/
+
+# Generated files
+lib/database.types.ts
+package-lock.json
+CHANGELOG.md
+supabase/.temp/
+skills-lock.json
+
+# Static assets (exported Lottie animations, images)
+public/
+
+# Handwritten docs: Prettier would only rewrap prose and tables
+*.md

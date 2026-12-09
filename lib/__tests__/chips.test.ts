@@ -1,14 +1,8 @@
 import { describe, it, expect } from "vitest";
-import {
-  chipsAllowedForStage,
-  computeChipAdjustment,
-} from "@/lib/tournament/chips";
+import { chipsAllowedForStage, computeChipAdjustment } from "@/lib/tournament/chips";
 import { scoreGameweek } from "@/lib/tournament/scoring";
 import type { ManagerGameweekScore } from "@/lib/tournament/scoring";
-import type {
-  CompetitionFixtureRow,
-  CompetitionTeamRow,
-} from "@/lib/tournament/types";
+import type { CompetitionFixtureRow, CompetitionTeamRow } from "@/lib/tournament/types";
 
 const score = (over: Partial<ManagerGameweekScore>): ManagerGameweekScore => ({
   points: 50,
@@ -27,15 +21,15 @@ describe("chipsAllowedForStage", () => {
   it("forbids chips in the group stage by default", () => {
     expect(chipsAllowedForStage(null, "group")).toBe(false);
     expect(chipsAllowedForStage({}, "group")).toBe(false);
-    expect(
-      chipsAllowedForStage({ chip_policy: { league_phase_allowed: false } }, "group"),
-    ).toBe(false);
+    expect(chipsAllowedForStage({ chip_policy: { league_phase_allowed: false } }, "group")).toBe(
+      false,
+    );
   });
 
   it("honours an explicit per-tournament opt-in", () => {
-    expect(
-      chipsAllowedForStage({ chip_policy: { league_phase_allowed: true } }, "group"),
-    ).toBe(true);
+    expect(chipsAllowedForStage({ chip_policy: { league_phase_allowed: true } }, "group")).toBe(
+      true,
+    );
   });
 });
 
@@ -212,9 +206,7 @@ describe("scoreGameweek chip policy", () => {
       fetchScore,
     });
 
-    expect(result.scored).toEqual([
-      { fixtureId: "f-group-t1-t2", homePoints: 40, awayPoints: 40 },
-    ]);
+    expect(result.scored).toEqual([{ fixtureId: "f-group-t1-t2", homePoints: 40, awayPoints: 40 }]);
     expect(result.manual).toHaveLength(0);
     expect(result.chipNotes["f-group-t1-t2"]?.home).toMatchObject({
       chip: "3xc",

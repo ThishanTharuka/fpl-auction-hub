@@ -4,7 +4,13 @@ import { useState, useMemo } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { Coins, Filter } from "lucide-react";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import type { ValuePlayer } from "@/lib/insights-utils";
 
@@ -54,11 +60,7 @@ export function ValueRoiTab({ players }: ValueRoiTabProps) {
       .filter((p) => {
         if (position !== "ALL" && p.player.position !== position) return false;
         if (priceTier === "BUDGET" && p.player.price > 5.5) return false;
-        if (
-          priceTier === "MID" &&
-          (p.player.price <= 5.5 || p.player.price > 8.5)
-        )
-          return false;
+        if (priceTier === "MID" && (p.player.price <= 5.5 || p.player.price > 8.5)) return false;
         if (priceTier === "PREMIUM" && p.player.price <= 8.5) return false;
         return true;
       })
@@ -86,7 +88,7 @@ export function ValueRoiTab({ players }: ValueRoiTabProps) {
                 "px-3 py-1.5 rounded-full text-xs font-medium transition-all shrink-0",
                 position === pos
                   ? "bg-primary text-primary-foreground font-semibold shadow-xs"
-                  : "bg-muted/60 text-muted-foreground hover:text-foreground border border-border/60 hover:bg-muted"
+                  : "bg-muted/60 text-muted-foreground hover:text-foreground border border-border/60 hover:bg-muted",
               )}
             >
               {pos}
@@ -115,16 +117,28 @@ export function ValueRoiTab({ players }: ValueRoiTabProps) {
                 className="w-max min-w-[220px] max-w-[320px] rounded-2xl border border-border/70 bg-card/95 dark:bg-[#0f1c2c]/95 backdrop-blur-xl shadow-2xl p-1.5 text-xs text-foreground z-50"
               >
                 <SelectGroup>
-                  <SelectItem value="ALL" className="text-xs rounded-xl py-2 px-3 cursor-pointer focus:bg-primary/15 focus:text-primary transition-colors">
+                  <SelectItem
+                    value="ALL"
+                    className="text-xs rounded-xl py-2 px-3 cursor-pointer focus:bg-primary/15 focus:text-primary transition-colors"
+                  >
                     All Price Tiers
                   </SelectItem>
-                  <SelectItem value="BUDGET" className="text-xs rounded-xl py-2 px-3 cursor-pointer focus:bg-primary/15 focus:text-primary transition-colors">
+                  <SelectItem
+                    value="BUDGET"
+                    className="text-xs rounded-xl py-2 px-3 cursor-pointer focus:bg-primary/15 focus:text-primary transition-colors"
+                  >
                     Budget Gems (≤ £5.5m)
                   </SelectItem>
-                  <SelectItem value="MID" className="text-xs rounded-xl py-2 px-3 cursor-pointer focus:bg-primary/15 focus:text-primary transition-colors">
+                  <SelectItem
+                    value="MID"
+                    className="text-xs rounded-xl py-2 px-3 cursor-pointer focus:bg-primary/15 focus:text-primary transition-colors"
+                  >
                     Mid-Priced (£5.6m - £8.5m)
                   </SelectItem>
-                  <SelectItem value="PREMIUM" className="text-xs rounded-xl py-2 px-3 cursor-pointer focus:bg-primary/15 focus:text-primary transition-colors">
+                  <SelectItem
+                    value="PREMIUM"
+                    className="text-xs rounded-xl py-2 px-3 cursor-pointer focus:bg-primary/15 focus:text-primary transition-colors"
+                  >
                     Premiums (&gt; £8.5m)
                   </SelectItem>
                 </SelectGroup>
@@ -151,16 +165,28 @@ export function ValueRoiTab({ players }: ValueRoiTabProps) {
                 className="w-max min-w-[230px] max-w-[320px] rounded-2xl border border-border/70 bg-card/95 dark:bg-[#0f1c2c]/95 backdrop-blur-xl shadow-2xl p-1.5 text-xs text-foreground z-50"
               >
                 <SelectGroup>
-                  <SelectItem value="pointsPerMillion" className="text-xs rounded-xl py-2 px-3 cursor-pointer focus:bg-primary/15 focus:text-primary transition-colors">
+                  <SelectItem
+                    value="pointsPerMillion"
+                    className="text-xs rounded-xl py-2 px-3 cursor-pointer focus:bg-primary/15 focus:text-primary transition-colors"
+                  >
                     Sort: Points / £m (ROI)
                   </SelectItem>
-                  <SelectItem value="formPerMillion" className="text-xs rounded-xl py-2 px-3 cursor-pointer focus:bg-primary/15 focus:text-primary transition-colors">
+                  <SelectItem
+                    value="formPerMillion"
+                    className="text-xs rounded-xl py-2 px-3 cursor-pointer focus:bg-primary/15 focus:text-primary transition-colors"
+                  >
                     Sort: Form / £m
                   </SelectItem>
-                  <SelectItem value="pointsPer90" className="text-xs rounded-xl py-2 px-3 cursor-pointer focus:bg-primary/15 focus:text-primary transition-colors">
+                  <SelectItem
+                    value="pointsPer90"
+                    className="text-xs rounded-xl py-2 px-3 cursor-pointer focus:bg-primary/15 focus:text-primary transition-colors"
+                  >
                     Sort: Points / 90 mins
                   </SelectItem>
-                  <SelectItem value="totalPoints" className="text-xs rounded-xl py-2 px-3 cursor-pointer focus:bg-primary/15 focus:text-primary transition-colors">
+                  <SelectItem
+                    value="totalPoints"
+                    className="text-xs rounded-xl py-2 px-3 cursor-pointer focus:bg-primary/15 focus:text-primary transition-colors"
+                  >
                     Sort: Total Points
                   </SelectItem>
                 </SelectGroup>
@@ -171,7 +197,10 @@ export function ValueRoiTab({ players }: ValueRoiTabProps) {
       </div>
 
       {/* Table */}
-      <div className="rounded-2xl border border-border/60 bg-card overflow-hidden shadow-sm" style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.04)" }}>
+      <div
+        className="rounded-2xl border border-border/60 bg-card overflow-hidden shadow-sm"
+        style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.04)" }}
+      >
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-muted text-muted-foreground text-xs uppercase border-b border-border">
@@ -188,10 +217,7 @@ export function ValueRoiTab({ players }: ValueRoiTabProps) {
             </thead>
             <tbody className="divide-y divide-border/40">
               {filtered.map(({ player, pointsPerMillion, formPerMillion, pointsPer90 }) => (
-                <tr
-                  key={player.id}
-                  className="hover:bg-muted/80 transition-colors"
-                >
+                <tr key={player.id} className="hover:bg-muted/80 transition-colors">
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-3">
                       <div className="relative w-8 h-8 rounded-full overflow-hidden bg-muted border border-border shrink-0">
@@ -206,17 +232,15 @@ export function ValueRoiTab({ players }: ValueRoiTabProps) {
                         ) : null}
                       </div>
                       <div>
-                        <div className="font-semibold text-foreground">
-                          {player.web_name}
-                        </div>
-                        <div className="text-xs text-muted-foreground">
-                          {player.team_name}
-                        </div>
+                        <div className="font-semibold text-foreground">{player.web_name}</div>
+                        <div className="text-xs text-muted-foreground">{player.team_name}</div>
                       </div>
                     </div>
                   </td>
                   <td className="py-3 px-3">
-                    <span className={`px-2 py-0.5 rounded text-[11px] font-bold border ${getPositionBadgeClass(player.position)}`}>
+                    <span
+                      className={`px-2 py-0.5 rounded text-[11px] font-bold border ${getPositionBadgeClass(player.position)}`}
+                    >
                       {player.position}
                     </span>
                   </td>
@@ -231,9 +255,7 @@ export function ValueRoiTab({ players }: ValueRoiTabProps) {
                       {pointsPerMillion.toFixed(1)} pts/£m
                     </span>
                   </td>
-                  <td className="py-3 px-3 font-mono text-foreground">
-                    {player.form}
-                  </td>
+                  <td className="py-3 px-3 font-mono text-foreground">{player.form}</td>
                   <td className="py-3 px-3 font-mono text-xs text-muted-foreground">
                     {formPerMillion.toFixed(1)}
                   </td>
@@ -264,13 +286,13 @@ export function ValueRoiTab({ players }: ValueRoiTabProps) {
                     ) : null}
                   </div>
                   <div>
-                    <div className="font-semibold text-sm text-foreground">
-                      {player.web_name}
-                    </div>
+                    <div className="font-semibold text-sm text-foreground">{player.web_name}</div>
                     <div className="text-[11px] text-muted-foreground flex items-center gap-1.5 mt-0.5">
                       <span>{player.team_short}</span>
                       <span>·</span>
-                      <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${getPositionBadgeClass(player.position)}`}>
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${getPositionBadgeClass(player.position)}`}
+                      >
                         {player.position}
                       </span>
                       <span>·</span>
@@ -293,7 +315,8 @@ export function ValueRoiTab({ players }: ValueRoiTabProps) {
                   </span>
                 </div>
                 <div className="text-muted-foreground">
-                  Form/£m: <strong className="text-foreground">{formPerMillion.toFixed(1)}</strong> · Pts/90: <strong className="text-foreground">{pointsPer90.toFixed(1)}</strong>
+                  Form/£m: <strong className="text-foreground">{formPerMillion.toFixed(1)}</strong>{" "}
+                  · Pts/90: <strong className="text-foreground">{pointsPer90.toFixed(1)}</strong>
                 </div>
               </div>
             </div>

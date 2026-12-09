@@ -159,17 +159,15 @@ export async function fetchLiveGameweekStats(
     }
 
     // Save to cache asynchronously with 5m TTL
-    await supabase
-      .from("fpl_cache")
-      .upsert(
-        {
-          key: cacheKey,
-          value: serializableObj as unknown as Json,
-          updated_at: new Date().toISOString(),
-          ttl_ms: 5 * 60 * 1000,
-        },
-        { onConflict: "key" },
-      );
+    await supabase.from("fpl_cache").upsert(
+      {
+        key: cacheKey,
+        value: serializableObj as unknown as Json,
+        updated_at: new Date().toISOString(),
+        ttl_ms: 5 * 60 * 1000,
+      },
+      { onConflict: "key" },
+    );
 
     return map;
   } catch {
@@ -381,7 +379,9 @@ export async function getFixtureBreakdown(
     for (const starter of starters) {
       if (starter.subbedOut) {
         // Find the bench replacement
-        const subInId = picksData.automatic_subs.find((s) => s.element_out === starter.id)?.element_in;
+        const subInId = picksData.automatic_subs.find(
+          (s) => s.element_out === starter.id,
+        )?.element_in;
         const replacement = benchRaw.find((b) => b.id === subInId);
         if (replacement) {
           playing11.push(replacement);

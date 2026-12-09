@@ -47,7 +47,10 @@ export function LobbyContent({
     const [{ data: lg }, { data: ps }, { data: ms }] = await Promise.all([
       supabase.from("leagues").select("*").eq("id", id).single(),
       supabase.from("participants").select("id,name,color").eq("league_id", id).order("name"),
-      supabase.from("team_members").select("id,participant_id,user_id,user_email,user_name,status").eq("league_id", id),
+      supabase
+        .from("team_members")
+        .select("id,participant_id,user_id,user_email,user_name,status")
+        .eq("league_id", id),
     ]);
     if (lg) setLeague(lg as unknown as LobbyLeague);
     if (ps) setTeams(ps as LobbyParticipant[]);
@@ -107,13 +110,23 @@ export function LobbyContent({
         },
       )
       .subscribe();
-    return () => { supabase.removeChannel(channel).catch(() => {}); };
+    return () => {
+      supabase.removeChannel(channel).catch(() => {});
+    };
   }, [id, supabase]);
 
   async function claimTeam(participantId: string) {
-    if (!user) { router.push("/login"); return; }
+    if (!user) {
+      router.push("/login");
+      return;
+    }
     setClaiming(participantId);
-    await supabase.from("team_members").delete().eq("league_id", id).eq("user_id", user.id).eq("status", "rejected");
+    await supabase
+      .from("team_members")
+      .delete()
+      .eq("league_id", id)
+      .eq("user_id", user.id)
+      .eq("status", "rejected");
     await supabase.from("team_members").insert({
       league_id: id,
       participant_id: participantId,
@@ -141,7 +154,11 @@ export function LobbyContent({
   async function deleteLeague() {
     if (!user) return;
     setDeleting(true);
-    const { error } = await supabase.from("leagues").delete().eq("id", id).eq("created_by", user.id);
+    const { error } = await supabase
+      .from("leagues")
+      .delete()
+      .eq("id", id)
+      .eq("created_by", user.id);
     if (error) {
       setDeleting(false);
       setShowDeleteConfirm(false);
@@ -176,7 +193,9 @@ export function LobbyContent({
                 {league.name}
               </h1>
               <p className="text-xs sm:text-sm text-muted-foreground mt-1 leading-relaxed">
-                {isAuctioneer ? "You are the auctioneer of this room." : "Auction Lobby — Wait for auctioneer to begin."}
+                {isAuctioneer
+                  ? "You are the auctioneer of this room."
+                  : "Auction Lobby — Wait for auctioneer to begin."}
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -189,16 +208,18 @@ export function LobbyContent({
                   Settings
                 </Button>
               )}
-              {!isAuctioneer && league.status === "active" && (!myMembership || myMembership.status === "rejected") && (
-                <Link href={`/auction/${id}/spectate`}>
-                  <Button
-                    variant="outline"
-                    className="rounded-full border border-primary/40 text-primary hover:bg-primary/10 h-8 px-4 text-xs font-semibold"
-                  >
-                    Spectate live
-                  </Button>
-                </Link>
-              )}
+              {!isAuctioneer &&
+                league.status === "active" &&
+                (!myMembership || myMembership.status === "rejected") && (
+                  <Link href={`/auction/${id}/spectate`}>
+                    <Button
+                      variant="outline"
+                      className="rounded-full border border-primary/40 text-primary hover:bg-primary/10 h-8 px-4 text-xs font-semibold"
+                    >
+                      Spectate live
+                    </Button>
+                  </Link>
+                )}
               <StatusBadge status={league.status ?? "setup"} />
             </div>
           </div>
@@ -234,12 +255,18 @@ export function LobbyContent({
                 )}
                 <Link href={`/auction/${id}/teams`}>
                   <motion.div whileTap={shouldReduce ? undefined : { scale: 0.96 }}>
-                    <Button variant="outline" className="rounded-full border border-border/80 bg-background/80 hover:bg-muted hover:border-foreground/40 text-foreground font-medium h-8.5 text-xs px-4 shadow-2xs">
+                    <Button
+                      variant="outline"
+                      className="rounded-full border border-border/80 bg-background/80 hover:bg-muted hover:border-foreground/40 text-foreground font-medium h-8.5 text-xs px-4 shadow-2xs"
+                    >
                       View Teams
                     </Button>
                   </motion.div>
                 </Link>
-                <motion.div whileTap={shouldReduce ? undefined : { scale: 0.96 }} className="ml-auto">
+                <motion.div
+                  whileTap={shouldReduce ? undefined : { scale: 0.96 }}
+                  className="ml-auto"
+                >
                   <Button
                     onClick={() => setShowDeleteConfirm(true)}
                     variant="outline"
@@ -260,9 +287,13 @@ export function LobbyContent({
           {/* Manager: my status */}
           {!isAuctioneer && user && myMembership && (
             <div className="rounded-2xl border border-border/60 bg-card/90 dark:bg-card/80 backdrop-blur-md p-5 sm:p-6 space-y-3.5 shadow-xs">
-              <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Your Status</h2>
+              <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                Your Status
+              </h2>
               <div className="flex items-center gap-3">
-                <TeamDot color={teams.find((t) => t.id === myMembership.participant_id)?.color ?? "#888"} />
+                <TeamDot
+                  color={teams.find((t) => t.id === myMembership.participant_id)?.color ?? "#888"}
+                />
                 <span className="text-foreground font-semibold text-sm">
                   {teams.find((t) => t.id === myMembership.participant_id)?.name ?? "Unknown team"}
                 </span>
@@ -281,7 +312,10 @@ export function LobbyContent({
                   )}
                   <Link href={`/auction/${id}/teams/${myMembership.participant_id}/edit`}>
                     <motion.div whileTap={shouldReduce ? undefined : { scale: 0.96 }}>
-                      <Button variant="outline" className="rounded-full border border-border/80 bg-background/80 hover:bg-muted text-foreground font-medium text-xs h-9 px-4 shadow-2xs">
+                      <Button
+                        variant="outline"
+                        className="rounded-full border border-border/80 bg-background/80 hover:bg-muted text-foreground font-medium text-xs h-9 px-4 shadow-2xs"
+                      >
                         Edit Team
                       </Button>
                     </motion.div>
@@ -289,10 +323,14 @@ export function LobbyContent({
                 </div>
               )}
               {myMembership.status === "pending" && (
-                <p className="text-xs text-muted-foreground">Waiting for the auctioneer to approve your claim.</p>
+                <p className="text-xs text-muted-foreground">
+                  Waiting for the auctioneer to approve your claim.
+                </p>
               )}
               {myMembership.status === "rejected" && (
-                <p className="text-xs font-medium text-destructive">Your claim was rejected. You can claim another open team below.</p>
+                <p className="text-xs font-medium text-destructive">
+                  Your claim was rejected. You can claim another open team below.
+                </p>
               )}
             </div>
           )}
@@ -301,7 +339,9 @@ export function LobbyContent({
           {!isAuctioneer && !user && (
             <div className="rounded-2xl border border-border/60 bg-card/90 dark:bg-card/80 backdrop-blur-md p-6 shadow-xs">
               <p className="text-sm text-muted-foreground">
-                <Link href="/login" className="text-primary hover:underline font-semibold">Sign in</Link>{" "}
+                <Link href="/login" className="text-primary hover:underline font-semibold">
+                  Sign in
+                </Link>{" "}
                 to claim a team and participate in this live draft auction.
               </p>
             </div>
@@ -334,16 +374,24 @@ export function LobbyContent({
                     <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 min-w-0">
                       <div className="flex items-center gap-2.5">
                         <TeamDot color={team.color ?? "#888"} />
-                        <span className="text-sm text-foreground font-semibold truncate">{team.name}</span>
+                        <span className="text-sm text-foreground font-semibold truncate">
+                          {team.name}
+                        </span>
                       </div>
                       <div className="flex gap-1.5 flex-wrap pl-[20px] sm:pl-0">
                         {approvedManagers.map((m) => (
-                          <span key={m.id} className="text-[11px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 rounded-full px-2 py-0.2">
+                          <span
+                            key={m.id}
+                            className="text-[11px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 rounded-full px-2 py-0.2"
+                          >
                             {m.user_name ?? m.user_email}
                           </span>
                         ))}
                         {pendingManagers.map((m) => (
-                          <span key={m.id} className="text-[11px] font-medium bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/25 rounded-full px-2 py-0.2">
+                          <span
+                            key={m.id}
+                            className="text-[11px] font-medium bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/25 rounded-full px-2 py-0.2"
+                          >
                             {m.user_name ?? m.user_email} (pending)
                           </span>
                         ))}
@@ -351,14 +399,15 @@ export function LobbyContent({
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      {isAuctioneer && pendingManagers.map((m) => (
-                        <ApproveRejectButtons
-                          key={m.id}
-                          memberId={m.id}
-                          onApprove={updateMemberStatus}
-                          onReject={updateMemberStatus}
-                        />
-                      ))}
+                      {isAuctioneer &&
+                        pendingManagers.map((m) => (
+                          <ApproveRejectButtons
+                            key={m.id}
+                            memberId={m.id}
+                            onApprove={updateMemberStatus}
+                            onReject={updateMemberStatus}
+                          />
+                        ))}
 
                       {canClaim && !myClaimHere && (
                         <motion.div whileTap={shouldReduce ? undefined : { scale: 0.95 }}>
@@ -373,9 +422,7 @@ export function LobbyContent({
                         </motion.div>
                       )}
 
-                      {myClaimHere && (
-                        <StatusPill status={myClaimHere.status} />
-                      )}
+                      {myClaimHere && <StatusPill status={myClaimHere.status} />}
                     </div>
                   </div>
                 );
@@ -386,7 +433,9 @@ export function LobbyContent({
           {/* Quick links (auctioneer view) */}
           {isAuctioneer && (
             <div className="rounded-2xl border border-border/60 bg-card/90 dark:bg-card/80 backdrop-blur-md p-6 space-y-3 shadow-xs">
-              <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Quick Links</h2>
+              <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                Quick Links
+              </h2>
               <CopyRow label="Lobby URL" url={`/auction/${id}`} />
               <CopyRow label="Teams View" url={`/auction/${id}/teams`} />
             </div>
@@ -398,7 +447,7 @@ export function LobbyContent({
           <aside className="w-full lg:w-[460px] shrink-0">
             <LeagueSettingsPanel
               leagueId={id}
-              settings={league as unknown as Parameters<typeof LeagueSettingsPanel>[0]['settings']}
+              settings={league as unknown as Parameters<typeof LeagueSettingsPanel>[0]["settings"]}
               onSaved={onSettingsSaved}
               mobileOpen={mobileSettingsOpen}
               onMobileOpenChange={setMobileSettingsOpen}
@@ -425,9 +474,14 @@ export function LobbyContent({
               transition={{ type: "spring", bounce: 0, duration: 0.25 }}
               className="relative bg-card/95 border border-border/80 rounded-2xl p-6 sm:p-7 w-full max-w-sm space-y-4 shadow-2xl backdrop-blur-xl"
             >
-              <h3 className="text-base font-bold text-foreground tracking-tight">Delete Auction?</h3>
+              <h3 className="text-base font-bold text-foreground tracking-tight">
+                Delete Auction?
+              </h3>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                This will permanently delete <span className="font-semibold text-foreground">{league.name}</span> and all associated data — teams, player sales, bids, and member records. This action cannot be undone.
+                This will permanently delete{" "}
+                <span className="font-semibold text-foreground">{league.name}</span> and all
+                associated data — teams, player sales, bids, and member records. This action cannot
+                be undone.
               </p>
               <div className="flex gap-2.5 justify-end pt-2">
                 <Button
@@ -456,7 +510,11 @@ export function LobbyContent({
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
-function ApproveRejectButtons({ memberId, onApprove, onReject }: Readonly<{
+function ApproveRejectButtons({
+  memberId,
+  onApprove,
+  onReject,
+}: Readonly<{
   memberId: string;
   onApprove: (id: string, status: "approved" | "rejected") => Promise<void>;
   onReject: (id: string, status: "approved" | "rejected") => Promise<void>;
@@ -503,7 +561,9 @@ function StatusPill({ status }: Readonly<{ status: string }>) {
     rejected: "bg-destructive/15 text-destructive border-destructive/30",
   };
   return (
-    <span className={`text-[11px] font-semibold border rounded-full px-2 py-0.5 ${map[status] ?? ""}`}>
+    <span
+      className={`text-[11px] font-semibold border rounded-full px-2 py-0.5 ${map[status] ?? ""}`}
+    >
       {status}
     </span>
   );
@@ -521,8 +581,10 @@ function TeamDot({ color }: Readonly<{ color: string }>) {
 function CopyRow({ label, url }: Readonly<{ label: string; url: string }>) {
   const [copied, setCopied] = useState(false);
   const [origin, setOrigin] = useState("");
-  /* eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: derive window origin once on mount */
-  useEffect(() => { setOrigin(globalThis.window?.location.origin ?? ""); }, []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: derive window origin once on mount
+    setOrigin(globalThis.window?.location.origin ?? "");
+  }, []);
   const fullUrl = `${origin}${url}`;
   function copy() {
     navigator.clipboard.writeText(fullUrl).catch(() => {});

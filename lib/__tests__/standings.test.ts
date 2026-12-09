@@ -1,18 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { computeGroupStandings } from "@/lib/tournament/standings";
 import { DEFAULT_FORMAT_CONFIG } from "@/lib/tournament/types";
-import type {
-  CompetitionFixtureRow,
-  CompetitionTeamRow,
-} from "@/lib/tournament/types";
+import type { CompetitionFixtureRow, CompetitionTeamRow } from "@/lib/tournament/types";
 
 const config = DEFAULT_FORMAT_CONFIG;
 
-const team = (
-  id: string,
-  name: string,
-  group: "A" | "B" = "A",
-): CompetitionTeamRow => ({
+const team = (id: string, name: string, group: "A" | "B" = "A"): CompetitionTeamRow => ({
   id,
   competition_id: "c1",
   group_label: group,

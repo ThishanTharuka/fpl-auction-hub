@@ -2,21 +2,8 @@
 
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import {
-  TrendingUp,
-  Sparkles,
-  Coins,
-  Compass,
-  Calendar,
-  AlertTriangle,
-  Zap,
-} from "lucide-react";
-import type {
-  EnrichedPlayer,
-  FPLTeam,
-  FPLEvent,
-  FPLFixture,
-} from "@/lib/fpl-types";
+import { TrendingUp, Sparkles, Coins, Compass, Calendar, AlertTriangle, Zap } from "lucide-react";
+import type { EnrichedPlayer, FPLTeam, FPLEvent, FPLFixture } from "@/lib/fpl-types";
 import {
   calculateMarketRadar,
   calculateExpectedStats,
@@ -45,14 +32,7 @@ interface InsightsClientProps {
   dailyPriceHistory?: Record<string, Record<string, number>>;
 }
 
-type TabType =
-  | "market"
-  | "expected"
-  | "value"
-  | "differentials"
-  | "fixtures"
-  | "status"
-  | "meta";
+type TabType = "market" | "expected" | "value" | "differentials" | "fixtures" | "status" | "meta";
 
 const TABS: Array<{ id: TabType; label: string; icon: typeof TrendingUp }> = [
   { id: "market", label: "Market Radar", icon: TrendingUp },
@@ -100,7 +80,8 @@ export function InsightsClient({
           FPL Insights
         </h1>
         <p className="text-xs sm:text-sm text-muted-foreground mt-1 leading-relaxed">
-          Market trends, expected stats (xG/xA), value radar, fixture runs, and differential scouting.
+          Market trends, expected stats (xG/xA), value radar, fixture runs, and differential
+          scouting.
         </p>
       </div>
 
@@ -137,7 +118,12 @@ export function InsightsClient({
                     transition={shouldReduce ? { duration: 0 } : SPRING_TAB}
                   />
                 )}
-                <Icon className={cn("w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 transition-colors", isActive ? "text-primary-foreground" : "text-muted-foreground")} />
+                <Icon
+                  className={cn(
+                    "w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 transition-colors",
+                    isActive ? "text-primary-foreground" : "text-muted-foreground",
+                  )}
+                />
                 <span>{label}</span>
               </motion.button>
             );
@@ -157,15 +143,9 @@ export function InsightsClient({
           {activeTab === "market" && <MarketRadarTab data={marketRadar} />}
           {activeTab === "expected" && <ExpectedStatsTab data={expectedStats} />}
           {activeTab === "value" && <ValueRoiTab players={valueRoi} />}
-          {activeTab === "differentials" && (
-            <DifferentialsTab differentials={differentials} />
-          )}
+          {activeTab === "differentials" && <DifferentialsTab differentials={differentials} />}
           {activeTab === "fixtures" && (
-            <FixtureTickerTab
-              teams={teams}
-              fixtures={fixtures}
-              currentGw={currentGameweek}
-            />
+            <FixtureTickerTab teams={teams} fixtures={fixtures} currentGw={currentGameweek} />
           )}
           {activeTab === "status" && (
             <StatusWatchTab
@@ -174,10 +154,7 @@ export function InsightsClient({
             />
           )}
           {activeTab === "meta" && (
-            <GameweekMetaTab
-              meta={gameweekMeta}
-              currentGw={currentGameweek}
-            />
+            <GameweekMetaTab meta={gameweekMeta} currentGw={currentGameweek} />
           )}
         </motion.div>
       </AnimatePresence>

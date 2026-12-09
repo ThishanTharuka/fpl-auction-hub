@@ -100,14 +100,7 @@ const EXPORT_FIELD_GROUPS = [
   },
   {
     group: "Season Stats",
-    fields: [
-      "goals_scored",
-      "assists",
-      "clean_sheets",
-      "minutes",
-      "yellow_cards",
-      "red_cards",
-    ],
+    fields: ["goals_scored", "assists", "clean_sheets", "minutes", "yellow_cards", "red_cards"],
   },
   {
     group: "Transfers",
@@ -121,9 +114,7 @@ const EXPORT_FIELD_GROUPS = [
 
 const ALL_FIELD_IDS = Object.keys(COLUMN_EXTRACTORS);
 
-const PLAYER_INFO_IDS = EXPORT_FIELD_GROUPS.find(
-  (g) => g.group === "Player Info",
-)!.fields;
+const PLAYER_INFO_IDS = EXPORT_FIELD_GROUPS.find((g) => g.group === "Player Info")!.fields;
 
 const FILTER_LABELS: Record<string, string> = {
   ALL: "All",
@@ -181,15 +172,10 @@ function FieldPicker({
   );
 }
 
-function buildExportData(
-  fields: Set<string>,
-  players: EnrichedPlayer[],
-) {
+function buildExportData(fields: Set<string>, players: EnrichedPlayer[]) {
   const visible = ALL_FIELD_IDS.filter((id) => fields.has(id));
   const headers = visible.map((id) => COLUMN_EXTRACTORS[id]!.header);
-  const rows = players.map((p) =>
-    visible.map((id) => COLUMN_EXTRACTORS[id]!.extract(p)),
-  );
+  const rows = players.map((p) => visible.map((id) => COLUMN_EXTRACTORS[id]!.extract(p)));
   return { headers, rows };
 }
 
@@ -200,9 +186,7 @@ export function ExportSheetsButton({
 }: Readonly<ExportSheetsButtonProps>) {
   const { status, error, sheetUrl, exportToSheet, reset } = useGoogleSheets();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [selectedFields, setSelectedFields] = useState<Set<string>>(
-    new Set(PLAYER_INFO_IDS),
-  );
+  const [selectedFields, setSelectedFields] = useState<Set<string>>(new Set(PLAYER_INFO_IDS));
   const [step, setStep] = useState<"fields" | "choice">("fields");
 
   const toggleField = useCallback((id: string) => {
@@ -305,8 +289,7 @@ export function ExportSheetsButton({
     case "done":
       label = "Open in Sheets";
       variant = "default";
-      extraClass =
-        "bg-green-700 text-white border-green-600 hover:bg-green-600";
+      extraClass = "bg-green-700 text-white border-green-600 hover:bg-green-600";
       break;
     case "error":
       label = "Retry";
@@ -351,11 +334,7 @@ export function ExportSheetsButton({
         </Button>
       </span>
 
-      <Drawer
-        direction={direction}
-        open={drawerOpen}
-        onOpenChange={handleOpenChange}
-      >
+      <Drawer direction={direction} open={drawerOpen} onOpenChange={handleOpenChange}>
         <DrawerContent
           className={
             `bg-[#0f1c2c] border-[#3b4b3d] text-[#d6e4f9] ` +
@@ -383,8 +362,8 @@ export function ExportSheetsButton({
               </DrawerHeader>
 
               <DrawerDescription className="px-5 pt-4 text-xs text-[#849585] leading-relaxed">
-                The OAuth app is in test phase &mdash; if you haven&apos;t been
-                granted access yet, drop a msg to get added.
+                The OAuth app is in test phase &mdash; if you haven&apos;t been granted access yet,
+                drop a msg to get added.
               </DrawerDescription>
 
               <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 pt-4 min-h-0">
@@ -398,8 +377,7 @@ export function ExportSheetsButton({
 
                 <div className="flex items-center gap-2 pt-2 shrink-0">
                   <span className="text-xs text-[#849585]">
-                    {selectedFields.size} of{" "}
-                    {ALL_FIELD_IDS.length} fields selected
+                    {selectedFields.size} of {ALL_FIELD_IDS.length} fields selected
                   </span>
                 </div>
               </div>
@@ -464,7 +442,8 @@ export function ExportSheetsButton({
               </DrawerHeader>
 
               <DrawerDescription className="px-5 pt-2 text-xs text-[#849585] leading-relaxed">
-                Choose how to export your {players.length} player{players.length !== 1 ? "s" : ""} with {selectedFields.size} field{selectedFields.size !== 1 ? "s" : ""}.
+                Choose how to export your {players.length} player{players.length !== 1 ? "s" : ""}{" "}
+                with {selectedFields.size} field{selectedFields.size !== 1 ? "s" : ""}.
               </DrawerDescription>
 
               <div className="px-5 pb-6 pt-4 space-y-2">
@@ -474,9 +453,7 @@ export function ExportSheetsButton({
                 >
                   <FileDown className="w-5 h-5 text-[#849585]" />
                   <div>
-                    <div className="text-sm text-[#d6e4f9] font-medium">
-                      Download CSV
-                    </div>
+                    <div className="text-sm text-[#d6e4f9] font-medium">Download CSV</div>
                     <div className="text-[11px] text-[#849585]">
                       {selectedFields.size} fields, {players.length} players
                     </div>
@@ -487,16 +464,26 @@ export function ExportSheetsButton({
                   onClick={handleSheetsExport}
                 >
                   <svg className="w-5 h-5 text-[#849585]" viewBox="0 0 20 20" fill="none">
-                    <rect x="3" y="3" width="14" height="14" rx="2" stroke="currentColor" strokeWidth="1.5" />
-                    <path d="M3 8h14M3 12h14M8 3v14M12 3v14" stroke="currentColor" strokeWidth="1.2" />
+                    <rect
+                      x="3"
+                      y="3"
+                      width="14"
+                      height="14"
+                      rx="2"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                    />
+                    <path
+                      d="M3 8h14M3 12h14M8 3v14M12 3v14"
+                      stroke="currentColor"
+                      strokeWidth="1.2"
+                    />
                   </svg>
                   <div>
                     <div className="text-sm text-[#d6e4f9] font-medium">
                       Export to Google Sheets
                     </div>
-                    <div className="text-[11px] text-[#849585]">
-                      Authenticate with Google
-                    </div>
+                    <div className="text-[11px] text-[#849585]">Authenticate with Google</div>
                   </div>
                 </div>
               </div>

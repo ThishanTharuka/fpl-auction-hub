@@ -98,10 +98,7 @@ function PlayersTableSkeleton() {
       {/* Mobile card list — full page-worth of cards, matching card height */}
       <div className="md:hidden space-y-2">
         {rows.map((_, i) => (
-          <div
-            key={i}
-            className="bg-card rounded-2xl border border-border/50 px-3.5 pt-3 pb-3"
-          >
+          <div key={i} className="bg-card rounded-2xl border border-border/50 px-3.5 pt-3 pb-3">
             <div className="flex items-center justify-between mb-2.5">
               <div className="h-4 bg-secondary rounded w-28" />
               <div className="flex items-center gap-2">
@@ -112,10 +109,7 @@ function PlayersTableSkeleton() {
             </div>
             <div className="grid grid-cols-4 gap-1.5">
               {Array.from({ length: 4 }).map((_, j) => (
-                <div
-                  key={j}
-                  className="bg-foreground/[0.025] rounded-xl py-2 px-1 text-center"
-                >
+                <div key={j} className="bg-foreground/[0.025] rounded-xl py-2 px-1 text-center">
                   <div className="h-4 bg-secondary rounded w-3/4 mx-auto" />
                   <div className="h-2.5 bg-secondary/60 rounded w-1/2 mx-auto mt-1" />
                 </div>
@@ -142,9 +136,7 @@ async function PlayersTableLoader() {
   if (!data) {
     return (
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 py-12 text-center">
-        <p className="text-red-400 text-sm">
-          Failed to load player data. Please try again.
-        </p>
+        <p className="text-red-400 text-sm">Failed to load player data. Please try again.</p>
       </div>
     );
   }

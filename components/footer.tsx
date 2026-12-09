@@ -17,7 +17,10 @@ export function Footer() {
           <span className="hidden sm:inline font-semibold text-foreground/90 px-2 py-0.5 tracking-tight">
             FPL Auction Hub
           </span>
-          <span aria-hidden="true" className="hidden sm:inline text-muted-foreground/30 select-none">
+          <span
+            aria-hidden="true"
+            className="hidden sm:inline text-muted-foreground/30 select-none"
+          >
             &middot;
           </span>
           <Link

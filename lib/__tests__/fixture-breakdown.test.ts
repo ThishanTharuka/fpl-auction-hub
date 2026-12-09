@@ -25,21 +25,75 @@ vi.mock("@/lib/supabase", () => ({
 vi.mock("@/lib/fpl-data", () => ({
   getFplData: vi.fn().mockResolvedValue({
     players: [
-      { id: 101, web_name: "Haaland", full_name: "Erling Haaland", team_short: "MCI", position: "FWD" },
-      { id: 102, web_name: "Salah", full_name: "Mohamed Salah", team_short: "LIV", position: "MID" },
+      {
+        id: 101,
+        web_name: "Haaland",
+        full_name: "Erling Haaland",
+        team_short: "MCI",
+        position: "FWD",
+      },
+      {
+        id: 102,
+        web_name: "Salah",
+        full_name: "Mohamed Salah",
+        team_short: "LIV",
+        position: "MID",
+      },
       { id: 103, web_name: "Raya", full_name: "David Raya", team_short: "ARS", position: "GKP" },
-      { id: 104, web_name: "Gabriel", full_name: "Gabriel Magalhães", team_short: "ARS", position: "DEF" },
-      { id: 105, web_name: "Pedro Porro", full_name: "Pedro Porro", team_short: "TOT", position: "DEF" },
+      {
+        id: 104,
+        web_name: "Gabriel",
+        full_name: "Gabriel Magalhães",
+        team_short: "ARS",
+        position: "DEF",
+      },
+      {
+        id: 105,
+        web_name: "Pedro Porro",
+        full_name: "Pedro Porro",
+        team_short: "TOT",
+        position: "DEF",
+      },
       { id: 106, web_name: "Palmer", full_name: "Cole Palmer", team_short: "CHE", position: "MID" },
       { id: 107, web_name: "Saka", full_name: "Bukayo Saka", team_short: "ARS", position: "MID" },
       { id: 108, web_name: "Eze", full_name: "Eberechi Eze", team_short: "CRY", position: "MID" },
-      { id: 109, web_name: "Isak", full_name: "Alexander Isak", team_short: "NEW", position: "FWD" },
-      { id: 110, web_name: "Watkins", full_name: "Ollie Watkins", team_short: "AVL", position: "FWD" },
-      { id: 111, web_name: "Gvardiol", full_name: "Josko Gvardiol", team_short: "MCI", position: "DEF" },
+      {
+        id: 109,
+        web_name: "Isak",
+        full_name: "Alexander Isak",
+        team_short: "NEW",
+        position: "FWD",
+      },
+      {
+        id: 110,
+        web_name: "Watkins",
+        full_name: "Ollie Watkins",
+        team_short: "AVL",
+        position: "FWD",
+      },
+      {
+        id: 111,
+        web_name: "Gvardiol",
+        full_name: "Josko Gvardiol",
+        team_short: "MCI",
+        position: "DEF",
+      },
       { id: 112, web_name: "Turner", full_name: "Matt Turner", team_short: "NFO", position: "GKP" },
-      { id: 113, web_name: "Harwood-B.", full_name: "Taylor Harwood-Bellis", team_short: "SOU", position: "DEF" },
+      {
+        id: 113,
+        web_name: "Harwood-B.",
+        full_name: "Taylor Harwood-Bellis",
+        team_short: "SOU",
+        position: "DEF",
+      },
       { id: 114, web_name: "Winks", full_name: "Harry Winks", team_short: "LEI", position: "MID" },
-      { id: 115, web_name: "Fraser", full_name: "Nathan Fraser", team_short: "WOL", position: "FWD" },
+      {
+        id: 115,
+        web_name: "Fraser",
+        full_name: "Nathan Fraser",
+        team_short: "WOL",
+        position: "FWD",
+      },
     ],
   }),
 }));
@@ -115,8 +169,28 @@ describe("getFixtureBreakdown", () => {
           json: () =>
             Promise.resolve({
               elements: [
-                { id: 101, stats: { total_points: 9, minutes: 90, goals_scored: 1, assists: 0, clean_sheets: 0, bonus: 3 } },
-                { id: 112, stats: { total_points: 6, minutes: 90, goals_scored: 0, assists: 0, clean_sheets: 1, bonus: 0 } },
+                {
+                  id: 101,
+                  stats: {
+                    total_points: 9,
+                    minutes: 90,
+                    goals_scored: 1,
+                    assists: 0,
+                    clean_sheets: 0,
+                    bonus: 3,
+                  },
+                },
+                {
+                  id: 112,
+                  stats: {
+                    total_points: 6,
+                    minutes: 90,
+                    goals_scored: 0,
+                    assists: 0,
+                    clean_sheets: 1,
+                    bonus: 0,
+                  },
+                },
               ],
             }),
         });
@@ -134,8 +208,22 @@ describe("getFixtureBreakdown", () => {
                 points_on_bench: 6,
               },
               picks: [
-                { element: 101, position: 1, multiplier: 3, is_captain: true, is_vice_captain: false, element_type: 4 },
-                { element: 112, position: 12, multiplier: 0, is_captain: false, is_vice_captain: false, element_type: 1 },
+                {
+                  element: 101,
+                  position: 1,
+                  multiplier: 3,
+                  is_captain: true,
+                  is_vice_captain: false,
+                  element_type: 4,
+                },
+                {
+                  element: 112,
+                  position: 12,
+                  multiplier: 0,
+                  is_captain: false,
+                  is_vice_captain: false,
+                  element_type: 1,
+                },
               ],
             }),
         });

@@ -20,10 +20,7 @@ export function BentoGrid({ items }: BentoGridProps) {
       {items.map((item, index) => (
         <BorderGlow
           key={index}
-          className={cn(
-            "group",
-            item.colSpan === 2 ? "md:col-span-2" : "col-span-1",
-          )}
+          className={cn("group", item.colSpan === 2 ? "md:col-span-2" : "col-span-1")}
           edgeSensitivity={30}
           glowColor="152 100 45"
           backgroundColor="var(--card)"
@@ -62,15 +59,9 @@ export function BentoGrid({ items }: BentoGridProps) {
               <h3 className="text-base font-semibold tracking-tight text-foreground">
                 {item.title}
               </h3>
-              <p className="text-sm leading-snug text-muted-foreground">
-                {item.description}
-              </p>
+              <p className="text-sm leading-snug text-muted-foreground">{item.description}</p>
             </div>
-            {item.visual && (
-              <div className="pt-1">
-                {item.visual}
-              </div>
-            )}
+            {item.visual && <div className="pt-1">{item.visual}</div>}
           </div>
         </BorderGlow>
       ))}

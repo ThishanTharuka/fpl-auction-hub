@@ -3,10 +3,7 @@ import { supabase } from "@/lib/supabase";
 import { getAuthedSupabase } from "@/lib/tournament/api";
 import { autoScoreCompetition } from "@/lib/tournament/auto-score";
 
-export async function POST(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
   const body = (await request.json().catch(() => null)) as {
@@ -35,10 +32,7 @@ export async function POST(
       typeof m.homePoints !== "number" ||
       typeof m.awayPoints !== "number"
     ) {
-      return NextResponse.json(
-        { error: "Malformed manual score entry." },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "Malformed manual score entry." }, { status: 400 });
     }
   }
 
@@ -70,10 +64,7 @@ export async function POST(
   });
 
   if (!res.attempted && !checkOnly) {
-    return NextResponse.json(
-      { error: res.reason ?? "Scoring failed." },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: res.reason ?? "Scoring failed." }, { status: 400 });
   }
 
   return NextResponse.json({
@@ -85,4 +76,4 @@ export async function POST(
     isLive: res.isLive,
     isFinished: res.isFinished,
   });
-}
+}

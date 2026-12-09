@@ -57,8 +57,10 @@ export function ChatWindow({
     [isActive, syncRead],
   );
 
-  const { messages, loading, loadingOlder, hasMore, sendMessage, loadOlder } =
-    useChat(leagueId, handleIncoming);
+  const { messages, loading, loadingOlder, hasMore, sendMessage, loadOlder } = useChat(
+    leagueId,
+    handleIncoming,
+  );
 
   useEffect(() => {
     if (baseTitleRef.current === null) baseTitleRef.current = document.title;
@@ -132,9 +134,7 @@ export function ChatWindow({
           <ChatInput
             autoFocus
             onSend={(msg) => {
-              void sendMessage(msg, userId, userName, participantId).catch(
-                () => {},
-              );
+              void sendMessage(msg, userId, userName, participantId).catch(() => {});
             }}
             disabled={false}
           />

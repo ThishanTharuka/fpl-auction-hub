@@ -1,13 +1,9 @@
 import { NextResponse } from "next/server";
 import type { FPLElementSummary } from "@/lib/fpl-types";
 
-const FPL_ELEMENT_SUMMARY_URL =
-  "https://fantasy.premierleague.com/api/element-summary";
+const FPL_ELEMENT_SUMMARY_URL = "https://fantasy.premierleague.com/api/element-summary";
 
-export async function GET(
-  _req: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const playerId = parseInt(id, 10);
 
@@ -28,9 +24,6 @@ export async function GET(
     return NextResponse.json(data);
   } catch (err) {
     console.error("[FPL element-summary] error:", err);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

@@ -79,10 +79,7 @@ export function levenshtein(a: string, b: string): number {
  * ambiguous candidate list when several names are equally close so the UI can
  * ask the user to resolve manually.
  */
-export function matchTeamToRoster(
-  name: string,
-  roster: RosterTeam[],
-): TeamMatch {
+export function matchTeamToRoster(name: string, roster: RosterTeam[]): TeamMatch {
   const target = normalizeName(name);
   if (!target) return { status: "none" };
 
@@ -104,11 +101,7 @@ export function matchTeamToRoster(
   }
 
   if (scored.length === 0) return { status: "none" };
-  scored.sort(
-    (a, b) =>
-      a.distance - b.distance ||
-      Number(b.prefix) - Number(a.prefix),
-  );
+  scored.sort((a, b) => a.distance - b.distance || Number(b.prefix) - Number(a.prefix));
   const best = scored[0];
   if (!best) return { status: "none" };
   const tied = scored.filter((s) => s.distance === best.distance);

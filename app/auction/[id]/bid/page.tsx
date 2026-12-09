@@ -9,11 +9,7 @@ export const metadata: Metadata = {
     "Place bids on nominated players in real time. Track the auction timer and manage your budget.",
 };
 
-export default function BidPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default function BidPage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <Suspense fallback={<BidSkeleton />}>
       <BidLoader params={params} />

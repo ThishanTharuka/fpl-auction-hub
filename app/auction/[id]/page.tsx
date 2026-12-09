@@ -9,11 +9,7 @@ export const metadata: Metadata = {
     "View auction status, participants, and upcoming nominations. Manage your auction room from the lobby.",
 };
 
-export default function AuctionLobbyPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default function AuctionLobbyPage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <Suspense fallback={<LobbySkeleton />}>
       <LobbyLoader params={params} />

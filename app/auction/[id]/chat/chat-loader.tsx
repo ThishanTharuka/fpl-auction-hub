@@ -14,11 +14,7 @@ type ChatMember = {
   participant_id: string;
 };
 
-export async function ChatLoader({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export async function ChatLoader({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [leagueRes, participantsRes] = await Promise.all([
     supabase
@@ -35,9 +31,7 @@ export async function ChatLoader({
 
   if (!leagueRes.data) {
     return (
-      <div className="flex items-center justify-center h-64 text-red-400">
-        Auction not found.
-      </div>
+      <div className="flex items-center justify-center h-64 text-red-400">Auction not found.</div>
     );
   }
 

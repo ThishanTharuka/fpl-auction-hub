@@ -7,7 +7,13 @@ import { AlertCircle, CheckCircle2, ArrowRight, ShieldCheck } from "lucide-react
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { useAuth } from "@/components/auth-provider";
 import { DEFAULT_FORMAT_CONFIG } from "@/lib/tournament/types";
@@ -293,8 +299,12 @@ export default function NewTournamentPage() {
             {/* 1. Tournament Details */}
             <div className="rounded-2xl border border-border/60 bg-card/90 dark:bg-card/80 backdrop-blur-md p-6 sm:p-7 space-y-5 shadow-sm">
               <div className="pb-2 border-b border-border/40">
-                <h2 className="text-base font-semibold text-foreground tracking-tight">Tournament Details</h2>
-                <p className="text-xs text-muted-foreground mt-0.5">Name your tournament and choose which gameweek it kicks off.</p>
+                <h2 className="text-base font-semibold text-foreground tracking-tight">
+                  Tournament Details
+                </h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Name your tournament and choose which gameweek it kicks off.
+                </p>
               </div>
 
               <div className="grid gap-5 sm:grid-cols-3">
@@ -347,8 +357,12 @@ export default function NewTournamentPage() {
             {/* 2. Source Leagues Linking */}
             <div className="rounded-2xl border border-border/60 bg-card/90 dark:bg-card/80 backdrop-blur-md p-6 sm:p-7 space-y-5 shadow-sm">
               <div className="pb-2 border-b border-border/40">
-                <h2 className="text-base font-semibold text-foreground tracking-tight">Source Leagues</h2>
-                <p className="text-xs text-muted-foreground mt-0.5">Select two 10-team leagues to pair into Group A and Group B.</p>
+                <h2 className="text-base font-semibold text-foreground tracking-tight">
+                  Source Leagues
+                </h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Select two 10-team leagues to pair into Group A and Group B.
+                </p>
               </div>
 
               <div className="grid gap-6 sm:grid-cols-2">
@@ -366,11 +380,18 @@ export default function NewTournamentPage() {
                   </div>
                   <Select value={leagueA} onValueChange={(v) => v && selectLeague("A", v)}>
                     <SelectTrigger className="w-full rounded-xl bg-card border-border/70 text-foreground h-10 px-3.5 hover:border-primary/40 focus:ring-2 focus:ring-primary/20 transition-all">
-                      <SelectValue placeholder="Pick League A">{(val: string | null) => (val ? selectedName(val) : "Pick League A")}</SelectValue>
+                      <SelectValue placeholder="Pick League A">
+                        {(val: string | null) => (val ? selectedName(val) : "Pick League A")}
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent className="rounded-2xl border-border/70 bg-card/95 backdrop-blur-xl text-foreground shadow-2xl">
                       {pickableLeagues.map((id) => (
-                        <SelectItem key={id} value={id} className="text-xs rounded-lg" disabled={id === leagueB}>
+                        <SelectItem
+                          key={id}
+                          value={id}
+                          className="text-xs rounded-lg"
+                          disabled={id === leagueB}
+                        >
                           {selectedName(id)} ({leagues.find((l) => l.id === id)?.status ?? ""})
                         </SelectItem>
                       ))}
@@ -393,7 +414,10 @@ export default function NewTournamentPage() {
                       </div>
                       <div className="flex flex-wrap gap-1 max-h-24 overflow-y-auto no-scrollbar pt-1">
                         {rosterA.map((t) => (
-                          <span key={t.id} className="inline-flex items-center text-[10px] px-2 py-0.5 rounded-full bg-card border border-border/50 text-foreground truncate max-w-[140px]">
+                          <span
+                            key={t.id}
+                            className="inline-flex items-center text-[10px] px-2 py-0.5 rounded-full bg-card border border-border/50 text-foreground truncate max-w-[140px]"
+                          >
                             {t.name}
                           </span>
                         ))}
@@ -416,11 +440,18 @@ export default function NewTournamentPage() {
                   </div>
                   <Select value={leagueB} onValueChange={(v) => v && selectLeague("B", v)}>
                     <SelectTrigger className="w-full rounded-xl bg-card border-border/70 text-foreground h-10 px-3.5 hover:border-primary/40 focus:ring-2 focus:ring-primary/20 transition-all">
-                      <SelectValue placeholder="Pick League B">{(val: string | null) => (val ? selectedName(val) : "Pick League B")}</SelectValue>
+                      <SelectValue placeholder="Pick League B">
+                        {(val: string | null) => (val ? selectedName(val) : "Pick League B")}
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent className="rounded-2xl border-border/70 bg-card/95 backdrop-blur-xl text-foreground shadow-2xl">
                       {pickableLeagues.map((id) => (
-                        <SelectItem key={id} value={id} className="text-xs rounded-lg" disabled={id === leagueA}>
+                        <SelectItem
+                          key={id}
+                          value={id}
+                          className="text-xs rounded-lg"
+                          disabled={id === leagueA}
+                        >
                           {selectedName(id)} ({leagues.find((l) => l.id === id)?.status ?? ""})
                         </SelectItem>
                       ))}
@@ -443,7 +474,10 @@ export default function NewTournamentPage() {
                       </div>
                       <div className="flex flex-wrap gap-1 max-h-24 overflow-y-auto no-scrollbar pt-1">
                         {rosterB.map((t) => (
-                          <span key={t.id} className="inline-flex items-center text-[10px] px-2 py-0.5 rounded-full bg-card border border-border/50 text-foreground truncate max-w-[140px]">
+                          <span
+                            key={t.id}
+                            className="inline-flex items-center text-[10px] px-2 py-0.5 rounded-full bg-card border border-border/50 text-foreground truncate max-w-[140px]"
+                          >
                             {t.name}
                           </span>
                         ))}
@@ -459,7 +493,9 @@ export default function NewTournamentPage() {
           <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-20">
             <div className="rounded-2xl border border-border/60 bg-card/90 dark:bg-card/80 backdrop-blur-md p-6 sm:p-7 space-y-5 shadow-sm">
               <div className="flex items-center gap-2 pb-2 border-b border-border/40">
-                <h3 className="text-sm font-semibold tracking-tight text-foreground uppercase">Season Blueprint</h3>
+                <h3 className="text-sm font-semibold tracking-tight text-foreground uppercase">
+                  Season Blueprint
+                </h3>
               </div>
 
               {/* Timeline Steps */}
@@ -469,9 +505,12 @@ export default function NewTournamentPage() {
                     1
                   </div>
                   <div>
-                    <p className="font-semibold text-foreground">Group Stage ({totalGroupMds} Matchdays)</p>
+                    <p className="font-semibold text-foreground">
+                      Group Stage ({totalGroupMds} Matchdays)
+                    </p>
                     <p className="text-muted-foreground text-[11px] mt-0.5">
-                      GW {safeStartGw} – GW {safeStartGw + totalGroupMds - 1} · Intra-group double round-robin &amp; cross-group matches.
+                      GW {safeStartGw} – GW {safeStartGw + totalGroupMds - 1} · Intra-group double
+                      round-robin &amp; cross-group matches.
                     </p>
                   </div>
                 </div>
@@ -483,7 +522,8 @@ export default function NewTournamentPage() {
                   <div>
                     <p className="font-semibold text-foreground">Mid-Season Bye Week</p>
                     <p className="text-muted-foreground text-[11px] mt-0.5">
-                      GW {safeStartGw + totalGroupMds} · Table finalization and tournament bracket seeding.
+                      GW {safeStartGw + totalGroupMds} · Table finalization and tournament bracket
+                      seeding.
                     </p>
                   </div>
                 </div>
@@ -495,7 +535,8 @@ export default function NewTournamentPage() {
                   <div>
                     <p className="font-semibold text-foreground">Two-Path Knockouts (9 Weeks)</p>
                     <p className="text-muted-foreground text-[11px] mt-0.5">
-                      GW {safeStartGw + totalGroupMds + 1} – GW {endGw} · Qualifiers, Eliminators &amp; Grand Final.
+                      GW {safeStartGw + totalGroupMds + 1} – GW {endGw} · Qualifiers, Eliminators
+                      &amp; Grand Final.
                     </p>
                   </div>
                 </div>
@@ -505,11 +546,15 @@ export default function NewTournamentPage() {
               <div className="pt-2 border-t border-border/40 space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">Total Duration:</span>
-                  <span className="font-bold text-foreground tabular-nums">{totalWeeks} Gameweeks</span>
+                  <span className="font-bold text-foreground tabular-nums">
+                    {totalWeeks} Gameweeks
+                  </span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">Season Horizon:</span>
-                  <span className="font-bold tabular-nums text-foreground">Ends GW {endGw} / 38</span>
+                  <span className="font-bold tabular-nums text-foreground">
+                    Ends GW {endGw} / 38
+                  </span>
                 </div>
 
                 <div className="pt-1">
@@ -535,7 +580,10 @@ export default function NewTournamentPage() {
               )}
 
               {/* Submit Button */}
-              <motion.div whileTap={{ scale: 0.98 }} transition={{ type: "spring", bounce: 0, duration: 0.16 }}>
+              <motion.div
+                whileTap={{ scale: 0.98 }}
+                transition={{ type: "spring", bounce: 0, duration: 0.16 }}
+              >
                 <Button
                   onClick={createCompetition}
                   disabled={creating || !isScheduleValid}
@@ -553,8 +601,12 @@ export default function NewTournamentPage() {
         <div className="rounded-2xl border border-border/60 bg-card/90 dark:bg-card/80 backdrop-blur-md p-6 sm:p-8 space-y-6 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border/50">
             <div>
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Tournament Created</p>
-              <p className="text-2xl font-bold tracking-tight text-foreground">{name || "Untitled"}</p>
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                Tournament Created
+              </p>
+              <p className="text-2xl font-bold tracking-tight text-foreground">
+                {name || "Untitled"}
+              </p>
             </div>
             <div className="flex items-center gap-2">
               <Badge className="text-xs font-medium border rounded-full px-3 py-1 bg-primary/10 text-emerald-800 dark:text-primary border-primary/25 tabular-nums">
@@ -577,11 +629,16 @@ export default function NewTournamentPage() {
                 className="group rounded-2xl border border-primary/30 bg-primary/5 hover:border-primary/50 hover:bg-primary/10 p-6 sm:p-7 text-left transition-all disabled:opacity-50"
               >
                 <div className="mb-2">
-                  <p className="text-base font-semibold text-emerald-800 dark:text-primary tracking-tight">Generate Fixtures Automatically</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">Recommended standard schedule</p>
+                  <p className="text-base font-semibold text-emerald-800 dark:text-primary tracking-tight">
+                    Generate Fixtures Automatically
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Recommended standard schedule
+                  </p>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed mt-2">
-                  Automatically builds the complete double round-robin, cross-group matches, and two-path knockout bracket based on rosters.
+                  Automatically builds the complete double round-robin, cross-group matches, and
+                  two-path knockout bracket based on rosters.
                 </p>
               </motion.button>
               <motion.button
@@ -592,11 +649,14 @@ export default function NewTournamentPage() {
                 className="group rounded-2xl border border-border/70 bg-muted/30 hover:border-primary/40 hover:bg-muted/50 p-6 sm:p-7 text-left transition-all"
               >
                 <div className="mb-2">
-                  <p className="text-base font-semibold text-foreground tracking-tight">Paste Custom Fixture List</p>
+                  <p className="text-base font-semibold text-foreground tracking-tight">
+                    Paste Custom Fixture List
+                  </p>
                   <p className="text-xs text-muted-foreground mt-0.5">Import your own schedule</p>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed mt-2">
-                  Import an existing custom fixture list with MD headers and team match lines (fuzzy team matching included).
+                  Import an existing custom fixture list with MD headers and team match lines (fuzzy
+                  team matching included).
                 </p>
               </motion.button>
             </div>
@@ -606,7 +666,15 @@ export default function NewTournamentPage() {
             <div className="space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/50">
                 <p className="text-sm font-medium text-muted-foreground">
-                  Preview Generated Schedule (<span className="tabular-nums font-semibold text-foreground">{preview?.length ?? 0}</span> fixtures across <span className="tabular-nums font-semibold text-foreground">{previewByGw.length}</span> gameweeks)
+                  Preview Generated Schedule (
+                  <span className="tabular-nums font-semibold text-foreground">
+                    {preview?.length ?? 0}
+                  </span>{" "}
+                  fixtures across{" "}
+                  <span className="tabular-nums font-semibold text-foreground">
+                    {previewByGw.length}
+                  </span>{" "}
+                  gameweeks)
                 </p>
                 <div className="flex items-center gap-2 self-end sm:self-auto">
                   <motion.div whileTap={{ scale: 0.96 }}>
@@ -635,14 +703,24 @@ export default function NewTournamentPage() {
               {/* 4-Column Full-Row Grid of Gameweeks */}
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 max-h-[600px] overflow-y-auto pr-1">
                 {previewByGw.map(([gw, rows]) => (
-                  <div key={gw} className="rounded-xl border border-border/60 bg-muted/20 p-3.5 space-y-2">
+                  <div
+                    key={gw}
+                    className="rounded-xl border border-border/60 bg-muted/20 p-3.5 space-y-2"
+                  >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-foreground uppercase tracking-wider">Gameweek {gw}</span>
-                      <span className="text-[10px] text-muted-foreground tabular-nums font-medium">{rows.length} matches</span>
+                      <span className="text-xs font-bold text-foreground uppercase tracking-wider">
+                        Gameweek {gw}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground tabular-nums font-medium">
+                        {rows.length} matches
+                      </span>
                     </div>
                     <div className="space-y-1.5">
                       {rows.map((f) => (
-                        <div key={`${f.tie_index}-${f.leg}`} className="flex items-center justify-between text-xs text-foreground p-1.5 rounded-lg bg-card/70 border border-border/40">
+                        <div
+                          key={`${f.tie_index}-${f.leg}`}
+                          className="flex items-center justify-between text-xs text-foreground p-1.5 rounded-lg bg-card/70 border border-border/40"
+                        >
                           <span className="truncate pr-2 font-medium text-[11px]">
                             {teamName(f.home_team_id, [...rosterA, ...rosterB])}
                             <span className="text-muted-foreground font-normal"> v </span>
@@ -721,9 +799,14 @@ export default function NewTournamentPage() {
                     const homeResolved = matchId(line.homeMatch, pick.home);
                     const awayResolved = matchId(line.awayMatch, pick.away);
                     return (
-                      <div key={i} className="rounded-xl border border-border/60 bg-muted/20 p-3.5 space-y-2.5">
+                      <div
+                        key={i}
+                        className="rounded-xl border border-border/60 bg-muted/20 p-3.5 space-y-2.5"
+                      >
                         <div className="flex items-center justify-between text-xs text-foreground">
-                          <span className="text-[11px] font-semibold text-muted-foreground">MD{line.matchday}</span>
+                          <span className="text-[11px] font-semibold text-muted-foreground">
+                            MD{line.matchday}
+                          </span>
                           <span className="truncate px-2 font-medium">
                             {line.home}
                             <span className="text-muted-foreground font-normal"> vs </span>
@@ -741,7 +824,8 @@ export default function NewTournamentPage() {
                             )}
                           </span>
                         </div>
-                        {(line.homeMatch.status === "ambiguous" || line.homeMatch.status === "none") && (
+                        {(line.homeMatch.status === "ambiguous" ||
+                          line.homeMatch.status === "none") && (
                           <Select
                             value={pick.home}
                             onValueChange={(v) => {
@@ -764,7 +848,8 @@ export default function NewTournamentPage() {
                             </SelectContent>
                           </Select>
                         )}
-                        {(line.awayMatch.status === "ambiguous" || line.awayMatch.status === "none") && (
+                        {(line.awayMatch.status === "ambiguous" ||
+                          line.awayMatch.status === "none") && (
                           <Select
                             value={pick.away}
                             onValueChange={(v) => {

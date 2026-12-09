@@ -77,10 +77,7 @@ function IndexBuilderSkeleton() {
               ))}
             </div>
             {Array.from({ length: 12 }).map((_, r) => (
-              <div
-                key={r}
-                className="flex border-b border-border/40"
-              >
+              <div key={r} className="flex border-b border-border/40">
                 {tableCols.map((_, c) => (
                   <div
                     key={c}
@@ -96,10 +93,7 @@ function IndexBuilderSkeleton() {
           {/* Mobile card list */}
           <div className="lg:hidden">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div
-                key={i}
-                className="flex items-center gap-3 px-4 py-3 border-b border-border/40"
-              >
+              <div key={i} className="flex items-center gap-3 px-4 py-3 border-b border-border/40">
                 <div className="h-3 bg-muted rounded w-4 shrink-0" />
                 <div className="min-w-0 flex-1">
                   <div className="h-4 bg-muted rounded w-28 mb-1" />
@@ -130,9 +124,7 @@ async function IndexBuilderLoader() {
   if (!data) {
     return (
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 py-12 text-center">
-        <p className="text-red-400 text-sm">
-          Failed to load player data. Please try again.
-        </p>
+        <p className="text-red-400 text-sm">Failed to load player data. Please try again.</p>
       </div>
     );
   }

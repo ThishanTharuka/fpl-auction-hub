@@ -33,8 +33,14 @@ interface CompetitionStats {
 }
 
 const STATUS_LABELS: Record<string, { label: string; cls: string }> = {
-  setup: { label: "Setup", cls: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30" },
-  active: { label: "Live", cls: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" },
+  setup: {
+    label: "Setup",
+    cls: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
+  },
+  active: {
+    label: "Live",
+    cls: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
+  },
   complete: { label: "Complete", cls: "bg-muted text-muted-foreground border-border/60" },
 };
 
@@ -93,12 +99,21 @@ export default function TournamentsPage() {
     const compIds = rows.map((r) => r.id);
 
     const [{ data: leagues }, { data: teamData }, { data: fixData }] = await Promise.all([
-      supabase.from("leagues").select("id,name").in("id", [...ids]),
+      supabase
+        .from("leagues")
+        .select("id,name")
+        .in("id", [...ids]),
       compIds.length > 0
-        ? supabase.from("competition_teams").select("competition_id, group_label").in("competition_id", compIds)
+        ? supabase
+            .from("competition_teams")
+            .select("competition_id, group_label")
+            .in("competition_id", compIds)
         : Promise.resolve({ data: [] }),
       compIds.length > 0
-        ? supabase.from("competition_fixtures").select("competition_id, status, gw").in("competition_id", compIds)
+        ? supabase
+            .from("competition_fixtures")
+            .select("competition_id, status, gw")
+            .in("competition_id", compIds)
         : Promise.resolve({ data: [] }),
     ]);
 
@@ -117,7 +132,8 @@ export default function TournamentsPage() {
       const groupBCount = cTeams.filter((t) => t.group_label === "B").length;
       const totalFixtures = cFix.length;
       const scoredFixtures = cFix.filter((f) => f.status === "scored").length;
-      const progressPercent = totalFixtures > 0 ? Math.round((scoredFixtures / totalFixtures) * 100) : 0;
+      const progressPercent =
+        totalFixtures > 0 ? Math.round((scoredFixtures / totalFixtures) * 100) : 0;
 
       statsMap[c.id] = {
         totalTeams: cTeams.length,
@@ -153,7 +169,10 @@ export default function TournamentsPage() {
           </p>
         </div>
         <Link href="/tournaments/new" className="shrink-0 self-start sm:self-auto">
-          <motion.div whileTap={{ scale: 0.96 }} transition={{ type: "spring", bounce: 0, duration: 0.16 }}>
+          <motion.div
+            whileTap={{ scale: 0.96 }}
+            transition={{ type: "spring", bounce: 0, duration: 0.16 }}
+          >
             <Button className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold shadow-xs hover:shadow-md transition-shadow gap-1.5 px-4 h-8 sm:h-9 text-xs sm:text-sm">
               <Plus className="h-4 w-4" />
               <span>New Tournament</span>
@@ -193,7 +212,10 @@ export default function TournamentsPage() {
           </p>
           <Link href="/tournaments/new">
             <motion.div whileTap={{ scale: 0.96 }} className="inline-block">
-              <Button size="sm" className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold px-4">
+              <Button
+                size="sm"
+                className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold px-4"
+              >
                 Create First Tournament
               </Button>
             </motion.div>
@@ -204,8 +226,10 @@ export default function TournamentsPage() {
       {/* Full-Row Tournament Cards List */}
       <div className="space-y-4">
         {competitions.map((c) => {
-          const statusInfo =
-            STATUS_LABELS[c.status] ?? { label: "Setup", cls: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30" };
+          const statusInfo = STATUS_LABELS[c.status] ?? {
+            label: "Setup",
+            cls: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
+          };
           const isOwner = c.created_by === user?.id;
           const stats = compStats[c.id] ?? {
             totalTeams: 20,
@@ -228,18 +252,22 @@ export default function TournamentsPage() {
                 {/* Left: Identity, Title, and Matchup Pills */}
                 <div className="space-y-3 min-w-0 flex-1">
                   <div className="flex items-center gap-3 flex-wrap">
-
                     <div className="min-w-0">
                       <div className="flex items-center gap-2.5 flex-wrap">
                         <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground group-hover:text-primary transition-colors truncate">
                           {c.name}
                         </h2>
-                        <Badge className={`text-[11px] font-medium border rounded-full px-2.5 py-0.5 ${statusInfo.cls}`}>
+                        <Badge
+                          className={`text-[11px] font-medium border rounded-full px-2.5 py-0.5 ${statusInfo.cls}`}
+                        >
                           {statusInfo.label}
                         </Badge>
                       </div>
                       <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-2 flex-wrap">
-                        <span>Starts Gameweek <b className="text-foreground font-semibold tabular-nums">{c.start_gw}</b></span>
+                        <span>
+                          Starts Gameweek{" "}
+                          <b className="text-foreground font-semibold tabular-nums">{c.start_gw}</b>
+                        </span>
                         <span>·</span>
                         <span>Two-Path Knockouts</span>
                         <span>·</span>
@@ -251,16 +279,26 @@ export default function TournamentsPage() {
                   {/* Matchup Pills */}
                   <div className="flex items-center gap-2 flex-wrap pt-0.5">
                     <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-muted/40 border border-border/60 text-xs text-foreground">
-                      <span className="font-semibold text-emerald-800 dark:text-primary">Group A</span>
-                      <span className="font-medium text-foreground">{leagueNames[c.league_a_id] ?? "League A"}</span>
+                      <span className="font-semibold text-emerald-800 dark:text-primary">
+                        Group A
+                      </span>
+                      <span className="font-medium text-foreground">
+                        {leagueNames[c.league_a_id] ?? "League A"}
+                      </span>
                       <span className="text-muted-foreground text-[11px] tabular-nums font-normal">
                         ({stats.groupACount || 10} teams)
                       </span>
                     </div>
-                    <span className="text-xs font-semibold text-muted-foreground uppercase px-0.5">vs</span>
+                    <span className="text-xs font-semibold text-muted-foreground uppercase px-0.5">
+                      vs
+                    </span>
                     <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-muted/40 border border-border/60 text-xs text-foreground">
-                      <span className="font-semibold text-emerald-800 dark:text-primary">Group B</span>
-                      <span className="font-medium text-foreground">{leagueNames[c.league_b_id] ?? "League B"}</span>
+                      <span className="font-semibold text-emerald-800 dark:text-primary">
+                        Group B
+                      </span>
+                      <span className="font-medium text-foreground">
+                        {leagueNames[c.league_b_id] ?? "League B"}
+                      </span>
                       <span className="text-muted-foreground text-[11px] tabular-nums font-normal">
                         ({stats.groupBCount || 10} teams)
                       </span>
@@ -272,7 +310,9 @@ export default function TournamentsPage() {
                 <div className="flex flex-col justify-center gap-2 lg:w-72 shrink-0 py-3 lg:py-0 border-y lg:border-y-0 lg:border-x border-border/40 lg:px-6">
                   <div className="flex items-center justify-between text-xs text-muted-foreground">
                     <span className="font-medium text-foreground">Season Progress</span>
-                    <span className="tabular-nums font-bold text-foreground">{stats.progressPercent}%</span>
+                    <span className="tabular-nums font-bold text-foreground">
+                      {stats.progressPercent}%
+                    </span>
                   </div>
                   <div className="w-full h-2 rounded-full bg-muted/60 overflow-hidden border border-border/40">
                     <div
@@ -281,15 +321,17 @@ export default function TournamentsPage() {
                     />
                   </div>
                   <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                    <span className="tabular-nums">{stats.scoredFixtures} of {stats.totalFixtures} fixtures scored</span>
-                    <span className="tabular-nums font-medium text-foreground/80">{stats.totalTeams || 20} teams</span>
+                    <span className="tabular-nums">
+                      {stats.scoredFixtures} of {stats.totalFixtures} fixtures scored
+                    </span>
+                    <span className="tabular-nums font-medium text-foreground/80">
+                      {stats.totalTeams || 20} teams
+                    </span>
                   </div>
                 </div>
 
                 {/* Right: Quick Tabs and Action Buttons */}
                 <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between lg:justify-center gap-3 shrink-0">
-
-
                   <div className="flex items-center gap-2 w-full sm:w-auto">
                     <Link href={`/tournaments/${c.id}/public`} className="flex-1 sm:flex-initial">
                       <motion.div whileTap={{ scale: 0.96 }}>

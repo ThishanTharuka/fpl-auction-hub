@@ -12,7 +12,16 @@ type Participant = Database["public"]["Tables"]["participants"]["Row"];
 const ACCEPTED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 
-const COLOR_PRESETS = ["#4ade80", "#3b82f6", "#ef4444", "#a78bfa", "#fb923c", "#facc15", "#2dd4bf", "#f472b6"];
+const COLOR_PRESETS = [
+  "#4ade80",
+  "#3b82f6",
+  "#ef4444",
+  "#a78bfa",
+  "#fb923c",
+  "#facc15",
+  "#2dd4bf",
+  "#f472b6",
+];
 
 function isSafeImageUrl(url: string | null): boolean {
   if (!url) return false;
@@ -165,7 +174,7 @@ export default function TeamEditPage() {
     try {
       const res = await fetch(`/api/fpl/entry/${id}`);
       if (!res.ok) throw new Error("Not found");
-      const data = await res.json() as { player_first_name: string; player_last_name: string };
+      const data = (await res.json()) as { player_first_name: string; player_last_name: string };
       setFplVerifiedName(`${data.player_first_name} ${data.player_last_name}`);
     } catch {
       setFplError("Could not verify this FPL Manager ID. Check the number and try again.");
@@ -195,9 +204,7 @@ export default function TeamEditPage() {
         return;
       }
 
-      const { data: urlData } = supabase.storage
-        .from("team-avatars")
-        .getPublicUrl(storagePath);
+      const { data: urlData } = supabase.storage.from("team-avatars").getPublicUrl(storagePath);
 
       avatarUrl = urlData?.publicUrl ? `${urlData.publicUrl}?v=${Date.now()}` : avatarUrl;
     }
@@ -226,9 +233,7 @@ export default function TeamEditPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64 text-muted-foreground">
-        Loading...
-      </div>
+      <div className="flex items-center justify-center h-64 text-muted-foreground">Loading...</div>
     );
   }
 
@@ -268,7 +273,15 @@ export default function TeamEditPage() {
           href={`/auction/${leagueId}/teams`}
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground font-medium hover:text-foreground transition-colors"
         >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 12L6 8L10 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path
+              d="M10 12L6 8L10 4"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
           Back to Teams
         </Link>
 
@@ -280,7 +293,8 @@ export default function TeamEditPage() {
             Team Settings
           </h1>
           <p className="mt-2 text-sm text-muted-foreground max-w-[520px] leading-relaxed">
-            Set your crest, name, and colors &mdash; and link your official FPL squad to pull live matchday points.
+            Set your crest, name, and colors &mdash; and link your official FPL squad to pull live
+            matchday points.
           </p>
         </header>
 
@@ -300,8 +314,14 @@ export default function TeamEditPage() {
                     background: dragOver ? "rgba(74,222,128,0.12)" : "#161f30",
                   }}
                   onClick={() => fileInputRef.current?.click()}
-                  onDragEnter={(e) => { e.preventDefault(); setDragOver(true); }}
-                  onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+                  onDragEnter={(e) => {
+                    e.preventDefault();
+                    setDragOver(true);
+                  }}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragOver(true);
+                  }}
                   onDragLeave={() => setDragOver(false)}
                   onDrop={(e) => {
                     e.preventDefault();
@@ -315,14 +335,14 @@ export default function TeamEditPage() {
                     <img src={safeAvatarPreview} alt="" className="w-full h-full object-cover" />
                   ) : (
                     <span className="text-muted-foreground text-[10.5px] font-medium text-center tracking-[0.02em]">
-                      No<br />image
+                      No
+                      <br />
+                      image
                     </span>
                   )}
                 </div>
                 <div className="flex-1">
-                  <label
-                    className="inline-flex items-center gap-2 px-4 py-[9px] rounded-lg bg-muted border border-border text-sm font-medium text-foreground cursor-pointer hover:border-primary hover:bg-card transition-[border-color,background] duration-150"
-                  >
+                  <label className="inline-flex items-center gap-2 px-4 py-[9px] rounded-lg bg-muted border border-border text-sm font-medium text-foreground cursor-pointer hover:border-primary hover:bg-card transition-[border-color,background] duration-150">
                     Upload image
                     <input
                       ref={fileInputRef}
@@ -336,9 +356,7 @@ export default function TeamEditPage() {
                       hidden
                     />
                   </label>
-                  {uploadError && (
-                    <p className="mt-1.5 text-xs text-red-400">{uploadError}</p>
-                  )}
+                  {uploadError && <p className="mt-1.5 text-xs text-red-400">{uploadError}</p>}
                   <p className="mt-[9px] text-[12.5px] text-muted-foreground leading-relaxed">
                     PNG, JPEG, or WebP. Max 2MB.
                   </p>
@@ -393,13 +411,9 @@ export default function TeamEditPage() {
                 </button>
               </div>
               {fplVerifiedName && (
-                <p className="mt-1.5 text-xs text-primary">
-                  Confirmed: {fplVerifiedName}
-                </p>
+                <p className="mt-1.5 text-xs text-primary">Confirmed: {fplVerifiedName}</p>
               )}
-              {fplError && (
-                <p className="mt-1.5 text-xs text-red-400">{fplError}</p>
-              )}
+              {fplError && <p className="mt-1.5 text-xs text-red-400">{fplError}</p>}
               <p className="mt-[9px] text-[12.5px] text-muted-foreground leading-relaxed">
                 Connect your official FPL team to track live matchday points.
               </p>
@@ -408,7 +422,6 @@ export default function TeamEditPage() {
             {error && (
               <p className="text-sm text-red-400 bg-red-900/20 rounded-lg px-4 py-2.5">{error}</p>
             )}
-
           </div>
 
           <aside className="lg:sticky lg:top-10">
@@ -427,7 +440,10 @@ export default function TeamEditPage() {
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img src={safeAvatarPreview} alt="" className="w-full h-full object-cover" />
                 ) : (
-                  <span className="font-bold text-[30px] text-primary-foreground" style={{ fontFamily: "Inter, sans-serif" }}>
+                  <span
+                    className="font-bold text-[30px] text-primary-foreground"
+                    style={{ fontFamily: "Inter, sans-serif" }}
+                  >
                     {crestInitial}
                   </span>
                 )}
@@ -440,9 +456,7 @@ export default function TeamEditPage() {
                 {name.trim() || "Team"}
               </div>
 
-              <div className="font-mono text-xs text-muted-foreground mb-[18px]">
-                {hexInput}
-              </div>
+              <div className="font-mono text-xs text-muted-foreground mb-[18px]">{hexInput}</div>
 
               <div className="w-full h-px bg-border mb-4" />
 
@@ -477,19 +491,21 @@ export default function TeamEditPage() {
                     className="w-[30px] h-[30px] rounded-full cursor-pointer transition-transform duration-100 hover:-translate-y-0.5"
                     style={{
                       background: c,
-                      border: c.toLowerCase() === color.toLowerCase() ? "2px solid #edf1f7" : "2px solid transparent",
-                      boxShadow: c.toLowerCase() === color.toLowerCase()
-                        ? "0 0 0 2px #0a0e16, 0 0 0 4px #edf1f7"
-                        : undefined,
+                      border:
+                        c.toLowerCase() === color.toLowerCase()
+                          ? "2px solid #edf1f7"
+                          : "2px solid transparent",
+                      boxShadow:
+                        c.toLowerCase() === color.toLowerCase()
+                          ? "0 0 0 2px #0a0e16, 0 0 0 4px #edf1f7"
+                          : undefined,
                     }}
                     title={c}
                   />
                 ))}
               </div>
               <div className="flex items-center gap-3">
-                <div
-                  className="w-[42px] h-[42px] rounded-lg border border-border shrink-0 relative cursor-pointer"
-                >
+                <div className="w-[42px] h-[42px] rounded-lg border border-border shrink-0 relative cursor-pointer">
                   <input
                     type="color"
                     value={color}

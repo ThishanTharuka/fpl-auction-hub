@@ -25,15 +25,11 @@ function normalizeNomination(raw: Record<string, unknown>): Nomination {
     ...(raw as unknown as Nomination),
     starting_price: Number(raw.starting_price),
     current_bid: Number(raw.current_bid),
-    current_bidder_id:
-      typeof raw.current_bidder_id === "string" ? raw.current_bidder_id : null,
+    current_bidder_id: typeof raw.current_bidder_id === "string" ? raw.current_bidder_id : null,
     current_bidder_name:
-      typeof raw.current_bidder_name === "string"
-        ? raw.current_bidder_name
-        : null,
+      typeof raw.current_bidder_name === "string" ? raw.current_bidder_name : null,
     is_paused: Boolean(raw.is_paused),
-    paused_seconds:
-      typeof raw.paused_seconds === "number" ? raw.paused_seconds : null,
+    paused_seconds: typeof raw.paused_seconds === "number" ? raw.paused_seconds : null,
   };
 }
 
@@ -108,11 +104,7 @@ interface TeamBudget {
   squad: number;
 }
 
-export function AuctioneerContent({
-  initialPlayers,
-}: {
-  initialPlayers: EnrichedPlayer[];
-}) {
+export function AuctioneerContent({ initialPlayers }: { initialPlayers: EnrichedPlayer[] }) {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
@@ -177,26 +169,22 @@ export function AuctioneerContent({
   useEffect(() => {
     if (authLoading) return;
     async function load() {
-      const [{ data: lg }, { data: ps }, { data: results }, { data: noms }] =
-        await Promise.all([
-          supabase.from("leagues").select("*").eq("id", id).single(),
-          supabase
-            .from("participants")
-            .select("id,name,color,avatar_url")
-            .eq("league_id", id)
-            .order("name"),
-          supabase
-            .from("auction_results")
-            .select(
-              "fpl_player_id, price_paid, participant_id, position_slot, player_name, player_team",
-            )
-            .eq("league_id", id)
-            .order("created_at", { ascending: true }),
-          supabase
-            .from("auction_nominations")
-            .select("fpl_player_id, status")
-            .eq("league_id", id),
-        ]);
+      const [{ data: lg }, { data: ps }, { data: results }, { data: noms }] = await Promise.all([
+        supabase.from("leagues").select("*").eq("id", id).single(),
+        supabase
+          .from("participants")
+          .select("id,name,color,avatar_url")
+          .eq("league_id", id)
+          .order("name"),
+        supabase
+          .from("auction_results")
+          .select(
+            "fpl_player_id, price_paid, participant_id, position_slot, player_name, player_team",
+          )
+          .eq("league_id", id)
+          .order("created_at", { ascending: true }),
+        supabase.from("auction_nominations").select("fpl_player_id, status").eq("league_id", id),
+      ]);
 
       if (lg) {
         if (user?.id !== (lg as League).created_by) {
@@ -209,9 +197,7 @@ export function AuctioneerContent({
         const spentMap: Record<string, number> = {};
         const squadMap: Record<string, number> = {};
         const teamMap = new Map(ps.map((p) => [p.id, p.name]));
-        const playersById = new Map<number, EnrichedPlayer>(
-          players.map((p) => [p.id, p]),
-        );
+        const playersById = new Map<number, EnrichedPlayer>(players.map((p) => [p.id, p]));
         const soldSet = new Set<number>();
         const restoredSoldLog: {
           name: string;
@@ -224,8 +210,7 @@ export function AuctioneerContent({
         for (const r of results) {
           soldSet.add(r.fpl_player_id);
           if (r.participant_id) {
-            spentMap[r.participant_id] =
-              (spentMap[r.participant_id] ?? 0) + r.price_paid;
+            spentMap[r.participant_id] = (spentMap[r.participant_id] ?? 0) + r.price_paid;
             squadMap[r.participant_id] = (squadMap[r.participant_id] ?? 0) + 1;
             const playerInfo = playersById.get(r.fpl_player_id);
             restoredSoldLog.push({
@@ -269,7 +254,9 @@ export function AuctioneerContent({
       // Load any open nomination
       const { data: nom } = await supabase
         .from("auction_nominations")
-        .select("id,fpl_player_id,player_name,player_team,position,starting_price,current_bid,current_bidder_id,current_bidder_name,bid_end_time,is_paused,paused_seconds,status")
+        .select(
+          "id,fpl_player_id,player_name,player_team,position,starting_price,current_bid,current_bidder_id,current_bidder_name,bid_end_time,is_paused,paused_seconds,status",
+        )
         .eq("league_id", id)
         .eq("status", "open")
         .order("created_at", { ascending: false })
@@ -306,9 +293,7 @@ export function AuctioneerContent({
           filter: `league_id=eq.${id}`,
         },
         (payload) => {
-          const row = normalizeNomination(
-            payload.new as Record<string, unknown>,
-          );
+          const row = normalizeNomination(payload.new as Record<string, unknown>);
           setHasNominatedIds((prev) => new Set([...prev, row.fpl_player_id]));
           if (row.status === "unsold" || row.status === "cancelled") {
             setUnsoldIds((prev) => new Set([...prev, row.fpl_player_id]));
@@ -352,8 +337,7 @@ export function AuctioneerContent({
       .subscribe();
 
     return () => {
-      if (channelRef.current)
-        supabase.removeChannel(channelRef.current).catch(() => {});
+      if (channelRef.current) supabase.removeChannel(channelRef.current).catch(() => {});
     };
   }, [id]);
 
@@ -373,11 +357,7 @@ export function AuctioneerContent({
     }
     const remaining = Math.max(
       0,
-      Math.round(
-        (new Date(nomination.bid_end_time).getTime() -
-          serverClock.getServerNow()) /
-          1000,
-      ),
+      Math.round((new Date(nomination.bid_end_time).getTime() - serverClock.getServerNow()) / 1000),
     );
     setSecondsLeft(remaining);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -407,23 +387,14 @@ export function AuctioneerContent({
   function stagePlayer(player: EnrichedPlayer) {
     setStagedPlayer(player);
     setStartTimerInput(
-      String(
-        Math.min(
-          60,
-          Math.max(5, Math.round((league?.timer_seconds ?? 45) / 5) * 5),
-        ),
-      ),
+      String(Math.min(60, Math.max(5, Math.round((league?.timer_seconds ?? 45) / 5) * 5))),
     );
     setSearch("");
   }
 
   async function startBidding() {
     if (!stagedPlayer) return;
-    const posKey = stagedPlayer.position.toLowerCase() as
-      | "gkp"
-      | "def"
-      | "mid"
-      | "fwd";
+    const posKey = stagedPlayer.position.toLowerCase() as "gkp" | "def" | "mid" | "fwd";
     const basePriceMap = {
       gkp: league?.base_price_gkp ?? 4,
       def: league?.base_price_def ?? 4.5,
@@ -431,13 +402,8 @@ export function AuctioneerContent({
       fwd: league?.base_price_fwd ?? 5,
     };
     const startingPrice = basePriceMap[posKey] ?? 4;
-    const timerSecs = Math.max(
-      5,
-      Number(startTimerInput) || (league?.timer_seconds ?? 45),
-    );
-    const endTime = serverClock.toISO(
-      serverClock.getServerNow() + timerSecs * 1000,
-    );
+    const timerSecs = Math.max(5, Number(startTimerInput) || (league?.timer_seconds ?? 45));
+    const endTime = serverClock.toISO(serverClock.getServerNow() + timerSecs * 1000);
 
     const { data } = await supabase
       .from("auction_nominations")
@@ -542,9 +508,7 @@ export function AuctioneerContent({
       next.delete(confirmRebid.playerId);
       return next;
     });
-    setSoldLog((prev) =>
-      (prev ?? []).filter((s) => s.playerId !== confirmRebid.playerId),
-    );
+    setSoldLog((prev) => (prev ?? []).filter((s) => s.playerId !== confirmRebid.playerId));
     setTeams((prev) =>
       prev.map((t) =>
         t.id === confirmRebid.participantId
@@ -578,19 +542,14 @@ export function AuctioneerContent({
 
   async function extendTimer() {
     if (!nomination) return;
-    const secs = Math.max(
-      5,
-      Number(extendInput) || (league?.timer_seconds ?? 45),
-    );
+    const secs = Math.max(5, Number(extendInput) || (league?.timer_seconds ?? 45));
     if (nomination.is_paused) {
       const pausedSeconds = (nomination.paused_seconds ?? 0) + secs;
       await supabase
         .from("auction_nominations")
         .update({ paused_seconds: pausedSeconds })
         .eq("id", nomination.id);
-      setNomination((prev) =>
-        prev ? { ...prev, paused_seconds: pausedSeconds } : prev,
-      );
+      setNomination((prev) => (prev ? { ...prev, paused_seconds: pausedSeconds } : prev));
       return;
     }
     const newEnd = serverClock.toISO(serverClock.getServerNow() + secs * 1000);
@@ -607,9 +566,7 @@ export function AuctioneerContent({
       ? Math.max(
           0,
           Math.round(
-            (new Date(nomination.bid_end_time).getTime() -
-              serverClock.getServerNow()) /
-              1000,
+            (new Date(nomination.bid_end_time).getTime() - serverClock.getServerNow()) / 1000,
           ),
         )
       : 0;
@@ -635,10 +592,7 @@ export function AuctioneerContent({
 
   async function resumeTimer() {
     if (!nomination || nomination.is_paused === false) return;
-    const secs = Math.max(
-      1,
-      nomination.paused_seconds ?? league?.timer_seconds ?? 45,
-    );
+    const secs = Math.max(1, nomination.paused_seconds ?? league?.timer_seconds ?? 45);
     const newEnd = serverClock.toISO(serverClock.getServerNow() + secs * 1000);
     await supabase
       .from("auction_nominations")
@@ -659,10 +613,7 @@ export function AuctioneerContent({
   async function markUnsold() {
     if (!nomination) return;
     const name = nomination.player_name;
-    await supabase
-      .from("auction_nominations")
-      .update({ status: "unsold" })
-      .eq("id", nomination.id);
+    await supabase.from("auction_nominations").update({ status: "unsold" }).eq("id", nomination.id);
     toast.info(`${name} - UNSOLD`, {
       style: {
         background: "#991b1b",
@@ -681,10 +632,7 @@ export function AuctioneerContent({
     if (posFilter !== "ALL" && p.position !== posFilter) return false;
     if (!search) return false;
     const q = search.toLowerCase();
-    return (
-      p.web_name.toLowerCase().includes(q) ||
-      p.team_short.toLowerCase().includes(q)
-    );
+    return p.web_name.toLowerCase().includes(q) || p.team_short.toLowerCase().includes(q);
   });
 
   const availablePlayers = useMemo(() => {
@@ -703,12 +651,8 @@ export function AuctioneerContent({
   }, [players, soldIds, unsoldIds, hasNominatedIds, nomination?.fpl_player_id]);
 
   function formatPositionList(pos: (typeof POSITION_ORDER)[number]): string {
-    const posUnsold = availablePlayers.unsold.filter(
-      (p) => p.position === pos,
-    );
-    const posNotNominated = availablePlayers.notNominated.filter(
-      (p) => p.position === pos,
-    );
+    const posUnsold = availablePlayers.unsold.filter((p) => p.position === pos);
+    const posNotNominated = availablePlayers.notNominated.filter((p) => p.position === pos);
     const lines: string[] = [];
     if (posUnsold.length > 0) {
       lines.push(`${pos} — Unsold / Cancelled`);
@@ -756,8 +700,11 @@ export function AuctioneerContent({
   }
 
   let timerColor = "text-red-400";
-  if (secondsLeft > 15) { timerColor = "text-primary"; }
-  else if (secondsLeft > 5) { timerColor = "text-yellow-400"; }
+  if (secondsLeft > 15) {
+    timerColor = "text-primary";
+  } else if (secondsLeft > 5) {
+    timerColor = "text-yellow-400";
+  }
   let timerDisplayValue: number | string = "—";
   if (nomination) {
     if (nomination.is_paused) {
@@ -847,12 +794,8 @@ export function AuctioneerContent({
                   className="w-full flex items-center justify-between rounded bg-muted hover:bg-secondary disabled:opacity-40 disabled:cursor-not-allowed px-3 py-1.5 text-left"
                 >
                   <div>
-                    <div className="text-xs font-medium text-foreground">
-                      {p.web_name}
-                    </div>
-                    <div className="text-[10px] text-muted-foreground">
-                      {p.team_short}
-                    </div>
+                    <div className="text-xs font-medium text-foreground">{p.web_name}</div>
+                    <div className="text-[10px] text-muted-foreground">{p.team_short}</div>
                   </div>
                   <Badge
                     variant="outline"
@@ -873,10 +816,7 @@ export function AuctioneerContent({
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               Unsold & Available
             </span>
-            <Badge
-              variant="outline"
-              className="text-[10px] text-primary border-border"
-            >
+            <Badge variant="outline" className="text-[10px] text-primary border-border">
               {availablePlayers.unsold.length}
             </Badge>
           </button>
@@ -897,9 +837,7 @@ export function AuctioneerContent({
                     <span className="text-muted-foreground ml-1">→ {s.team}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono text-primary">
-                      £{s.price}m
-                    </span>
+                    <span className="font-mono text-primary">£{s.price}m</span>
                     <button
                       onClick={() => setConfirmRebid(s)}
                       className="text-[10px] text-muted-foreground hover:text-yellow-400 border border-border rounded px-1 py-0.5"
@@ -933,9 +871,7 @@ export function AuctioneerContent({
                     >
                       {stagedPlayer.position}
                     </Badge>
-                    <span className="text-xs text-muted-foreground">
-                      {stagedPlayer.team_name}
-                    </span>
+                    <span className="text-xs text-muted-foreground">{stagedPlayer.team_name}</span>
                   </div>
                   <h2 className="text-2xl sm:text-3xl font-bold text-foreground">
                     {stagedPlayer.full_name}
@@ -954,9 +890,7 @@ export function AuctioneerContent({
               <PlayerStatsBar player={stagedPlayer} wide />
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-muted-foreground whitespace-nowrap">
-                    Timer
-                  </span>
+                  <span className="text-xs text-muted-foreground whitespace-nowrap">Timer</span>
                   <select
                     aria-label="Timer in seconds"
                     value={startTimerInput}
@@ -986,13 +920,9 @@ export function AuctioneerContent({
                 <div className="flex flex-col sm:flex-row items-start justify-between gap-3 mb-4">
                   <div>
                     {(() => {
-                      const player = players.find(
-                        (pl) => pl.id === nomination.fpl_player_id,
-                      );
-                      const clubName =
-                        player?.team_name ?? nomination.player_team;
-                      const playerName =
-                        player?.full_name ?? nomination.player_name;
+                      const player = players.find((pl) => pl.id === nomination.fpl_player_id);
+                      const clubName = player?.team_name ?? nomination.player_team;
+                      const playerName = player?.full_name ?? nomination.player_name;
                       return (
                         <>
                           <div className="flex items-center gap-2 mb-1">
@@ -1002,9 +932,7 @@ export function AuctioneerContent({
                             >
                               {nomination.position}
                             </Badge>
-                            <span className="text-xs text-muted-foreground">
-                              {clubName}
-                            </span>
+                            <span className="text-xs text-muted-foreground">{clubName}</span>
                           </div>
                           <h2 className="text-2xl sm:text-3xl font-bold text-foreground">
                             {playerName}
@@ -1020,33 +948,39 @@ export function AuctioneerContent({
                   <div className="text-right">
                     <div className={`font-mono font-bold ${timerColor}`}>
                       {typeof timerDisplayValue === "number" ? (
-                        <Counter value={timerDisplayValue} fontSize={40} textColor="currentColor" fontWeight={700} gradientHeight={0} gradientFrom="transparent" gap={2} horizontalPadding={0} places={[...String(timerDisplayValue)].map((_, i, a) => 10 ** (a.length - i - 1))} />
+                        <Counter
+                          value={timerDisplayValue}
+                          fontSize={40}
+                          textColor="currentColor"
+                          fontWeight={700}
+                          gradientHeight={0}
+                          gradientFrom="transparent"
+                          gap={2}
+                          horizontalPadding={0}
+                          places={[...String(timerDisplayValue)].map(
+                            (_, i, a) => 10 ** (a.length - i - 1),
+                          )}
+                        />
                       ) : (
-                        <span className={`text-3xl sm:text-5xl ${timerColor}`}>{timerDisplayValue}</span>
+                        <span className={`text-3xl sm:text-5xl ${timerColor}`}>
+                          {timerDisplayValue}
+                        </span>
                       )}
                     </div>
-                    <div className="text-xs text-muted-foreground mt-1">
-                      {timerDisplayUnit}
-                    </div>
+                    <div className="text-xs text-muted-foreground mt-1">{timerDisplayUnit}</div>
                   </div>
                 </div>
 
                 {/* Stats for nominated player */}
                 {(() => {
-                  const p = players.find(
-                    (pl) => pl.id === nomination.fpl_player_id,
-                  );
-                  return p ? (
-                    <PlayerStatsBar player={p} className="mb-4" wide />
-                  ) : null;
+                  const p = players.find((pl) => pl.id === nomination.fpl_player_id);
+                  return p ? <PlayerStatsBar player={p} className="mb-4" wide /> : null;
                 })()}
 
                 {/* Current bid */}
                 <div className="bg-muted rounded-lg p-4 mb-4">
                   <div className="text-xs text-muted-foreground uppercase tracking-wider mb-1">
-                    {nomination.current_bidder_id === null
-                      ? "Starting Price"
-                      : "Current Bid"}
+                    {nomination.current_bidder_id === null ? "Starting Price" : "Current Bid"}
                   </div>
                   <div className="text-3xl sm:text-4xl font-mono font-bold text-primary inline-flex items-center">
                     £
@@ -1084,8 +1018,7 @@ export function AuctioneerContent({
                       SOLD — £{nomination.current_bid}m
                     </span>
                     <span className="sm:hidden inline-flex items-center gap-2">
-                      <GavelIcon className="h-5 w-5" />
-                      £{nomination.current_bid}m
+                      <GavelIcon className="h-5 w-5" />£{nomination.current_bid}m
                     </span>
                   </Button>
                   {/* Unsold: visible until someone bids */}
@@ -1112,13 +1045,11 @@ export function AuctioneerContent({
                       onChange={(e) => setExtendInput(e.target.value)}
                       className="bg-muted border border-border text-foreground text-xs rounded-md px-2 outline-none focus:border-primary cursor-pointer"
                     >
-                      {[0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].map(
-                        (s) => (
-                          <option key={s} value={String(s)}>
-                            {s}s
-                          </option>
-                        ),
-                      )}
+                      {[0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].map((s) => (
+                        <option key={s} value={String(s)}>
+                          {s}s
+                        </option>
+                      ))}
                     </select>
                     <Button
                       onClick={extendTimer}
@@ -1149,12 +1080,8 @@ export function AuctioneerContent({
                       key={b.id}
                       className="flex items-center justify-between text-sm bg-muted rounded px-3 py-2"
                     >
-                      <span className="text-foreground">
-                        {b.participant_name}
-                      </span>
-                      <span className="font-mono text-primary">
-                        £{b.amount}m
-                      </span>
+                      <span className="text-foreground">{b.participant_name}</span>
+                      <span className="font-mono text-primary">£{b.amount}m</span>
                     </div>
                   ))}
                   {recentBids.length === 0 && (
@@ -1190,24 +1117,13 @@ export function AuctioneerContent({
         {/* ── Rebid confirmation modal ────────────────────────────────────────── */}
         {confirmRebid && (
           <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-            <div
-              className="absolute inset-0 bg-black/60"
-              onClick={() => setConfirmRebid(null)}
-            />
+            <div className="absolute inset-0 bg-black/60" onClick={() => setConfirmRebid(null)} />
             <div className="relative bg-card border border-border rounded-xl p-6 w-full max-w-sm space-y-4 shadow-2xl">
-              <h3 className="text-sm font-semibold text-foreground">
-                Rebid Player?
-              </h3>
+              <h3 className="text-sm font-semibold text-foreground">Rebid Player?</h3>
               <p className="text-sm text-muted-foreground">
-                Clear{" "}
-                <span className="font-semibold text-foreground">
-                  {confirmRebid.name}
-                </span>{" "}
-                (sold for{" "}
-                <span className="font-mono text-primary">
-                  £{confirmRebid.price}m
-                </span>{" "}
-                to {confirmRebid.team}) and stage them for nomination?
+                Clear <span className="font-semibold text-foreground">{confirmRebid.name}</span>{" "}
+                (sold for <span className="font-mono text-primary">£{confirmRebid.price}m</span> to{" "}
+                {confirmRebid.team}) and stage them for nomination?
               </p>
               <div className="flex flex-col sm:flex-row gap-2 sm:justify-end">
                 <Button
@@ -1242,10 +1158,7 @@ export function AuctioneerContent({
         {/* ── Unsold & available players modal ─────────────────────────────── */}
         {availableOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-            <div
-              className="absolute inset-0 bg-black/60"
-              onClick={() => setAvailableOpen(false)}
-            />
+            <div className="absolute inset-0 bg-black/60" onClick={() => setAvailableOpen(false)} />
             <div className="relative bg-card border border-border rounded-xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl">
               <div className="flex items-center justify-between gap-2 p-4 border-b border-border shrink-0">
                 <div>
@@ -1253,8 +1166,8 @@ export function AuctioneerContent({
                     Unsold & Available Players
                   </h3>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    {availablePlayers.unsold.length} unsold ·{" "}
-                    {availablePlayers.notNominated.length} not nominated
+                    {availablePlayers.unsold.length} unsold · {availablePlayers.notNominated.length}{" "}
+                    not nominated
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -1263,9 +1176,7 @@ export function AuctioneerContent({
                     variant="outline"
                     className="border-border text-muted-foreground hover:bg-secondary h-8 px-3 text-xs"
                     disabled={
-                      availablePlayers.unsold.length +
-                        availablePlayers.notNominated.length ===
-                      0
+                      availablePlayers.unsold.length + availablePlayers.notNominated.length === 0
                     }
                   >
                     Copy
@@ -1297,22 +1208,16 @@ export function AuctioneerContent({
                 {availablePlayers.unsold.length === 0 &&
                   availablePlayers.notNominated.length === 0 && (
                     <p className="text-sm text-muted-foreground italic text-center py-8">
-                      All players have been sold or are currently being
-                      nominated.
+                      All players have been sold or are currently being nominated.
                     </p>
                   )}
                 {POSITION_ORDER.filter(
-                  (pos) =>
-                    availablePosFilter === "ALL" ||
-                    pos === availablePosFilter,
+                  (pos) => availablePosFilter === "ALL" || pos === availablePosFilter,
                 ).map((pos) => {
-                  const posUnsold = availablePlayers.unsold.filter(
+                  const posUnsold = availablePlayers.unsold.filter((p) => p.position === pos);
+                  const posNotNominated = availablePlayers.notNominated.filter(
                     (p) => p.position === pos,
                   );
-                  const posNotNominated =
-                    availablePlayers.notNominated.filter(
-                      (p) => p.position === pos,
-                    );
                   if (posUnsold.length === 0 && posNotNominated.length === 0) {
                     return null;
                   }
@@ -1341,12 +1246,8 @@ export function AuctioneerContent({
                                 key={p.id}
                                 className="flex items-center justify-between text-xs bg-muted rounded px-2.5 py-1"
                               >
-                                <span className="text-foreground">
-                                  {p.web_name}
-                                </span>
-                                <span className="text-muted-foreground">
-                                  {p.team_short}
-                                </span>
+                                <span className="text-foreground">{p.web_name}</span>
+                                <span className="text-muted-foreground">{p.team_short}</span>
                               </div>
                             ))}
                           </div>
@@ -1363,12 +1264,8 @@ export function AuctioneerContent({
                                 key={p.id}
                                 className="flex items-center justify-between text-xs bg-muted rounded px-2.5 py-1"
                               >
-                                <span className="text-foreground">
-                                  {p.web_name}
-                                </span>
-                                <span className="text-muted-foreground">
-                                  {p.team_short}
-                                </span>
+                                <span className="text-foreground">{p.web_name}</span>
+                                <span className="text-muted-foreground">{p.team_short}</span>
                               </div>
                             ))}
                           </div>
@@ -1385,10 +1282,7 @@ export function AuctioneerContent({
         {/* ── Mobile bottom sheet: Sold + Budgets (tabs) ────────────────────── */}
         {sheetOpen && (
           <div className="fixed inset-0 z-50 lg:hidden">
-            <div
-              className="absolute inset-0 bg-black/60"
-              onClick={() => setSheetOpen(false)}
-            />
+            <div className="absolute inset-0 bg-black/60" onClick={() => setSheetOpen(false)} />
             <div className="absolute bottom-0 left-0 right-0 max-h-[70vh] bg-background rounded-t-xl border-t border-border flex flex-col overflow-hidden animate-slide-up">
               {/* Tab bar */}
               <div className="flex border-b border-border shrink-0">
@@ -1423,17 +1317,11 @@ export function AuctioneerContent({
                         className="flex items-center justify-between text-xs bg-muted rounded px-2.5 py-1.5"
                       >
                         <div>
-                          <span className="text-foreground font-medium">
-                            {s.name}
-                          </span>
-                          <span className="text-muted-foreground ml-1">
-                            → {s.team}
-                          </span>
+                          <span className="text-foreground font-medium">{s.name}</span>
+                          <span className="text-muted-foreground ml-1">→ {s.team}</span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <span className="font-mono text-primary">
-                            £{s.price}m
-                          </span>
+                          <span className="font-mono text-primary">£{s.price}m</span>
                           <button
                             onClick={() => {
                               setSheetOpen(false);
@@ -1455,10 +1343,7 @@ export function AuctioneerContent({
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <BudgetList
-                      teams={teams}
-                      budget={league?.budget_per_team ?? 200}
-                    />
+                    <BudgetList teams={teams} budget={league?.budget_per_team ?? 200} />
                   </div>
                 )}
               </div>
@@ -1490,9 +1375,7 @@ function BudgetList({ teams, budget }: { teams: TeamBudget[]; budget: number }) 
                     <TooltipContent>{t.name}</TooltipContent>
                   </Tooltip>
                 </div>
-                <span className="text-xs font-mono text-primary">
-                  £{remaining}m
-                </span>
+                <span className="text-xs font-mono text-primary">£{remaining}m</span>
               </div>
               <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
                 <div

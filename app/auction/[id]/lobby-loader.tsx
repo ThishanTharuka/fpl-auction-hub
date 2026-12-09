@@ -1,24 +1,21 @@
 import { supabase } from "@/lib/supabase";
 import { LobbyContent } from "./lobby-content";
 
-export async function LobbyLoader({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export async function LobbyLoader({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [leagueRes, participantsRes, membersRes] = await Promise.all([
     supabase.from("leagues").select("*").eq("id", id).single(),
     supabase.from("participants").select("id,name,color").eq("league_id", id).order("name"),
-    supabase.from("team_members").select("id,participant_id,user_id,user_email,user_name,status").eq("league_id", id),
+    supabase
+      .from("team_members")
+      .select("id,participant_id,user_id,user_email,user_name,status")
+      .eq("league_id", id),
   ]);
 
   if (!leagueRes.data) {
     return (
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 py-4 sm:py-6 space-y-6">
-        <div className="flex items-center justify-center h-64 text-red-400">
-          Auction not found.
-        </div>
+        <div className="flex items-center justify-center h-64 text-red-400">Auction not found.</div>
       </div>
     );
   }
@@ -26,8 +23,8 @@ export async function LobbyLoader({
   return (
     <LobbyContent
       league={leagueRes.data as unknown as LobbyLeague}
-      participants={participantsRes.data as LobbyParticipant[] ?? []}
-      members={membersRes.data as LobbyMember[] ?? []}
+      participants={(participantsRes.data as LobbyParticipant[]) ?? []}
+      members={(membersRes.data as LobbyMember[]) ?? []}
       leagueId={id}
     />
   );

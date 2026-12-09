@@ -21,14 +21,7 @@ export interface ChatParticipant {
   avatar_url: string | null;
 }
 
-const MESSAGE_COLORS = [
-  "#00e478",
-  "#60a5fa",
-  "#fbbf24",
-  "#f472b6",
-  "#a78bfa",
-  "#34d399",
-];
+const MESSAGE_COLORS = ["#00e478", "#60a5fa", "#fbbf24", "#f472b6", "#a78bfa", "#34d399"];
 
 function hashColor(seed: string): string {
   let hash = 0;
@@ -45,11 +38,8 @@ const URL_REGEX = /(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi;
 function dateLabel(iso: string): string {
   const d = new Date(iso);
   const now = new Date();
-  const startOfDay = (x: Date) =>
-    new Date(x.getFullYear(), x.getMonth(), x.getDate());
-  const diffDays = Math.round(
-    (startOfDay(now).getTime() - startOfDay(d).getTime()) / 86400000,
-  );
+  const startOfDay = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate());
+  const diffDays = Math.round((startOfDay(now).getTime() - startOfDay(d).getTime()) / 86400000);
   if (diffDays <= 0) return "Today";
   if (diffDays === 1) return "Yesterday";
   return d.toLocaleDateString([], {
@@ -199,8 +189,7 @@ export function ChatMessageList({
     if (prependingRef.current) {
       prependingRef.current = false;
       container.scrollTop =
-        prevScrollRef.current.top +
-        (container.scrollHeight - prevScrollRef.current.height);
+        prevScrollRef.current.top + (container.scrollHeight - prevScrollRef.current.height);
       prevLenRef.current = messages.length;
       return;
     }
@@ -237,7 +226,8 @@ export function ChatMessageList({
     const container = containerRef.current;
     if (!container) return;
     scrollPosRef.current = container.scrollTop;
-    const nearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < SCROLL_THRESHOLD;
+    const nearBottom =
+      container.scrollHeight - container.scrollTop - container.clientHeight < SCROLL_THRESHOLD;
     setShowScrollButton(!nearBottom);
     if (nearBottom) setHasNewBelow(false);
     if (
@@ -252,7 +242,10 @@ export function ChatMessageList({
 
   if (messages.length === 0) {
     return (
-      <div ref={containerRef} className="flex-1 flex items-center justify-center text-[#849585] text-sm">
+      <div
+        ref={containerRef}
+        className="flex-1 flex items-center justify-center text-[#849585] text-sm"
+      >
         No messages yet. Start the conversation!
       </div>
     );
@@ -273,8 +266,7 @@ export function ChatMessageList({
           </div>
         )}
         {groups.map((group, index) => {
-          const showDate =
-            index === 0 || group.dateLabel !== groups[index - 1]!.dateLabel;
+          const showDate = index === 0 || group.dateLabel !== groups[index - 1]!.dateLabel;
           return (
             <Fragment key={group.items[0]!.id}>
               {showDate && (
@@ -327,10 +319,9 @@ export function ChatMessageList({
                       className="text-[12px] font-semibold flex items-center gap-1"
                       style={{ color: group.color }}
                     >
-                      {group.participantId === null &&
-                        group.userId === auctioneerId && (
-                          <Crown className="h-3 w-3 text-yellow-400" />
-                        )}
+                      {group.participantId === null && group.userId === auctioneerId && (
+                        <Crown className="h-3 w-3 text-yellow-400" />
+                      )}
                       {group.userName}
                     </span>
                     {group.items.map((msg) => (

@@ -164,7 +164,10 @@ describe("reconcileDailyPriceSnapshot", () => {
 
   it("starts the new day's baseline at the previous day's closing prices", () => {
     const result = reconcileDailyPriceSnapshot(
-      [{ id: 1, now_cost: 52 }, { id: 3, now_cost: 45 }],
+      [
+        { id: 1, now_cost: 52 },
+        { id: 3, now_cost: 45 },
+      ],
       snapshot({
         date: "2026-10-21",
         baselinePrices: { "1": 50 },

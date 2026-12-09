@@ -75,9 +75,7 @@ export function generateCrossGroupSchedule(
   groupB: string[],
 ): RoundRobinPairing[][] {
   const [big, small, bigIsA] =
-    groupA.length >= groupB.length
-      ? [groupA, groupB, true]
-      : [groupB, groupA, false];
+    groupA.length >= groupB.length ? [groupA, groupB, true] : [groupB, groupA, false];
   const rounds: RoundRobinPairing[][] = [];
   const n = big.length;
   const m = small.length;
@@ -90,9 +88,7 @@ export function generateCrossGroupSchedule(
       const smallTeam = small[i];
       if (bigTeam === undefined || smallTeam === undefined) continue;
       round.push(
-        homeIsBig
-          ? { home: bigTeam, away: smallTeam }
-          : { home: smallTeam, away: bigTeam },
+        homeIsBig ? { home: bigTeam, away: smallTeam } : { home: smallTeam, away: bigTeam },
       );
     }
     rounds.push(round);

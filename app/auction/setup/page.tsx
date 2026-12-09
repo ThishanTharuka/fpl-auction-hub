@@ -21,11 +21,26 @@ const POSITION_COLORS: Record<string, string> = {
 };
 
 const TEAM_COLORS = [
-  "#4ade80", "#60a5fa", "#f472b6", "#fb923c",
-  "#a78bfa", "#34d399", "#fbbf24", "#f87171",
-  "#38bdf8", "#e879f9", "#84cc16", "#f59e0b",
-  "#10b981", "#6366f1", "#ec4899", "#14b8a6",
-  "#8b5cf6", "#ef4444", "#3b82f6", "#22c55e",
+  "#4ade80",
+  "#60a5fa",
+  "#f472b6",
+  "#fb923c",
+  "#a78bfa",
+  "#34d399",
+  "#fbbf24",
+  "#f87171",
+  "#38bdf8",
+  "#e879f9",
+  "#84cc16",
+  "#f59e0b",
+  "#10b981",
+  "#6366f1",
+  "#ec4899",
+  "#14b8a6",
+  "#8b5cf6",
+  "#ef4444",
+  "#3b82f6",
+  "#22c55e",
 ];
 
 interface TeamEntry {
@@ -169,8 +184,12 @@ export default function AuctionSetupPage() {
             {/* 1. League Details */}
             <div className="rounded-2xl border border-border/60 bg-card/90 dark:bg-card/80 backdrop-blur-md p-6 sm:p-7 space-y-5 shadow-xs">
               <div className="pb-2 border-b border-border/40">
-                <h2 className="text-base font-semibold text-foreground tracking-tight">League Details</h2>
-                <p className="text-xs text-muted-foreground mt-0.5">Name your auction and optionally restrict access with a room password.</p>
+                <h2 className="text-base font-semibold text-foreground tracking-tight">
+                  League Details
+                </h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Name your auction and optionally restrict access with a room password.
+                </p>
               </div>
 
               <div className="grid gap-5 sm:grid-cols-2">
@@ -202,8 +221,12 @@ export default function AuctionSetupPage() {
             {/* 2. Auction Rules & Timer */}
             <div className="rounded-2xl border border-border/60 bg-card/90 dark:bg-card/80 backdrop-blur-md p-6 sm:p-7 space-y-5 shadow-xs">
               <div className="pb-2 border-b border-border/40">
-                <h2 className="text-base font-semibold text-foreground tracking-tight">Auction Rules &amp; Limits</h2>
-                <p className="text-xs text-muted-foreground mt-0.5">Set the manager starting budget, countdown duration, and squad constraints.</p>
+                <h2 className="text-base font-semibold text-foreground tracking-tight">
+                  Auction Rules &amp; Limits
+                </h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Set the manager starting budget, countdown duration, and squad constraints.
+                </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
@@ -217,13 +240,25 @@ export default function AuctionSetupPage() {
                   <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                     Timer (seconds)
                   </label>
-                  <NumberInput value={timerSeconds} onChange={setTimerSeconds} min={15} max={120} step={5} />
+                  <NumberInput
+                    value={timerSeconds}
+                    onChange={setTimerSeconds}
+                    min={15}
+                    max={120}
+                    step={5}
+                  />
                 </div>
                 <div className="space-y-2">
                   <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                     Max Players / Club
                   </label>
-                  <NumberInput value={maxPerClub} onChange={setMaxPerClub} min={1} max={5} step={1} />
+                  <NumberInput
+                    value={maxPerClub}
+                    onChange={setMaxPerClub}
+                    min={1}
+                    max={5}
+                    step={1}
+                  />
                 </div>
               </div>
 
@@ -238,8 +273,12 @@ export default function AuctionSetupPage() {
             {/* 3. Starting Prices */}
             <div className="rounded-2xl border border-border/60 bg-card/90 dark:bg-card/80 backdrop-blur-md p-6 sm:p-7 space-y-5 shadow-xs">
               <div className="pb-2 border-b border-border/40">
-                <h2 className="text-base font-semibold text-foreground tracking-tight">Starting Prices (£m)</h2>
-                <p className="text-xs text-muted-foreground mt-0.5">Minimum nomination price for each position slot.</p>
+                <h2 className="text-base font-semibold text-foreground tracking-tight">
+                  Starting Prices (£m)
+                </h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Minimum nomination price for each position slot.
+                </p>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -251,13 +290,25 @@ export default function AuctionSetupPage() {
                     { pos: "FWD", val: baseFwd, set: setBaseFwd },
                   ] as const
                 ).map(({ pos, val, set }) => (
-                  <div key={pos} className="space-y-2 p-3.5 rounded-xl border border-border/50 bg-muted/20">
+                  <div
+                    key={pos}
+                    className="space-y-2 p-3.5 rounded-xl border border-border/50 bg-muted/20"
+                  >
                     <div className="flex items-center justify-between">
-                      <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${POSITION_COLORS[pos] ?? ""}`}>
+                      <span
+                        className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${POSITION_COLORS[pos] ?? ""}`}
+                      >
                         {pos}
                       </span>
                     </div>
-                    <NumberInput value={val} onChange={set} min={0.5} max={20} step={0.5} decimals={1} />
+                    <NumberInput
+                      value={val}
+                      onChange={set}
+                      min={0.5}
+                      max={20}
+                      step={0.5}
+                      decimals={1}
+                    />
                   </div>
                 ))}
               </div>
@@ -267,8 +318,12 @@ export default function AuctionSetupPage() {
             <div className="rounded-2xl border border-border/60 bg-card/90 dark:bg-card/80 backdrop-blur-md p-6 sm:p-7 space-y-5 shadow-xs">
               <div className="flex items-center justify-between pb-2 border-b border-border/40">
                 <div>
-                  <h2 className="text-base font-semibold text-foreground tracking-tight">Roster Teams</h2>
-                  <p className="text-xs text-muted-foreground mt-0.5">Add at least two teams for managers to claim and draft.</p>
+                  <h2 className="text-base font-semibold text-foreground tracking-tight">
+                    Roster Teams
+                  </h2>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Add at least two teams for managers to claim and draft.
+                  </p>
                 </div>
                 <Badge className="text-xs font-semibold rounded-full border border-border/60 bg-muted/60 text-foreground px-2.5 py-0.5">
                   {teams.length} / 30 Teams
@@ -311,7 +366,9 @@ export default function AuctionSetupPage() {
                           className="w-3 h-3 rounded-full shrink-0 shadow-xs ring-1 ring-black/20"
                           style={{ backgroundColor: t.color }}
                         />
-                        <span className="text-xs font-semibold text-foreground truncate">{t.name}</span>
+                        <span className="text-xs font-semibold text-foreground truncate">
+                          {t.name}
+                        </span>
                       </div>
                       <button
                         onClick={() => removeTeam(t.id)}
@@ -338,7 +395,9 @@ export default function AuctionSetupPage() {
           <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-20">
             <div className="rounded-2xl border border-border/60 bg-card/90 dark:bg-card/80 backdrop-blur-md p-6 sm:p-7 space-y-5 shadow-sm">
               <div className="pb-2 border-b border-border/40">
-                <h3 className="text-sm font-semibold tracking-tight text-foreground uppercase">Auction Blueprint</h3>
+                <h3 className="text-sm font-semibold tracking-tight text-foreground uppercase">
+                  Auction Blueprint
+                </h3>
               </div>
 
               <div className="space-y-3 text-xs">
@@ -362,7 +421,9 @@ export default function AuctionSetupPage() {
                 </div>
                 <div className="flex items-center justify-between py-1.5 border-b border-border/40">
                   <span className="text-muted-foreground">Club Constraint</span>
-                  <span className="font-mono font-bold text-foreground">Max {maxPerClub} / club</span>
+                  <span className="font-mono font-bold text-foreground">
+                    Max {maxPerClub} / club
+                  </span>
                 </div>
                 <div className="flex items-center justify-between py-1.5 border-b border-border/40">
                   <span className="text-muted-foreground">Registered Teams</span>

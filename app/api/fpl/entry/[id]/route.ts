@@ -2,10 +2,7 @@ import { NextResponse } from "next/server";
 
 const FPL_ENTRY_URL = "https://fantasy.premierleague.com/api/entry";
 
-export async function GET(
-  _req: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const entryId = parseInt(id, 10);
 
@@ -26,9 +23,6 @@ export async function GET(
     return NextResponse.json(data);
   } catch (err) {
     console.error("[FPL entry] error:", err);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

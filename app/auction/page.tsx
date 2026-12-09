@@ -22,8 +22,14 @@ interface LeagueRow {
 }
 
 const STATUS_LABELS: Record<string, { label: string; cls: string }> = {
-  setup: { label: "Setup", cls: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30" },
-  active: { label: "Live", cls: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" },
+  setup: {
+    label: "Setup",
+    cls: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
+  },
+  active: {
+    label: "Live",
+    cls: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
+  },
   complete: { label: "Complete", cls: "bg-muted text-muted-foreground border-border/60" },
 };
 
@@ -56,16 +62,10 @@ export default function AuctionBrowsePage() {
     const leagueIds = data.map((l) => l.id);
     const [partCounts, myMembers] = await Promise.all([
       leagueIds.length > 0
-        ? supabase
-            .from("participants")
-            .select("league_id")
-            .in("league_id", leagueIds)
+        ? supabase.from("participants").select("league_id").in("league_id", leagueIds)
         : Promise.resolve({ data: [] as { league_id: string | null }[] }),
       user
-        ? supabase
-            .from("team_members")
-            .select("league_id")
-            .eq("user_id", user.id)
+        ? supabase.from("team_members").select("league_id").eq("user_id", user.id)
         : Promise.resolve({ data: [] as { league_id: string }[] }),
     ]);
 
@@ -83,9 +83,7 @@ export default function AuctionBrowsePage() {
         participant_count: countMap[l.id] ?? 0,
       })),
     );
-    setMemberLeagueIds(
-      new Set((myMembers.data ?? []).map((m) => m.league_id).filter(Boolean)),
-    );
+    setMemberLeagueIds(new Set((myMembers.data ?? []).map((m) => m.league_id).filter(Boolean)));
     setLoading(false);
   }
 
@@ -197,8 +195,14 @@ export default function AuctionBrowsePage() {
             Create an auction room to draft FPL squads in realtime with your league managers.
           </p>
           <Link href="/auction/setup">
-            <motion.div whileTap={shouldReduce ? undefined : { scale: 0.96 }} className="inline-block">
-              <Button size="sm" className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold px-4">
+            <motion.div
+              whileTap={shouldReduce ? undefined : { scale: 0.96 }}
+              className="inline-block"
+            >
+              <Button
+                size="sm"
+                className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold px-4"
+              >
                 Create First Auction
               </Button>
             </motion.div>
@@ -209,11 +213,10 @@ export default function AuctionBrowsePage() {
       {/* Full-Row Auction Cards List */}
       <div className="space-y-3.5">
         {leagues.map((league) => {
-          const statusInfo =
-            STATUS_LABELS[league.status ?? "setup"] ?? {
-              label: "Setup",
-              cls: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
-            };
+          const statusInfo = STATUS_LABELS[league.status ?? "setup"] ?? {
+            label: "Setup",
+            cls: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
+          };
           const isOwner = user?.id === league.created_by;
           const isMember = memberLeagueIds.has(league.id);
 
@@ -236,7 +239,9 @@ export default function AuctionBrowsePage() {
                     <h2 className="text-base sm:text-lg font-bold tracking-tight text-foreground group-hover:text-primary transition-colors truncate">
                       {league.name}
                     </h2>
-                    <Badge className={`text-[11px] font-medium border rounded-full px-2.5 py-0.5 ${statusInfo.cls}`}>
+                    <Badge
+                      className={`text-[11px] font-medium border rounded-full px-2.5 py-0.5 ${statusInfo.cls}`}
+                    >
                       {statusInfo.label}
                     </Badge>
                     {isOwner && (
@@ -265,7 +270,10 @@ export default function AuctionBrowsePage() {
                     </span>
                     <span>·</span>
                     <span className="text-[11px]">
-                      Created {league.created_at ? new Date(league.created_at).toLocaleDateString() : "recently"}
+                      Created{" "}
+                      {league.created_at
+                        ? new Date(league.created_at).toLocaleDateString()
+                        : "recently"}
                     </span>
                   </div>
                 </div>
@@ -273,7 +281,10 @@ export default function AuctionBrowsePage() {
                 {/* Right: Action Buttons with clear hover states */}
                 <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
                   {league.status === "active" && !isOwner && !isMember && (
-                    <motion.div whileTap={shouldReduce ? undefined : { scale: 0.96 }} className="flex-1 sm:flex-initial">
+                    <motion.div
+                      whileTap={shouldReduce ? undefined : { scale: 0.96 }}
+                      className="flex-1 sm:flex-initial"
+                    >
                       <Button
                         onClick={() => handleSpectate(league)}
                         size="sm"
@@ -285,7 +296,10 @@ export default function AuctionBrowsePage() {
                     </motion.div>
                   )}
 
-                  <motion.div whileTap={shouldReduce ? undefined : { scale: 0.96 }} className="flex-1 sm:flex-initial">
+                  <motion.div
+                    whileTap={shouldReduce ? undefined : { scale: 0.96 }}
+                    className="flex-1 sm:flex-initial"
+                  >
                     {isOwner ? (
                       <Button
                         onClick={() => handleEnter(league)}
@@ -338,7 +352,9 @@ export default function AuctionBrowsePage() {
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-bold text-foreground tracking-tight">Room Password</h2>
+                  <h2 className="text-base font-bold text-foreground tracking-tight">
+                    Room Password
+                  </h2>
                   <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                     <span className="text-foreground font-semibold">{pendingLeague.name}</span>{" "}
                     {pendingAction === "spectate"

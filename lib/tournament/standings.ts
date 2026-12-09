@@ -57,9 +57,7 @@ export function computeGroupTies(fixtures: CompetitionFixtureRow[]): TieResult[]
   return ties;
 }
 
-function buildHeadToHead(
-  ties: TieResult[],
-): Map<string, Map<string, number>> {
+function buildHeadToHead(ties: TieResult[]): Map<string, Map<string, number>> {
   const h2h = new Map<string, Map<string, number>>();
   const add = (team: string, opponent: string, pts: number) => {
     let m = h2h.get(team);

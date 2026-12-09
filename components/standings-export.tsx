@@ -5,17 +5,10 @@ import { flushSync } from "react-dom";
 import { toPng } from "html-to-image";
 import { Camera, Download, Loader2, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "sonner";
 import { teamInitials } from "@/components/team-avatar";
-import type {
-  CompetitionTeamRow,
-  StandingRow,
-} from "@/lib/tournament/types";
+import type { CompetitionTeamRow, StandingRow } from "@/lib/tournament/types";
 
 type ExportScope = "both" | "A" | "B";
 
@@ -42,9 +35,7 @@ function isSafeImageUrl(url: string | null | undefined): url is string {
   try {
     const parsed = new URL(url);
     return (
-      parsed.protocol === "https:" ||
-      parsed.protocol === "http:" ||
-      parsed.protocol === "blob:"
+      parsed.protocol === "https:" || parsed.protocol === "http:" || parsed.protocol === "blob:"
     );
   } catch {
     return false;
@@ -95,9 +86,7 @@ async function toSquareDataUrl(url: string): Promise<string | null> {
   return result;
 }
 
-async function resolveAvatars(
-  teams: CompetitionTeamRow[],
-): Promise<Record<string, string>> {
+async function resolveAvatars(teams: CompetitionTeamRow[]): Promise<Record<string, string>> {
   const entries = await Promise.all(
     teams
       .map((t) => [t.id, t.avatar_url] as const)
@@ -442,7 +431,9 @@ export function StandingsExport({
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "14px" }}>
                   <thead>
                     <tr style={{ color: DIM, textAlign: "left" }}>
-                      <th style={{ ...thStyle, padding: "10px 8px 10px 20px", textAlign: "left" }}>#</th>
+                      <th style={{ ...thStyle, padding: "10px 8px 10px 20px", textAlign: "left" }}>
+                        #
+                      </th>
                       <th style={{ ...thStyle, textAlign: "left" }}>Team</th>
                       <th style={thStyle}>P</th>
                       <th style={thStyle}>W</th>
@@ -451,7 +442,9 @@ export function StandingsExport({
                       <th style={thStyle}>SD</th>
                       <th style={thStyle}>PS</th>
                       <th style={thStyle}>PC</th>
-                      <th style={{ ...thStyle, padding: "10px 20px 10px 8px", textAlign: "right" }}>Pts</th>
+                      <th style={{ ...thStyle, padding: "10px 20px 10px 8px", textAlign: "right" }}>
+                        Pts
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -481,7 +474,9 @@ export function StandingsExport({
                               />
                               {i + 1}
                             </td>
-                            <td style={{ padding: "9px 8px", fontWeight: 600, whiteSpace: "nowrap" }}>
+                            <td
+                              style={{ padding: "9px 8px", fontWeight: 600, whiteSpace: "nowrap" }}
+                            >
                               <AvatarCell
                                 name={s.name}
                                 color={team?.color}
@@ -497,7 +492,9 @@ export function StandingsExport({
                             <td style={{ padding: "9px 8px", textAlign: "center" }}>
                               {s.goalDiff > 0 ? `+${s.goalDiff}` : s.goalDiff}
                             </td>
-                            <td style={{ padding: "9px 8px", textAlign: "center" }}>{s.pointsFor}</td>
+                            <td style={{ padding: "9px 8px", textAlign: "center" }}>
+                              {s.pointsFor}
+                            </td>
                             <td style={{ padding: "9px 8px", textAlign: "center" }}>
                               {s.pointsAgainst}
                             </td>
@@ -520,7 +517,15 @@ export function StandingsExport({
             ))}
           </div>
 
-          <div style={{ marginTop: "20px", display: "flex", gap: "20px", fontSize: "12px", color: DIM }}>
+          <div
+            style={{
+              marginTop: "20px",
+              display: "flex",
+              gap: "20px",
+              fontSize: "12px",
+              color: DIM,
+            }}
+          >
             {[
               { label: "Qualifiers (1-4)", color: ACCENT },
               { label: "Eliminators (5-8)", color: "#f59e0b" },

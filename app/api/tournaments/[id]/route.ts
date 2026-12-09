@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthedSupabase } from "@/lib/tournament/api";
 
-export async function GET(
-  _req: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const authed = await getAuthedSupabase(_req);
   if (!authed.ok) return authed.response;
   const { supabase, userId } = authed;
@@ -46,10 +43,7 @@ export async function GET(
   });
 }
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const authed = await getAuthedSupabase(request);
   if (!authed.ok) return authed.response;
   const { supabase, userId } = authed;
@@ -80,10 +74,7 @@ export async function PATCH(
   if (typeof body.name === "string" && body.name.trim()) {
     updates.name = body.name.trim();
   }
-  if (
-    typeof body.status === "string" &&
-    ["setup", "active", "complete"].includes(body.status)
-  ) {
+  if (typeof body.status === "string" && ["setup", "active", "complete"].includes(body.status)) {
     updates.status = body.status;
   }
   if (typeof body.start_gw === "number" && body.start_gw >= 1) {
@@ -94,10 +85,7 @@ export async function PATCH(
     return NextResponse.json({ error: "Nothing to update." }, { status: 400 });
   }
 
-  const { error: updateErr } = await supabase
-    .from("competitions")
-    .update(updates)
-    .eq("id", id);
+  const { error: updateErr } = await supabase.from("competitions").update(updates).eq("id", id);
   if (updateErr) {
     console.error("[tournaments patch]", updateErr);
     return NextResponse.json({ error: "Failed to update tournament." }, { status: 500 });
@@ -106,10 +94,7 @@ export async function PATCH(
   return NextResponse.json({ ok: true });
 }
 
-export async function DELETE(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const authed = await getAuthedSupabase(request);
   if (!authed.ok) return authed.response;
   const { supabase, userId } = authed;

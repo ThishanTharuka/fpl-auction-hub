@@ -68,23 +68,22 @@ function normalizeNomination(raw: Record<string, unknown>): BidNomination | null
     starting_price: Number(raw.starting_price),
     current_bid: Number(raw.current_bid),
     current_bidder_id: typeof raw.current_bidder_id === "string" ? raw.current_bidder_id : null,
-    current_bidder_name: typeof raw.current_bidder_name === "string" ? raw.current_bidder_name : null,
+    current_bidder_name:
+      typeof raw.current_bidder_name === "string" ? raw.current_bidder_name : null,
     is_paused: Boolean(raw.is_paused),
     paused_seconds: typeof raw.paused_seconds === "number" ? raw.paused_seconds : null,
   };
 }
 
-export async function BidLoader({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export async function BidLoader({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [leagueRes, nomRes, fplData] = await Promise.all([
     supabase.from("leagues").select("*").eq("id", id).single(),
     supabase
       .from("auction_nominations")
-      .select("id,fpl_player_id,player_name,player_team,position,starting_price,current_bid,current_bidder_id,current_bidder_name,bid_end_time,is_paused,paused_seconds,status")
+      .select(
+        "id,fpl_player_id,player_name,player_team,position,starting_price,current_bid,current_bidder_id,current_bidder_name,bid_end_time,is_paused,paused_seconds,status",
+      )
       .eq("league_id", id)
       .eq("status", "open")
       .order("created_at", { ascending: false })
@@ -100,9 +99,7 @@ export async function BidLoader({
 
   if (!leagueRes.data) {
     return (
-      <div className="flex items-center justify-center h-64 text-red-400">
-        Auction not found.
-      </div>
+      <div className="flex items-center justify-center h-64 text-red-400">Auction not found.</div>
     );
   }
 
@@ -113,8 +110,16 @@ export async function BidLoader({
 
   // Fetch all participants + results for the team budget tracker
   const [participantsRes, allResultsRes] = await Promise.all([
-    supabase.from("participants").select("id,name,color,avatar_url").eq("league_id", id).order("name"),
-    supabase.from("auction_results").select("fpl_player_id,participant_id,price_paid,position_slot,player_name,player_team").eq("league_id", id).order("created_at", { ascending: true }),
+    supabase
+      .from("participants")
+      .select("id,name,color,avatar_url")
+      .eq("league_id", id)
+      .order("name"),
+    supabase
+      .from("auction_results")
+      .select("fpl_player_id,participant_id,price_paid,position_slot,player_name,player_team")
+      .eq("league_id", id)
+      .order("created_at", { ascending: true }),
   ]);
 
   const allParticipants = (participantsRes.data ?? []) as BidParticipant[];

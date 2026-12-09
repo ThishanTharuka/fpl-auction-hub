@@ -9,11 +9,7 @@ export const metadata: Metadata = {
     "Watch an FPL auction live as a spectator — follow the bidding, the hammer, and every team's budget in real time.",
 };
 
-export default function SpectatePage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default function SpectatePage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <Suspense fallback={<SpectateSkeleton />}>
       <SpectateLoader params={params} />

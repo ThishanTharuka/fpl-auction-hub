@@ -20,14 +20,14 @@ export async function GET(request: NextRequest) {
     if (refresh) {
       response.headers.set("Cache-Control", "no-cache, no-store, must-revalidate");
     } else {
-      response.headers.set("Cache-Control", "public, max-age=300, s-maxage=300, stale-while-revalidate=60");
+      response.headers.set(
+        "Cache-Control",
+        "public, max-age=300, s-maxage=300, stale-while-revalidate=60",
+      );
     }
     return response;
   } catch (err) {
     console.error("[FPL bootstrap] error:", err);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

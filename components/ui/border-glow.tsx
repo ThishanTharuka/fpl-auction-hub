@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import "./border-glow.css";
 
@@ -35,10 +29,7 @@ function parseHSL(hslStr: string): { h: number; s: number; l: number } {
   };
 }
 
-function buildGlowVars(
-  glowColor: string,
-  intensity: number,
-): Record<string, string> {
+function buildGlowVars(glowColor: string, intensity: number): Record<string, string> {
   const { h, s, l } = parseHSL(glowColor);
   const base = `${h}deg ${s}% ${l}%`;
   const opacities = [100, 60, 50, 40, 30, 20, 10];
@@ -75,10 +66,7 @@ const COLOR_MAP = [0, 1, 2, 0, 1, 2, 1];
 function buildGradientVars(colors: string[]): Record<string, string> {
   const vars: Record<string, string> = {};
   for (let i = 0; i < 7; i++) {
-    const color =
-      colors[Math.min(COLOR_MAP[i] ?? 0, colors.length - 1)] ??
-      colors[0] ??
-      "#c084fc";
+    const color = colors[Math.min(COLOR_MAP[i] ?? 0, colors.length - 1)] ?? colors[0] ?? "#c084fc";
     const position = GRADIENT_POSITIONS[i] ?? "50% 50%";
     const key = GRADIENT_KEYS[i] ?? "";
     vars[key] = `radial-gradient(at ${position}, ${color} 0px, transparent 50%)`;
@@ -141,13 +129,10 @@ const BorderGlow: React.FC<BorderGlowProps> = ({
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const getCenterOfElement = useCallback(
-    (el: HTMLElement): [number, number] => {
-      const { width, height } = el.getBoundingClientRect();
-      return [width / 2, height / 2];
-    },
-    [],
-  );
+  const getCenterOfElement = useCallback((el: HTMLElement): [number, number] => {
+    const { width, height } = el.getBoundingClientRect();
+    return [width / 2, height / 2];
+  }, []);
 
   const getEdgeProximity = useCallback(
     (el: HTMLElement, x: number, y: number) => {

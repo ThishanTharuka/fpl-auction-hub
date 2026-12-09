@@ -85,10 +85,7 @@ describe("parseShortlist", () => {
   });
 
   it("keeps the pasted order and deduplicates repeats", () => {
-    const result = parseShortlist(
-      "Silva (BOU)\nAjer (BRE)\nSilva (BOU)",
-      players,
-    );
+    const result = parseShortlist("Silva (BOU)\nAjer (BRE)\nSilva (BOU)", players);
     expect(result.ids).toEqual([9, 2]);
   });
 

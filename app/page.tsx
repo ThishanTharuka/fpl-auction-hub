@@ -4,15 +4,7 @@ import Aurora from "@/components/ui/aurora";
 import { BentoGrid, type BentoItem } from "@/components/ui/bento-grid";
 import { cn } from "@/lib/utils";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
-import {
-  BarChart3,
-  Gavel,
-  Layers,
-  Shield,
-  Swords,
-  TrendingUp,
-  Trophy,
-} from "lucide-react";
+import { BarChart3, Gavel, Layers, Shield, Swords, TrendingUp, Trophy } from "lucide-react";
 
 const bentoItems: BentoItem[] = [
   {
@@ -32,9 +24,7 @@ const bentoItems: BentoItem[] = [
             <p className="text-[9px] text-muted-foreground">MCI &middot; FWD</p>
           </div>
           <div className="ml-auto text-right">
-            <span className="font-mono text-[14px] font-bold text-primary">
-              &pound;14.0m
-            </span>
+            <span className="font-mono text-[14px] font-bold text-primary">&pound;14.0m</span>
             <p className="text-[8px] uppercase tracking-wider text-muted-foreground">Leading Bid</p>
           </div>
         </div>
@@ -42,9 +32,7 @@ const bentoItems: BentoItem[] = [
           <div className="h-1 flex-1 rounded-full bg-muted">
             <div className="h-full w-[45%] rounded-full bg-primary" />
           </div>
-          <span className="font-mono text-[10.5px] font-bold text-primary">
-            00:12s
-          </span>
+          <span className="font-mono text-[10.5px] font-bold text-primary">00:12s</span>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div className="rounded-lg border border-border/70 bg-muted/40 p-2 text-center">
@@ -52,7 +40,9 @@ const bentoItems: BentoItem[] = [
             <p className="text-[11px] font-semibold text-primary">KRAPOSTAS FC</p>
           </div>
           <div className="rounded-lg border border-border/70 bg-muted/40 p-2 text-center">
-            <p className="text-[8px] uppercase tracking-wider text-muted-foreground">Next Increment</p>
+            <p className="text-[8px] uppercase tracking-wider text-muted-foreground">
+              Next Increment
+            </p>
             <p className="font-mono text-[11px] font-semibold text-foreground">+&pound;1.0m</p>
           </div>
         </div>
@@ -97,9 +87,7 @@ const bentoItems: BentoItem[] = [
               <p className="text-[8px] uppercase tracking-wider text-muted-foreground">
                 {stat.label}
               </p>
-              <p className={`font-mono text-[11px] font-semibold ${stat.color}`}>
-                {stat.value}
-              </p>
+              <p className={`font-mono text-[11px] font-semibold ${stat.color}`}>{stat.value}</p>
             </div>
           ))}
         </div>
@@ -157,7 +145,12 @@ const bentoItems: BentoItem[] = [
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-1 pt-0.5">
-          {["Group Stage Tables", "Two-Path Knockouts", "Berger Schedule", "Text Fixture Import"].map((tag) => (
+          {[
+            "Group Stage Tables",
+            "Two-Path Knockouts",
+            "Berger Schedule",
+            "Text Fixture Import",
+          ].map((tag) => (
             <span
               key={tag}
               className="rounded-full border border-border bg-background px-2 py-0.5 text-[9px] text-muted-foreground"
@@ -218,9 +211,7 @@ const bentoItems: BentoItem[] = [
           { label: "Points", value: 60 },
         ].map((slider) => (
           <div key={slider.label} className="flex items-center gap-2">
-            <span className="w-8 text-[9px] text-muted-foreground">
-              {slider.label}
-            </span>
+            <span className="w-8 text-[9px] text-muted-foreground">{slider.label}</span>
             <div className="relative flex-1">
               <div className="h-1 rounded-full bg-muted">
                 <div
@@ -236,12 +227,8 @@ const bentoItems: BentoItem[] = [
         ))}
         <div className="flex items-center gap-1.5 rounded border border-border bg-muted/40 px-2 py-1">
           <span className="font-mono text-[8.5px] text-muted-foreground">#1</span>
-          <span className="flex-1 text-[9.5px] font-medium text-foreground">
-            Salah (LIV)
-          </span>
-          <span className="font-mono text-[9.5px] font-bold text-primary">
-            Index 98.5
-          </span>
+          <span className="flex-1 text-[9.5px] font-medium text-foreground">Salah (LIV)</span>
+          <span className="font-mono text-[9.5px] font-bold text-primary">Index 98.5</span>
         </div>
       </div>
     ),
@@ -255,21 +242,38 @@ const bentoItems: BentoItem[] = [
       <div className="space-y-1.5">
         <div className="rounded-md border border-emerald-500/20 bg-emerald-950/20 dark:bg-[#0f3d24] p-1.5">
           <div className="mb-0.5 flex justify-center gap-1">
-            <div className="h-3.5 w-3.5 rounded-full bg-yellow-400 text-[6px] font-bold text-black flex items-center justify-center">G</div>
+            <div className="h-3.5 w-3.5 rounded-full bg-yellow-400 text-[6px] font-bold text-black flex items-center justify-center">
+              G
+            </div>
           </div>
           <div className="mb-0.5 flex justify-center gap-1">
             {["D", "D", "D", "D"].map((l, i) => (
-              <div key={i} className="h-3.5 w-3.5 rounded-full bg-blue-500 text-[6px] font-bold text-white flex items-center justify-center">{l}</div>
+              <div
+                key={i}
+                className="h-3.5 w-3.5 rounded-full bg-blue-500 text-[6px] font-bold text-white flex items-center justify-center"
+              >
+                {l}
+              </div>
             ))}
           </div>
           <div className="mb-0.5 flex justify-center gap-1">
             {["M", "M", "M"].map((l, i) => (
-              <div key={i} className="h-3.5 w-3.5 rounded-full bg-emerald-500 text-[6px] font-bold text-white flex items-center justify-center">{l}</div>
+              <div
+                key={i}
+                className="h-3.5 w-3.5 rounded-full bg-emerald-500 text-[6px] font-bold text-white flex items-center justify-center"
+              >
+                {l}
+              </div>
             ))}
           </div>
           <div className="flex justify-center gap-1">
             {["F", "F", "F"].map((l, i) => (
-              <div key={i} className="h-3.5 w-3.5 rounded-full bg-red-500 text-[6px] font-bold text-white flex items-center justify-center">{l}</div>
+              <div
+                key={i}
+                className="h-3.5 w-3.5 rounded-full bg-red-500 text-[6px] font-bold text-white flex items-center justify-center"
+              >
+                {l}
+              </div>
             ))}
           </div>
         </div>
@@ -329,20 +333,15 @@ export default async function Home() {
           <p className="mb-6 text-xs font-semibold tracking-[0.2em] text-muted-foreground">
             AUCTION &amp; TOURNAMENT PLATFORM
           </p>
-          <p className="mb-3 text-4xl font-bold text-foreground sm:text-5xl">
-            FPL AUCTION HUB
-          </p>
+          <p className="mb-3 text-4xl font-bold text-foreground sm:text-5xl">FPL AUCTION HUB</p>
           <p className="mb-8 max-w-xl text-sm text-muted-foreground">
-            Live fantasy auctions, custom tournament brackets with automated FPL
-            scoring, head-to-head match breakdowns, and player valuation analytics.
+            Live fantasy auctions, custom tournament brackets with automated FPL scoring,
+            head-to-head match breakdowns, and player valuation analytics.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             {user ? (
               <>
-                <Link
-                  href="/auction"
-                  className={cn(buttonVariants({ size: "lg" }))}
-                >
+                <Link href="/auction" className={cn(buttonVariants({ size: "lg" }))}>
                   Go to Auctions
                 </Link>
                 <Link
@@ -360,10 +359,7 @@ export default async function Home() {
               </>
             ) : (
               <>
-                <Link
-                  href="/login?mode=sign_up"
-                  className={cn(buttonVariants({ size: "lg" }))}
-                >
+                <Link href="/login?mode=sign_up" className={cn(buttonVariants({ size: "lg" }))}>
                   Get Started
                 </Link>
                 <Link

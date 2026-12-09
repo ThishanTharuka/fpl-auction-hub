@@ -1,10 +1,8 @@
 import type { Database } from "@/lib/database.types";
 
 export type CompetitionRow = Database["public"]["Tables"]["competitions"]["Row"];
-export type CompetitionTeamRow =
-  Database["public"]["Tables"]["competition_teams"]["Row"];
-export type CompetitionFixtureRow =
-  Database["public"]["Tables"]["competition_fixtures"]["Row"];
+export type CompetitionTeamRow = Database["public"]["Tables"]["competition_teams"]["Row"];
+export type CompetitionFixtureRow = Database["public"]["Tables"]["competition_fixtures"]["Row"];
 
 export type PhaseType = "intra_group" | "cross_group";
 

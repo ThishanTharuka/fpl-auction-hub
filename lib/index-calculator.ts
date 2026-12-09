@@ -27,11 +27,7 @@ export const DEFAULT_WEIGHTS: WeightConfig = {
 type NumericStat = keyof WeightConfig;
 
 // Stats where a LOWER raw value is better — these are inverted during normalization.
-const INVERTED_STATS = new Set<NumericStat>([
-  "xgc",
-  "goals_conceded",
-  "avg_fdr_next5",
-]);
+const INVERTED_STATS = new Set<NumericStat>(["xgc", "goals_conceded", "avg_fdr_next5"]);
 
 function getRawValue(player: EnrichedPlayer, stat: NumericStat): number {
   switch (stat) {
@@ -87,11 +83,27 @@ function getRawValue(player: EnrichedPlayer, stat: NumericStat): number {
  * Returns a map of stat → [min, max] for reference.
  */
 const ALL_NUMERIC_STATS: NumericStat[] = [
-  "total_points", "points_per_game", "form", "value",
-  "ict_index", "influence", "creativity", "threat",
-  "xg", "xa", "xgi", "xgc",
-  "goals_scored", "assists", "clean_sheets", "goals_conceded",
-  "bonus", "bps", "minutes", "selected_by_percent", "avg_fdr_next5",
+  "total_points",
+  "points_per_game",
+  "form",
+  "value",
+  "ict_index",
+  "influence",
+  "creativity",
+  "threat",
+  "xg",
+  "xa",
+  "xgi",
+  "xgc",
+  "goals_scored",
+  "assists",
+  "clean_sheets",
+  "goals_conceded",
+  "bonus",
+  "bps",
+  "minutes",
+  "selected_by_percent",
+  "avg_fdr_next5",
 ];
 
 function buildNormalizationBounds(
@@ -131,10 +143,7 @@ export function calculateIndex(
   const normalized = {} as Record<NumericStat, number>;
   let score = 0;
 
-  for (const [stat, weight] of Object.entries(weights) as [
-    NumericStat,
-    number,
-  ][]) {
+  for (const [stat, weight] of Object.entries(weights) as [NumericStat, number][]) {
     const raw = getRawValue(player, stat);
     let norm = normalize(raw, bounds[stat].min, bounds[stat].max);
     // Invert so that lower raw values score higher (e.g. fewer goals conceded = better)

@@ -1,0 +1,5 @@
+# Large mechanical commits hidden from git blame (GitHub reads this file;
+# locally: git config blame.ignoreRevsFile .git-blame-ignore-revs).
+
+# style: format codebase with Prettier
+20e4daaff851dd282f357a674b8045f8a88b0837

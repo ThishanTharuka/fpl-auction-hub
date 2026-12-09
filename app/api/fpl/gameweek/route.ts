@@ -14,9 +14,6 @@ export async function GET() {
     return response;
   } catch (err) {
     console.error("[FPL gameweek] error:", err);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

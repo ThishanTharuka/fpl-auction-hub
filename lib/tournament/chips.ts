@@ -153,9 +153,7 @@ export function computeChipAdjustment(input: ChipScoreInput): ChipAdjustment {
     penalty,
     adjustedPoints,
     requiresManual,
-    manualReason: requiresManual
-      ? `${reason}. Enter this manager's score manually.`
-      : null,
+    manualReason: requiresManual ? `${reason}. Enter this manager's score manually.` : null,
     note: {
       chip,
       label,

@@ -116,14 +116,11 @@ export function ScoreOverridePanel({
 
     setBusy(true);
     try {
-      const res = await fetch(
-        `/api/tournaments/${competitionId}/fixtures/${fixture.id}/score`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ homePoints, awayPoints, reason: reason.trim() }),
-        },
-      );
+      const res = await fetch(`/api/tournaments/${competitionId}/fixtures/${fixture.id}/score`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ homePoints, awayPoints, reason: reason.trim() }),
+      });
       const data = (await res.json()) as {
         fixture?: CompetitionFixtureRow;
         error?: string;
@@ -143,10 +140,9 @@ export function ScoreOverridePanel({
   const clear = async () => {
     setBusy(true);
     try {
-      const res = await fetch(
-        `/api/tournaments/${competitionId}/fixtures/${fixture.id}/score`,
-        { method: "DELETE" },
-      );
+      const res = await fetch(`/api/tournaments/${competitionId}/fixtures/${fixture.id}/score`, {
+        method: "DELETE",
+      });
       const data = (await res.json()) as {
         fixture?: CompetitionFixtureRow;
         error?: string;
