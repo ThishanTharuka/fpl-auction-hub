@@ -141,3 +141,11 @@ Replaces `next: { revalidate }` (Vercel free tier drops >2MB; FPL bootstrap ~2.6
 - **Lockfile written on Windows breaks CI**: `npm install` on Windows drops the top-level `@emnapi/core` / `@emnapi/runtime` entries from `package-lock.json`, and `npm ci` on Linux then fails. After any dependency change, regenerate the lockfile on Linux (e.g. `node:24` container: `npm install --package-lock-only --include=optional`, then `npm ci --include=optional` to confirm).
 - **`eslint-disable-next-line` + Prettier**: when Prettier wraps a one-line statement, the directive ends up above the wrong line. Put the directive directly above the exact offending line (e.g. inside the effect body), not above the whole statement.
 - **`.gitignore` excludes `opencode.json`** (contains MCP API keys) and `.vscode/` — do not commit these.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
