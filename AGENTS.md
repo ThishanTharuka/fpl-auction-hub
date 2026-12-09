@@ -18,12 +18,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 | `npm run type-check` | `tsc --noEmit` |
 | `npm run lint` | ESLint flat config (`eslint.config.mjs`) |
 | `npm run lint:fix` | Auto-fix lint |
+| `npm run format` | Prettier: format everything (`.prettierrc.json`, width 100; `.prettierignore` skips `*.md`, `.agents/`, generated files, `public/`) |
+| `npm run format:check` | Prettier check only (runs in CI) |
 | `npm test` | Vitest (node env, `globals: true`, `@/*` alias); default include — `*.test.ts` / `*.spec.ts` |
 | `npm run test:watch` | Vitest watch mode |
 | `npx vitest run lib/__tests__/knockout.test.ts` | Single test file (add `-t "name"` to filter by test name) |
 | `npm run build` | Production build |
 
-Pre-commit order: `npm run type-check && npm run lint`. CI: `npm ci --include=optional && npm run type-check && npm run lint && npm test` (verify job), then `npx semantic-release` on push to `master`. Conventional commits required.
+Pre-commit order: `npm run format && npm run type-check && npm run lint`. CI: `npm ci --include=optional && npm run type-check && npm run lint && npm run format:check && npm test` (verify job), then `npx semantic-release` on push to `master`. Conventional commits required.
 
 CI quirk: `ci.yml` AND `release.yml` both trigger on push to `master` and both run verify + `npx semantic-release`; `discord.yml` only posts webhooks. Duplicate verify/release runs are expected — don't "fix" them.
 
@@ -110,7 +112,7 @@ Replaces `next: { revalidate }` (Vercel free tier drops >2MB; FPL bootstrap ~2.6
 
 ## Codebase conventions
 
-- **Next.js ^16.2.11 + React 19.2.4** — breaking changes from training data
+- **Next.js ^16.5.1 + React 19.3.1** — breaking changes from training data
 - **Tailwind CSS v4**: `@import "tailwindcss"`, `@theme inline`, `postcss.config.mjs` uses `@tailwindcss/postcss`
 - **Animations**: `tw-animate-css` (NOT `tailwindcss-animate`)
 - **shadcn/ui**: style `"base-nova"`, aliases `@/components/ui/`
@@ -136,4 +138,6 @@ Replaces `next: { revalidate }` (Vercel free tier drops >2MB; FPL bootstrap ~2.6
 - **`react-hooks/exhaustive-deps` is warn**, not error. Suppress with eslint-disable + comment when intentional.
 - **Vercel limits**: 10s function timeout, 100k invocations/month. `next.config.ts` has image remotePatterns for `resources.premierleague.com` + security headers.
 - **Tests**: Vitest (node env), default `*.test.ts`/`*.spec.ts` include (NOT `*_test`/`*_spec`). Tests live in `lib/__tests__/` and `components/__tests__/`. No Playwright/e2e.
+- **Lockfile written on Windows breaks CI**: `npm install` on Windows drops the top-level `@emnapi/core` / `@emnapi/runtime` entries from `package-lock.json`, and `npm ci` on Linux then fails. After any dependency change, regenerate the lockfile on Linux (e.g. `node:24` container: `npm install --package-lock-only --include=optional`, then `npm ci --include=optional` to confirm).
+- **`eslint-disable-next-line` + Prettier**: when Prettier wraps a one-line statement, the directive ends up above the wrong line. Put the directive directly above the exact offending line (e.g. inside the effect body), not above the whole statement.
 - **`.gitignore` excludes `opencode.json`** (contains MCP API keys) and `.vscode/` — do not commit these.
