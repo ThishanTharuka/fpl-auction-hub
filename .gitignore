@@ -49,3 +49,6 @@ next-env.d.ts
 # opencode — contains API keys for MCP servers
 opencode.json
 opencode.jsonc
+
+# Claude Code personal settings (permissions); .claude/launch.json is shared
+.claude/settings.local.json
