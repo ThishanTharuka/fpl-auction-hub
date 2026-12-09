@@ -62,7 +62,8 @@ export function GameweekMetaTab({ meta, currentGw }: GameweekMetaTabProps) {
                   {meta.mostCaptainedPlayer.full_name}
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  {meta.mostCaptainedPlayer.team_name} · £{meta.mostCaptainedPlayer.price.toFixed(1)}m
+                  {meta.mostCaptainedPlayer.team_name} · £
+                  {meta.mostCaptainedPlayer.price.toFixed(1)}m
                 </div>
                 <div className="text-xs font-semibold text-emerald-700 dark:text-primary mt-0.5">
                   {meta.mostCaptainedPlayer.selected_by_percent}% Owned Globally
@@ -95,9 +96,7 @@ export function GameweekMetaTab({ meta, currentGw }: GameweekMetaTabProps) {
       <div className="rounded-2xl border border-border/60 bg-card/80 backdrop-blur-sm p-4.5 shadow-sm sm:p-5">
         <div className="flex items-center gap-2 mb-4">
           <Zap className="w-4 h-4 text-amber-700 dark:text-amber-400" />
-          <h3 className="font-bold text-sm text-foreground">
-            Gameweek Chip Plays
-          </h3>
+          <h3 className="font-bold text-sm text-foreground">Gameweek Chip Plays</h3>
           <span className="text-xs text-muted-foreground ml-auto">
             {activeEvent?.name || `Gameweek ${currentGw}`}
           </span>
@@ -117,9 +116,7 @@ export function GameweekMetaTab({ meta, currentGw }: GameweekMetaTabProps) {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Target className="w-3.5 h-3.5 text-primary" />
-                    <span className="font-semibold text-sm text-foreground">
-                      {chip.name}
-                    </span>
+                    <span className="font-semibold text-sm text-foreground">{chip.name}</span>
                   </div>
                   <span className="text-xs font-bold text-emerald-700 dark:text-primary bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded">
                     {chip.count.toLocaleString()} played
@@ -133,9 +130,7 @@ export function GameweekMetaTab({ meta, currentGw }: GameweekMetaTabProps) {
                 </div>
                 <div className="flex justify-between text-[11px] text-muted-foreground">
                   <span>Share of chips this round</span>
-                  <span className="font-semibold text-foreground">
-                    {chip.percentage}%
-                  </span>
+                  <span className="font-semibold text-foreground">{chip.percentage}%</span>
                 </div>
               </div>
             ))}

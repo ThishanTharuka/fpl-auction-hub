@@ -38,12 +38,21 @@ import type {
 
 const supabase = createSupabaseBrowserClient();
 
-const DEFAULT_STATUS = { label: "Scheduled", cls: "bg-muted text-muted-foreground border-border/60" };
+const DEFAULT_STATUS = {
+  label: "Scheduled",
+  cls: "bg-muted text-muted-foreground border-border/60",
+};
 
 const STATUS_LABELS: Record<string, { label: string; cls: string }> = {
   scheduled: { label: "Scheduled", cls: "bg-muted text-muted-foreground border-border/60" },
-  scored: { label: "Scored", cls: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" },
-  manual: { label: "Manual", cls: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30" },
+  scored: {
+    label: "Scored",
+    cls: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
+  },
+  manual: {
+    label: "Manual",
+    cls: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
+  },
 };
 
 function statusInfo(status: string) {
@@ -67,7 +76,9 @@ export default function TournamentAdminPage() {
   const [liveGameweek, setLiveGameweek] = useState<number | null>(null);
   const [scoring, setScoring] = useState(false);
   const [scoreMsg, setScoreMsg] = useState("");
-  const [manualScores, setManualScores] = useState<Record<string, { home: string; away: string }>>({});
+  const [manualScores, setManualScores] = useState<Record<string, { home: string; away: string }>>(
+    {},
+  );
   const [editingOverrideId, setEditingOverrideId] = useState<string | null>(null);
 
   const [newName, setNewName] = useState("");
@@ -134,8 +145,13 @@ export default function TournamentAdminPage() {
         const gwRes = await fetch("/api/fpl/gameweek")
           .then((r) => (r.ok ? r.json() : null))
           .catch(() => null);
-        const cg = (gwRes as { currentGameweek?: number; liveGameweek?: number | null } | null)?.currentGameweek;
-        const lg = (gwRes as { currentGameweek?: number; liveGameweek?: number | null } | null)?.liveGameweek ?? cg ?? null;
+        const cg = (gwRes as { currentGameweek?: number; liveGameweek?: number | null } | null)
+          ?.currentGameweek;
+        const lg =
+          (gwRes as { currentGameweek?: number; liveGameweek?: number | null } | null)
+            ?.liveGameweek ??
+          cg ??
+          null;
         if (typeof lg === "number") setLiveGameweek(lg);
         const targetGw = lg ?? cg;
         if (typeof targetGw === "number" && availableGws.length) {
@@ -178,7 +194,7 @@ export default function TournamentAdminPage() {
   const teamById = useMemo(() => new Map(teams.map((t) => [t.id, t])), [teams]);
 
   const teamName = useCallback(
-    (teamId: string | null) => (teamId ? teamById.get(teamId)?.name ?? "TBD" : "TBD"),
+    (teamId: string | null) => (teamId ? (teamById.get(teamId)?.name ?? "TBD") : "TBD"),
     [teamById],
   );
 
@@ -211,11 +227,17 @@ export default function TournamentAdminPage() {
     const seeds = [
       {
         group: "A" as const,
-        teamIds: standings.filter((s) => s.group === "A").slice(0, qualifiers).map((s) => s.teamId),
+        teamIds: standings
+          .filter((s) => s.group === "A")
+          .slice(0, qualifiers)
+          .map((s) => s.teamId),
       },
       {
         group: "B" as const,
-        teamIds: standings.filter((s) => s.group === "B").slice(0, qualifiers).map((s) => s.teamId),
+        teamIds: standings
+          .filter((s) => s.group === "B")
+          .slice(0, qualifiers)
+          .map((s) => s.teamId),
       },
     ];
     return resolveKnockoutPlacement(buildTwoPathBracket(), outcomes, seeds);
@@ -231,14 +253,8 @@ export default function TournamentAdminPage() {
     return [...map.entries()].sort((a, b) => a[0] - b[0]);
   }, [fixtures]);
 
-  const gwFixtures = useMemo(
-    () => fixtures.filter((f) => f.gw === scoreGw),
-    [fixtures, scoreGw],
-  );
-  const _gwPending = useMemo(
-    () => gwFixtures.filter((f) => f.status !== "scored"),
-    [gwFixtures],
-  );
+  const gwFixtures = useMemo(() => fixtures.filter((f) => f.gw === scoreGw), [fixtures, scoreGw]);
+  const _gwPending = useMemo(() => gwFixtures.filter((f) => f.status !== "scored"), [gwFixtures]);
 
   async function autoScore() {
     if (!id) return;
@@ -255,9 +271,7 @@ export default function TournamentAdminPage() {
         setScoreMsg(data.error ?? "Scoring failed.");
         return;
       }
-      const reasons = Object.values(
-        (data.manualReasons ?? {}) as Record<string, string>,
-      );
+      const reasons = Object.values((data.manualReasons ?? {}) as Record<string, string>);
       setScoreMsg(
         `Scored ${data.scored} fixture(s). ${data.manual > 0 ? `${data.manual} need manual entry.` : ""}${reasons.length > 0 ? ` ${reasons[0]}` : ""}`,
       );
@@ -386,8 +400,10 @@ export default function TournamentAdminPage() {
     );
   }
 
-  const competitionStatus =
-    STATUS_LABELS[competition.status] ?? { label: "Setup", cls: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30" };
+  const competitionStatus = STATUS_LABELS[competition.status] ?? {
+    label: "Setup",
+    cls: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
+  };
 
   const gameweekLabel = liveGameweek
     ? `Live GW${liveGameweek}`
@@ -411,17 +427,32 @@ export default function TournamentAdminPage() {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground truncate">
               {competition.name}
             </h1>
-            <Badge className={`text-xs font-medium border rounded-full px-2.5 py-0.5 ${competitionStatus.cls}`}>
+            <Badge
+              className={`text-xs font-medium border rounded-full px-2.5 py-0.5 ${competitionStatus.cls}`}
+            >
               {competitionStatus.label}
             </Badge>
           </div>
           <p className="text-xs sm:text-sm text-muted-foreground">
-            <span className="tabular-nums font-medium text-foreground/80">{teams.filter((t) => t.group_label === "A").length}</span> teams in Group A ·{" "}
-            <span className="tabular-nums font-medium text-foreground/80">{teams.filter((t) => t.group_label === "B").length}</span> teams in Group B · starts GW
-            <span className="tabular-nums font-semibold text-foreground/90">{competition.start_gw}</span>
+            <span className="tabular-nums font-medium text-foreground/80">
+              {teams.filter((t) => t.group_label === "A").length}
+            </span>{" "}
+            teams in Group A ·{" "}
+            <span className="tabular-nums font-medium text-foreground/80">
+              {teams.filter((t) => t.group_label === "B").length}
+            </span>{" "}
+            teams in Group B · starts GW
+            <span className="tabular-nums font-semibold text-foreground/90">
+              {competition.start_gw}
+            </span>
           </p>
         </div>
-        <a href={`/tournaments/${id}/public`} target="_blank" rel="noreferrer" className="shrink-0 self-end sm:self-auto">
+        <a
+          href={`/tournaments/${id}/public`}
+          target="_blank"
+          rel="noreferrer"
+          className="shrink-0 self-end sm:self-auto"
+        >
           <motion.div whileTap={{ scale: 0.96 }}>
             <Button
               size="sm"
@@ -446,7 +477,9 @@ export default function TournamentAdminPage() {
                 type="button"
                 onClick={() => setTab(t.key)}
                 className={`relative px-4 py-1.5 text-xs font-semibold rounded-full transition-colors flex items-center gap-1.5 shrink-0 ${
-                  isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                  isActive
+                    ? "text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {isActive && (
@@ -482,7 +515,10 @@ export default function TournamentAdminPage() {
                   <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                     Gameweek
                   </label>
-                  <Select value={String(scoreGw)} onValueChange={(v) => v && setScoreGw(parseInt(v, 10))}>
+                  <Select
+                    value={String(scoreGw)}
+                    onValueChange={(v) => v && setScoreGw(parseInt(v, 10))}
+                  >
                     <SelectTrigger className="rounded-xl bg-muted/40 border-border/70 text-foreground h-9 min-w-[100px] px-3 focus:ring-2 focus:ring-primary/20">
                       <SelectValue />
                     </SelectTrigger>
@@ -512,7 +548,9 @@ export default function TournamentAdminPage() {
                     {scoring ? "Scoring..." : `Auto-score GW${scoreGw}`}
                   </Button>
                 </motion.div>
-                {scoreMsg && <p className="text-xs text-muted-foreground font-medium pb-1.5">{scoreMsg}</p>}
+                {scoreMsg && (
+                  <p className="text-xs text-muted-foreground font-medium pb-1.5">{scoreMsg}</p>
+                )}
               </div>
 
               {scoreGw === liveGameweek && (
@@ -562,7 +600,9 @@ export default function TournamentAdminPage() {
                           />
                           <span className="truncate">{hName}</span>
                         </span>
-                        <span className="text-xs text-muted-foreground shrink-0 font-normal">vs</span>
+                        <span className="text-xs text-muted-foreground shrink-0 font-normal">
+                          vs
+                        </span>
                         <span className="inline-flex items-center gap-2 min-w-0 font-medium">
                           <TeamAvatar
                             name={aName}
@@ -577,13 +617,21 @@ export default function TournamentAdminPage() {
                       <div className="flex flex-wrap items-center justify-end gap-2.5 min-w-0">
                         {f.status === "scored" && (
                           <span className="text-xs sm:text-sm text-foreground tabular-nums font-bold px-2.5 py-1 rounded-lg bg-card border border-border/70 shadow-xs">
-                            <span className="text-emerald-700 dark:text-primary">{f.home_points}</span>
+                            <span className="text-emerald-700 dark:text-primary">
+                              {f.home_points}
+                            </span>
                             <span className="text-muted-foreground mx-1.5">–</span>
-                            <span className="text-emerald-700 dark:text-primary">{f.away_points}</span>
+                            <span className="text-emerald-700 dark:text-primary">
+                              {f.away_points}
+                            </span>
                           </span>
                         )}
                         <FixtureChipBadges notes={chipNotes} />
-                        <Badge className={`text-[10px] font-medium border rounded-full px-2 py-0.2 ${label.cls}`}>{label.label}</Badge>
+                        <Badge
+                          className={`text-[10px] font-medium border rounded-full px-2 py-0.2 ${label.cls}`}
+                        >
+                          {label.label}
+                        </Badge>
                         {f.status !== "scored" && (
                           <div className="flex items-center gap-1.5">
                             <Input
@@ -591,7 +639,10 @@ export default function TournamentAdminPage() {
                               placeholder="Home"
                               value={manual?.home ?? ""}
                               onChange={(e) =>
-                                setManualScores((m) => ({ ...m, [f.id]: { home: e.target.value, away: m[f.id]?.away ?? "" } }))
+                                setManualScores((m) => ({
+                                  ...m,
+                                  [f.id]: { home: e.target.value, away: m[f.id]?.away ?? "" },
+                                }))
                               }
                               className="w-16 h-8 rounded-lg bg-card border-border/70 text-foreground text-xs text-center font-bold tabular-nums"
                             />
@@ -600,7 +651,10 @@ export default function TournamentAdminPage() {
                               placeholder="Away"
                               value={manual?.away ?? ""}
                               onChange={(e) =>
-                                setManualScores((m) => ({ ...m, [f.id]: { home: m[f.id]?.home ?? "", away: e.target.value } }))
+                                setManualScores((m) => ({
+                                  ...m,
+                                  [f.id]: { home: m[f.id]?.home ?? "", away: e.target.value },
+                                }))
                               }
                               className="w-16 h-8 rounded-lg bg-card border-border/70 text-foreground text-xs text-center font-bold tabular-nums"
                             />
@@ -630,7 +684,9 @@ export default function TournamentAdminPage() {
                 );
               })}
               {gwFixtures.length === 0 && (
-                <p className="text-sm text-muted-foreground text-center py-6">No fixtures scheduled for this gameweek.</p>
+                <p className="text-sm text-muted-foreground text-center py-6">
+                  No fixtures scheduled for this gameweek.
+                </p>
               )}
             </div>
 
@@ -666,15 +722,22 @@ export default function TournamentAdminPage() {
       {tab === "standings" && (
         <div className="space-y-6">
           {(["A", "B"] as const).map((g) => (
-            <div key={g} className="rounded-2xl border border-border/60 bg-card/90 dark:bg-card/80 backdrop-blur-md overflow-hidden shadow-sm">
+            <div
+              key={g}
+              className="rounded-2xl border border-border/60 bg-card/90 dark:bg-card/80 backdrop-blur-md overflow-hidden shadow-sm"
+            >
               <div className="px-5 py-3.5 border-b border-border/60 bg-muted/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <span className="text-sm font-semibold tracking-tight text-foreground">Group {g}</span>
+                <span className="text-sm font-semibold tracking-tight text-foreground">
+                  Group {g}
+                </span>
                 <span className="flex items-center gap-3.5 text-[11px] flex-wrap">
                   <span className="flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-xs" /> Qualifiers (1-4)
+                    <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-xs" /> Qualifiers
+                    (1-4)
                   </span>
                   <span className="flex items-center gap-1.5 font-medium text-amber-700 dark:text-amber-400">
-                    <span className="h-2 w-2 rounded-full bg-amber-500 shadow-xs" /> Eliminators (5-8)
+                    <span className="h-2 w-2 rounded-full bg-amber-500 shadow-xs" /> Eliminators
+                    (5-8)
                   </span>
                   <span className="flex items-center gap-1.5 font-medium text-rose-700 dark:text-rose-400">
                     <span className="h-2 w-2 rounded-full bg-rose-500 shadow-xs" /> Out (9-10)
@@ -705,7 +768,10 @@ export default function TournamentAdminPage() {
                           i < 4 ? "bg-emerald-500" : i < 8 ? "bg-amber-500" : "bg-rose-500";
                         const team = teams.find((t) => t.id === s.teamId);
                         return (
-                          <tr key={s.teamId} className="border-b border-border/40 hover:bg-muted/30 transition-colors text-foreground">
+                          <tr
+                            key={s.teamId}
+                            className="border-b border-border/40 hover:bg-muted/30 transition-colors text-foreground"
+                          >
                             <td className="px-4 py-2.5 text-muted-foreground relative tabular-nums font-medium">
                               <span
                                 aria-hidden
@@ -724,15 +790,21 @@ export default function TournamentAdminPage() {
                                 <span className="truncate max-w-[220px] font-medium">{s.name}</span>
                               </span>
                             </td>
-                            <td className="px-2.5 py-2.5 text-center text-muted-foreground tabular-nums">{s.played}</td>
+                            <td className="px-2.5 py-2.5 text-center text-muted-foreground tabular-nums">
+                              {s.played}
+                            </td>
                             <td className="px-2.5 py-2.5 text-center tabular-nums">{s.won}</td>
                             <td className="px-2.5 py-2.5 text-center tabular-nums">{s.drawn}</td>
                             <td className="px-2.5 py-2.5 text-center tabular-nums">{s.lost}</td>
                             <td className="px-2.5 py-2.5 text-center tabular-nums font-medium">
                               {s.goalDiff > 0 ? `+${s.goalDiff}` : s.goalDiff}
                             </td>
-                            <td className="px-2.5 py-2.5 text-center tabular-nums">{s.pointsFor}</td>
-                            <td className="px-2.5 py-2.5 text-center tabular-nums">{s.pointsAgainst}</td>
+                            <td className="px-2.5 py-2.5 text-center tabular-nums">
+                              {s.pointsFor}
+                            </td>
+                            <td className="px-2.5 py-2.5 text-center tabular-nums">
+                              {s.pointsAgainst}
+                            </td>
                             <td className="px-4 py-2.5 text-right font-bold tabular-nums text-emerald-700 dark:text-primary">
                               {s.points}
                             </td>
@@ -757,8 +829,12 @@ export default function TournamentAdminPage() {
         <div className="max-w-xl space-y-6">
           <div className="rounded-2xl border border-border/60 bg-card/90 dark:bg-card/80 backdrop-blur-md p-5 sm:p-6 space-y-3.5 shadow-sm">
             <div>
-              <p className="text-sm font-semibold tracking-tight text-foreground">Rename Tournament</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Change the display name of this tournament.</p>
+              <p className="text-sm font-semibold tracking-tight text-foreground">
+                Rename Tournament
+              </p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Change the display name of this tournament.
+              </p>
             </div>
             <div className="flex gap-2.5">
               <Input
@@ -780,9 +856,12 @@ export default function TournamentAdminPage() {
 
           <div className="rounded-2xl border border-border/60 bg-card/90 dark:bg-card/80 backdrop-blur-md p-5 sm:p-6 space-y-3.5 shadow-sm">
             <div>
-              <p className="text-sm font-semibold tracking-tight text-foreground">Refresh Manager Links</p>
+              <p className="text-sm font-semibold tracking-tight text-foreground">
+                Refresh Manager Links
+              </p>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Re-sync fpl_manager_id from the source league participants for all {teams.length} teams.
+                Re-sync fpl_manager_id from the source league participants for all {teams.length}{" "}
+                teams.
               </p>
             </div>
             <motion.div whileTap={{ scale: 0.96 }}>
@@ -800,9 +879,12 @@ export default function TournamentAdminPage() {
 
           <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-5 sm:p-6 space-y-3.5">
             <div>
-              <p className="text-sm font-semibold tracking-tight text-destructive">Delete Tournament</p>
+              <p className="text-sm font-semibold tracking-tight text-destructive">
+                Delete Tournament
+              </p>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Removes the tournament, its team snapshot, and all fixtures. Source leagues are completely untouched.
+                Removes the tournament, its team snapshot, and all fixtures. Source leagues are
+                completely untouched.
               </p>
             </div>
             {confirmDelete ? (

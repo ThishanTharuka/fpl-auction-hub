@@ -85,7 +85,10 @@ export function BidSkeleton() {
               <div className="h-3 w-12 rounded bg-muted" />
             </div>
             {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="flex items-center justify-between bg-muted rounded px-3 py-1.5 mb-1">
+              <div
+                key={i}
+                className="flex items-center justify-between bg-muted rounded px-3 py-1.5 mb-1"
+              >
                 <div className="flex items-center gap-2">
                   <div className="h-3 w-20 rounded bg-muted" />
                   <div className="h-3 w-8 rounded bg-muted" />

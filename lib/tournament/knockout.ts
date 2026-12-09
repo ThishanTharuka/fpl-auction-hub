@@ -17,9 +17,7 @@ export type TieOutcome = {
  * A tie's result is the aggregate points across legs. Level aggregates on
  * knockout ties fall back to the second-leg away team, then null (manual).
  */
-export function computeTieOutcomes(
-  fixtures: CompetitionFixtureRow[],
-): Map<string, TieOutcome> {
+export function computeTieOutcomes(fixtures: CompetitionFixtureRow[]): Map<string, TieOutcome> {
   const byTie = new Map<string, CompetitionFixtureRow[]>();
   const deciderRows: CompetitionFixtureRow[] = [];
   for (const f of fixtures) {

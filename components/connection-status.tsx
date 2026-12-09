@@ -1,19 +1,9 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Wifi, WifiLow, WifiOff } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
-import {
-  Tooltip,
-  TooltipTrigger,
-  TooltipContent,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 
 export type ServiceName = "supabase" | "realtime" | "fpl" | "browser";
 export type ServiceStatus = "online" | "degraded" | "offline" | "checking";
@@ -48,9 +38,7 @@ const INITIAL_STATE: ServiceState = {
   checkedAt: null,
 };
 
-export function deriveOverallStatus(
-  statuses: Record<ServiceName, ServiceStatus>,
-): ServiceStatus {
+export function deriveOverallStatus(statuses: Record<ServiceName, ServiceStatus>): ServiceStatus {
   const values = Object.values(statuses);
   if (values.includes("offline")) return "offline";
   if (values.includes("degraded")) return "degraded";
@@ -89,9 +77,7 @@ function subscribeToVisibility(callback: () => void) {
 }
 
 function getIsVisible() {
-  return typeof document === "undefined"
-    ? true
-    : document.visibilityState === "visible";
+  return typeof document === "undefined" ? true : document.visibilityState === "visible";
 }
 
 type ProbedService = Exclude<ServiceName, "browser">;
@@ -99,37 +85,24 @@ type ProbedService = Exclude<ServiceName, "browser">;
 export function useServiceStatus() {
   const [supabase] = useState(() => createSupabaseBrowserClient());
 
-  const isOnline = useSyncExternalStore(
-    subscribeToOnline,
-    getIsOnline,
-    () => true,
-  );
-  const isVisible = useSyncExternalStore(
-    subscribeToVisibility,
-    getIsVisible,
-    () => true,
-  );
+  const isOnline = useSyncExternalStore(subscribeToOnline, getIsOnline, () => true);
+  const isVisible = useSyncExternalStore(subscribeToVisibility, getIsVisible, () => true);
 
   const onlineRef = useRef(true);
   const visibleRef = useRef(true);
 
-  const [services, setServices] = useState<
-    Record<ProbedService, ServiceState>
-  >({
+  const [services, setServices] = useState<Record<ProbedService, ServiceState>>({
     supabase: INITIAL_STATE,
     realtime: INITIAL_STATE,
     fpl: INITIAL_STATE,
   });
 
-  const setService = useCallback(
-    (name: ProbedService, status: ServiceStatus, detail: string) => {
-      setServices((prev) => ({
-        ...prev,
-        [name]: { status, detail, checkedAt: Date.now() },
-      }));
-    },
-    [],
-  );
+  const setService = useCallback((name: ProbedService, status: ServiceStatus, detail: string) => {
+    setServices((prev) => ({
+      ...prev,
+      [name]: { status, detail, checkedAt: Date.now() },
+    }));
+  }, []);
 
   const failRef = useRef(0);
 
@@ -224,10 +197,7 @@ export function useServiceStatus() {
   return { services, isOnline };
 }
 
-const OVERALL_STYLE: Record<
-  ServiceStatus,
-  { icon: typeof Wifi; color: string; label: string }
-> = {
+const OVERALL_STYLE: Record<ServiceStatus, { icon: typeof Wifi; color: string; label: string }> = {
   online: { icon: Wifi, color: "text-primary", label: "All services connected" },
   degraded: {
     icon: WifiLow,

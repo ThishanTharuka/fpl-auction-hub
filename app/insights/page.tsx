@@ -21,10 +21,7 @@ function InsightsSkeleton() {
       {/* KPI Ribbon */}
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 mb-6">
         {Array.from({ length: 5 }).map((_, i) => (
-          <div
-            key={i}
-            className="h-28 rounded-2xl border border-border/60 bg-card/80 p-4"
-          >
+          <div key={i} className="h-28 rounded-2xl border border-border/60 bg-card/80 p-4">
             <div className="h-3 bg-muted rounded-full w-20 mb-3" />
             <div className="h-7 bg-muted rounded-lg w-28" />
           </div>
@@ -34,10 +31,7 @@ function InsightsSkeleton() {
       {/* Tab bar skeleton */}
       <div className="flex gap-2 mb-6 overflow-x-auto pb-2 scrollbar-none">
         {Array.from({ length: 7 }).map((_, i) => (
-          <div
-            key={i}
-            className="h-10 bg-muted/70 rounded-full w-32 shrink-0"
-          />
+          <div key={i} className="h-10 bg-muted/70 rounded-full w-32 shrink-0" />
         ))}
       </div>
 
@@ -60,9 +54,7 @@ async function InsightsDataLoader() {
   if (!data) {
     return (
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 py-12 text-center">
-        <p className="text-rose-400 text-sm">
-          Failed to load FPL insights data. Please try again.
-        </p>
+        <p className="text-rose-400 text-sm">Failed to load FPL insights data. Please try again.</p>
       </div>
     );
   }

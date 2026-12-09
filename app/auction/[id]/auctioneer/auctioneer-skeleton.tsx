@@ -97,10 +97,7 @@ export function AuctioneerSkeleton() {
             <div className="h-3 w-24 rounded bg-muted mb-3" />
             <div className="space-y-1 overflow-y-auto flex-1">
               {Array.from({ length: 4 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="flex items-center gap-2 px-2 py-1.5 text-xs"
-                >
+                <div key={i} className="flex items-center gap-2 px-2 py-1.5 text-xs">
                   <div className="h-2 w-2 rounded-full bg-muted shrink-0" />
                   <div className="h-2.5 w-20 rounded bg-muted" />
                   <div className="h-2.5 w-10 rounded bg-muted ml-auto" />
@@ -115,10 +112,7 @@ export function AuctioneerSkeleton() {
           <div className="rounded-lg border border-border bg-card p-4 space-y-2 flex-1 overflow-y-auto">
             <div className="h-3 w-20 rounded bg-muted mb-2" />
             {Array.from({ length: 6 }).map((_, i) => (
-              <div
-                key={i}
-                className="flex items-center gap-3 rounded-lg bg-muted px-3 py-2.5"
-              >
+              <div key={i} className="flex items-center gap-3 rounded-lg bg-muted px-3 py-2.5">
                 <div className="h-8 w-8 rounded-full bg-muted shrink-0" />
                 <div className="flex-1 space-y-1.5">
                   <div className="h-3 w-20 rounded bg-muted" />

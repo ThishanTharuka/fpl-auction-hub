@@ -41,18 +41,10 @@ function NProgressInner() {
         return;
       }
       const link = (e.target as HTMLElement).closest("a");
-      if (
-        link &&
-        link.href &&
-        link.target !== "_blank" &&
-        !link.hasAttribute("download")
-      ) {
+      if (link && link.href && link.target !== "_blank" && !link.hasAttribute("download")) {
         try {
           const url = new URL(link.href);
-          if (
-            url.origin === window.location.origin &&
-            url.pathname !== window.location.pathname
-          ) {
+          if (url.origin === window.location.origin && url.pathname !== window.location.pathname) {
             if (timerRef.current !== null) {
               clearTimeout(timerRef.current);
             }
@@ -80,9 +72,7 @@ function NProgressInner() {
   return null;
 }
 
-export function NProgressProvider({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export function NProgressProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   useEffect(() => {
     NProgress.configure({ showSpinner: false, minimum: 0.15 });
   }, []);

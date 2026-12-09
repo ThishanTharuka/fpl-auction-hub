@@ -1,11 +1,7 @@
 import { describe, it, expect } from "vitest";
-import {
-  generateCrossGroupSchedule,
-  generateSingleRoundRobin,
-} from "@/lib/tournament/round-robin";
+import { generateCrossGroupSchedule, generateSingleRoundRobin } from "@/lib/tournament/round-robin";
 
-const ids = (n: number): string[] =>
-  Array.from({ length: n }, (_, i) => `t${i + 1}`);
+const ids = (n: number): string[] => Array.from({ length: n }, (_, i) => `t${i + 1}`);
 
 describe("generateSingleRoundRobin", () => {
   it("produces n-1 rounds for an even roster", () => {
@@ -93,7 +89,10 @@ describe("generateSingleRoundRobin", () => {
 
 describe("generateCrossGroupSchedule", () => {
   it("covers every A-B pairing exactly once over max(size) rounds", () => {
-    const rounds = generateCrossGroupSchedule(ids(10), ids(10).map((id) => `b${id}`));
+    const rounds = generateCrossGroupSchedule(
+      ids(10),
+      ids(10).map((id) => `b${id}`),
+    );
     expect(rounds).toHaveLength(10);
     const pairs = new Set<string>();
     for (const round of rounds) {
@@ -108,7 +107,10 @@ describe("generateCrossGroupSchedule", () => {
   });
 
   it("covers all A-B pairings for unequal sizes (byes on the larger side)", () => {
-    const rounds = generateCrossGroupSchedule(ids(8), ids(6).map((id) => `b${id}`));
+    const rounds = generateCrossGroupSchedule(
+      ids(8),
+      ids(6).map((id) => `b${id}`),
+    );
     expect(rounds).toHaveLength(8);
     const pairs = new Set<string>();
     for (const round of rounds) {

@@ -9,7 +9,6 @@ interface ThemeToggleProps {
   showLabel?: boolean;
 }
 
-
 function SunGlyph({ className }: { className?: string }) {
   return (
     <svg
@@ -78,9 +77,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
         Math.max(y, window.innerHeight - y),
       );
 
-      const prefersReducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       // Use native View Transitions API if supported
       if (document.startViewTransition && !prefersReducedMotion) {

@@ -7,13 +7,13 @@ on:
     # swallows every day it misses into the next successful run (which is how
     # the history ended up with gaps and 200+ mover days). Hourly also keeps the
     # run clear of GitHub's top-of-the-hour scheduling spike.
-    - cron: '7 * * * *'
+    - cron: "7 * * * *"
   workflow_dispatch:
     inputs:
       target_url:
-        description: 'Target Application URL (e.g. https://fpl-auction-hub.vercel.app)'
+        description: "Target Application URL (e.g. https://fpl-auction-hub.vercel.app)"
         required: false
-        default: ''
+        default: ""
 
 permissions: {}
 
@@ -31,7 +31,7 @@ jobs:
         run: |
           TARGET="${INPUT_URL:-$APP_URL}"
           echo "Triggering price sync on: ${TARGET}/api/fpl/daily-prices/sync"
-          
+
           if [ -n "$CRON_SECRET" ]; then
             curl -f -sS -X POST "${TARGET}/api/fpl/daily-prices/sync" \
               -H "Authorization: Bearer ${CRON_SECRET}" \

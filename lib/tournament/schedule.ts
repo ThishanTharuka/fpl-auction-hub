@@ -1,13 +1,5 @@
-import type {
-  CompetitionConfig,
-  FixtureDraft,
-  GroupLabel,
-  TwoPathBracket,
-} from "./types";
-import {
-  generateCrossGroupSchedule,
-  generateSingleRoundRobin,
-} from "./round-robin";
+import type { CompetitionConfig, FixtureDraft, GroupLabel, TwoPathBracket } from "./types";
+import { generateCrossGroupSchedule, generateSingleRoundRobin } from "./round-robin";
 import { buildTwoPathBracket } from "./knockout-two-path";
 
 export type GroupRoster = {

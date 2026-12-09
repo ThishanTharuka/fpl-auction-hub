@@ -57,61 +57,71 @@ export default function TeamsHubPage() {
 
   const { user } = useAuth();
 
-  const loadData = useCallback(async function loadData() {
-    const [{ data: lg }, { data: ps }, { data: results }, { data: members }] = await Promise.all([
-      supabase.from("leagues").select("budget_per_team, squad_size").eq("id", id).single(),
-      supabase.from("participants").select("id,name,color").eq("league_id", id).order("name"),
-      supabase.from("auction_results").select("participant_id,fpl_player_id,player_name,player_team,position_slot,price_paid").eq("league_id", id).order("created_at", { ascending: true }),
-      supabase.from("team_members").select("participant_id,user_id,status").eq("league_id", id),
-    ]);
+  const loadData = useCallback(
+    async function loadData() {
+      const [{ data: lg }, { data: ps }, { data: results }, { data: members }] = await Promise.all([
+        supabase.from("leagues").select("budget_per_team, squad_size").eq("id", id).single(),
+        supabase.from("participants").select("id,name,color").eq("league_id", id).order("name"),
+        supabase
+          .from("auction_results")
+          .select("participant_id,fpl_player_id,player_name,player_team,position_slot,price_paid")
+          .eq("league_id", id)
+          .order("created_at", { ascending: true }),
+        supabase.from("team_members").select("participant_id,user_id,status").eq("league_id", id),
+      ]);
 
-    const budg = (lg as { budget_per_team: number; squad_size: number | null } | null)?.budget_per_team ?? 200;
-    const sqSize = (lg as { budget_per_team: number; squad_size: number | null } | null)?.squad_size ?? 15;
-    setBudget(budg);
-    setSquadSize(sqSize);
+      const budg =
+        (lg as { budget_per_team: number; squad_size: number | null } | null)?.budget_per_team ??
+        200;
+      const sqSize =
+        (lg as { budget_per_team: number; squad_size: number | null } | null)?.squad_size ?? 15;
+      setBudget(budg);
+      setSquadSize(sqSize);
 
-    const participants = (ps ?? []) as Participant[];
-    const allResults = (results ?? []) as AuctionResult[];
+      const participants = (ps ?? []) as Participant[];
+      const allResults = (results ?? []) as AuctionResult[];
 
-    const byTeam: Record<string, AuctionResult[]> = {};
-    for (const r of allResults) {
-      if (r.participant_id) {
-        byTeam[r.participant_id] = [...(byTeam[r.participant_id] ?? []), r];
+      const byTeam: Record<string, AuctionResult[]> = {};
+      for (const r of allResults) {
+        if (r.participant_id) {
+          byTeam[r.participant_id] = [...(byTeam[r.participant_id] ?? []), r];
+        }
       }
-    }
 
-    setTeams(
-      participants.map((p) => {
-        const pResults = byTeam[p.id] ?? [];
-        const spent = pResults.reduce((s, r) => s + r.price_paid, 0);
-        return {
-          id: p.id,
-          name: p.name,
-          color: p.color,
-          spent,
-          remaining: budg - spent,
-          squad: pResults.map((r) => ({
-            id: r.fpl_player_id,
-            name: r.player_name ?? "Unknown",
-            team: r.player_team ?? "",
-            position: r.position_slot ?? "?",
-            price: r.price_paid,
-          })),
-        };
-      }),
-    );
+      setTeams(
+        participants.map((p) => {
+          const pResults = byTeam[p.id] ?? [];
+          const spent = pResults.reduce((s, r) => s + r.price_paid, 0);
+          return {
+            id: p.id,
+            name: p.name,
+            color: p.color,
+            spent,
+            remaining: budg - spent,
+            squad: pResults.map((r) => ({
+              id: r.fpl_player_id,
+              name: r.player_name ?? "Unknown",
+              team: r.player_team ?? "",
+              position: r.position_slot ?? "?",
+              price: r.price_paid,
+            })),
+          };
+        }),
+      );
 
-    const ms = (members ?? []) as { participant_id: string; user_id: string; status: string }[];
-    setMyTeamIds(
-      new Set(
-        ms
-          .filter((m) => m.user_id === user?.id && m.status === "approved")
-          .map((m) => m.participant_id),
-      ),
-    );
+      const ms = (members ?? []) as { participant_id: string; user_id: string; status: string }[];
+      setMyTeamIds(
+        new Set(
+          ms
+            .filter((m) => m.user_id === user?.id && m.status === "approved")
+            .map((m) => m.participant_id),
+        ),
+      );
 
-    setLoading(false);
-  }, [id, user?.id]);
+      setLoading(false);
+    },
+    [id, user?.id],
+  );
 
   /* eslint-disable react-hooks/set-state-in-effect -- intentional: initial data fetch + realtime subscription */
   useEffect(() => {
@@ -121,7 +131,12 @@ export default function TeamsHubPage() {
       .channel(`teams-hub-${id}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "auction_results", filter: `league_id=eq.${id}` },
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "auction_results",
+          filter: `league_id=eq.${id}`,
+        },
         (payload) => {
           const r = payload.new as AuctionResult;
           setTeams((prev) =>
@@ -148,7 +163,9 @@ export default function TeamsHubPage() {
       )
       .subscribe();
 
-    return () => { supabase.removeChannel(channel).catch(() => {}); };
+    return () => {
+      supabase.removeChannel(channel).catch(() => {});
+    };
   }, [id, loadData]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
@@ -161,7 +178,10 @@ export default function TeamsHubPage() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-64 rounded-2xl border border-border/60 bg-card/60 p-5 animate-pulse" />
+            <div
+              key={i}
+              className="h-64 rounded-2xl border border-border/60 bg-card/60 p-5 animate-pulse"
+            />
           ))}
         </div>
       </div>
@@ -178,7 +198,8 @@ export default function TeamsHubPage() {
           Team Squads
         </h1>
         <p className="text-xs sm:text-sm text-muted-foreground mt-1 leading-relaxed">
-          Roster breakdown and remaining auction budget across all participating teams ({totalPlayersSold} players drafted).
+          Roster breakdown and remaining auction budget across all participating teams (
+          {totalPlayersSold} players drafted).
         </p>
       </div>
 
@@ -205,7 +226,9 @@ export default function TeamsHubPage() {
                       className="w-3 h-3 rounded-full shrink-0 shadow-2xs ring-1 ring-black/20"
                       style={{ backgroundColor: team.color ?? "#888" }}
                     />
-                    <h2 className="font-bold text-foreground text-sm tracking-tight truncate">{team.name}</h2>
+                    <h2 className="font-bold text-foreground text-sm tracking-tight truncate">
+                      {team.name}
+                    </h2>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <span className="text-xs font-semibold tabular-nums text-muted-foreground bg-muted/60 border border-border/50 rounded-full px-2.5 py-0.5">
@@ -229,7 +252,9 @@ export default function TeamsHubPage() {
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-xs">
                     <span className="text-muted-foreground font-medium">£{team.spent}m spent</span>
-                    <span className="text-emerald-700 dark:text-primary font-mono font-bold tabular-nums">£{team.remaining}m left</span>
+                    <span className="text-emerald-700 dark:text-primary font-mono font-bold tabular-nums">
+                      £{team.remaining}m left
+                    </span>
                   </div>
                   <div className="h-2 rounded-full bg-muted/70 overflow-hidden border border-border/40">
                     <div
@@ -265,7 +290,9 @@ export default function TeamsHubPage() {
                               {pos}
                             </Badge>
                             <span className="text-foreground font-medium truncate">{p.name}</span>
-                            <span className="text-muted-foreground text-[11px] shrink-0 font-normal">{p.team}</span>
+                            <span className="text-muted-foreground text-[11px] shrink-0 font-normal">
+                              {p.team}
+                            </span>
                           </div>
                           <span className="font-mono font-semibold text-foreground shrink-0 ml-2 tabular-nums">
                             £{p.price}m

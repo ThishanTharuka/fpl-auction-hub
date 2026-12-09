@@ -1,9 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { buildTwoPathBracket } from "@/lib/tournament/knockout-two-path";
-import {
-  computeTieOutcomes,
-  resolveKnockoutPlacement,
-} from "@/lib/tournament/knockout";
+import { computeTieOutcomes, resolveKnockoutPlacement } from "@/lib/tournament/knockout";
 import type { CompetitionFixtureRow } from "@/lib/tournament/types";
 
 const bracket = buildTwoPathBracket();

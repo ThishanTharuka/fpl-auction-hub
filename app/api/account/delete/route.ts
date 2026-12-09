@@ -22,10 +22,7 @@ export async function POST(request: Request) {
 
   if (error) {
     console.error("[account delete] delete_user RPC failed:", error);
-    return NextResponse.json(
-      { error: "Failed to delete account." },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Failed to delete account." }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true });

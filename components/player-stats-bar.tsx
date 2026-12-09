@@ -136,13 +136,7 @@ export function metricTone(label: string) {
 }
 
 /** A single stat chip with hover tooltip */
-function StatChip({
-  stat,
-  size = "sm",
-}: {
-  stat: Stat;
-  size?: "sm" | "md" | "lg";
-}) {
+function StatChip({ stat, size = "sm" }: { stat: Stat; size?: "sm" | "md" | "lg" }) {
   const { chip, glow } = metricTone(stat.label);
   const sizeClass =
     size === "lg"
@@ -150,19 +144,12 @@ function StatChip({
       : size === "md"
         ? "px-3 py-3 min-w-[76px] text-xl"
         : "px-2 py-2.5 text-sm";
-  const labelClass =
-    size === "lg"
-      ? "text-[10px]"
-      : size === "md"
-        ? "text-[10px]"
-        : "text-[9px]";
+  const labelClass = size === "lg" ? "text-[10px]" : size === "md" ? "text-[10px]" : "text-[9px]";
   return (
     <div
       className={`relative group rounded-xl border cursor-default text-center transition-all duration-150 hover:brightness-125 ${chip} ${glow} ${sizeClass}`}
     >
-      <div
-        className={`uppercase tracking-wider leading-none mb-1 opacity-70 ${labelClass}`}
-      >
+      <div className={`uppercase tracking-wider leading-none mb-1 opacity-70 ${labelClass}`}>
         {stat.label}
       </div>
       <div className="font-mono font-bold leading-none">{stat.value}</div>
@@ -175,11 +162,7 @@ function StatChip({
   );
 }
 
-export function PlayerStatsBar({
-  player,
-  className = "",
-  wide = false,
-}: Props) {
+export function PlayerStatsBar({ player, className = "", wide = false }: Props) {
   const stats = buildStats(player);
   const positionLabel = POSITION_FULL_LABEL[player.position] ?? player.position;
 
@@ -204,7 +187,9 @@ export function PlayerStatsBar({
           className={`relative shrink-0 ${wide ? "w-full sm:w-[210px] sm:min-w-[190px] h-48 sm:h-full sm:self-stretch" : "w-[120px] h-[148px]"}`}
         >
           {!imgLoaded && !imgError && (
-            <div className={`absolute inset-0 rounded-xl bg-[#0a1724] animate-pulse ${wide ? "" : ""}`} />
+            <div
+              className={`absolute inset-0 rounded-xl bg-[#0a1724] animate-pulse ${wide ? "" : ""}`}
+            />
           )}
           {imgError ? (
             <img
@@ -221,8 +206,14 @@ export function PlayerStatsBar({
               width={110}
               height={140}
               loading="lazy"
-              onLoad={() => { setImgLoaded(true); setImgError(false); }}
-              onError={() => { setImgLoaded(false); setImgError(true); }}
+              onLoad={() => {
+                setImgLoaded(true);
+                setImgError(false);
+              }}
+              onError={() => {
+                setImgLoaded(false);
+                setImgError(true);
+              }}
               className={`relative w-full drop-shadow-[0_12px_32px_rgba(0,0,0,0.55)] ${wide ? "h-full object-contain object-bottom" : "h-full object-cover object-top"} ${imgLoaded ? "opacity-100" : "opacity-0 absolute inset-0"}`}
             />
           )}
@@ -231,14 +222,14 @@ export function PlayerStatsBar({
 
         {/* Name + club + metadata — flex-1 so it fills space between photo and hero stats */}
         <div className="flex-1 min-w-0 pb-1">
-          <div className="text-lg font-bold text-[#f1f6ff] leading-tight">
-            {player.full_name}
-          </div>
+          <div className="text-lg font-bold text-[#f1f6ff] leading-tight">{player.full_name}</div>
           <div className="mt-2 flex items-center gap-2 text-sm text-[#7a9dba] font-medium">
             {player.team_crest_url ? (
               crestError ? (
                 <div className="h-5 w-5 rounded-sm bg-[#1e3248] flex items-center justify-center">
-                  <span className="text-[9px] font-bold text-[#5e7d99]">{player.team_short?.charAt(0) ?? "?"}</span>
+                  <span className="text-[9px] font-bold text-[#5e7d99]">
+                    {player.team_short?.charAt(0) ?? "?"}
+                  </span>
                 </div>
               ) : (
                 <img
@@ -248,8 +239,14 @@ export function PlayerStatsBar({
                   height={70}
                   className={`h-5 w-5 rounded-sm object-contain ${crestLoaded ? "" : "opacity-0 absolute"}`}
                   loading="lazy"
-                  onLoad={() => { setCrestLoaded(true); setCrestError(false); }}
-                  onError={() => { setCrestLoaded(true); setCrestError(true); }}
+                  onLoad={() => {
+                    setCrestLoaded(true);
+                    setCrestError(false);
+                  }}
+                  onError={() => {
+                    setCrestLoaded(true);
+                    setCrestError(true);
+                  }}
                 />
               )
             ) : null}
@@ -264,15 +261,11 @@ export function PlayerStatsBar({
                 {positionLabel}
               </span>
             </div>
-            <div className="text-[#5e7d99] uppercase mt-1 mb-1">
-              {player.minutes} mins
-            </div>
+            <div className="text-[#5e7d99] uppercase mt-1 mb-1">{player.minutes} mins</div>
             <div className="text-[#5e7d99] uppercase mt-1 mb-1">
               {player.selected_by_percent}% sel.
             </div>
-            <div className="text-[#5e7d99] uppercase mt-1 mb-1">
-              {player.starts} starts
-            </div>
+            <div className="text-[#5e7d99] uppercase mt-1 mb-1">{player.starts} starts</div>
           </div>
           {player.news ? (
             <div className="mt-2 rounded-lg border border-amber-500/25 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-300 leading-snug">

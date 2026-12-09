@@ -1,7 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 vi.mock("@supabase/supabase-js", () => ({
-  createClient: () => ({ from: () => ({ select: () => ({ eq: () => ({ single: () => ({ data: null, error: null }) }) }) }) }),
+  createClient: () => ({
+    from: () => ({
+      select: () => ({ eq: () => ({ single: () => ({ data: null, error: null }) }) }),
+    }),
+  }),
 }));
 
 import { computeAvgFdr, getCurrentTtl } from "@/lib/fpl-data";
@@ -9,11 +13,56 @@ import type { FPLFixture } from "@/lib/fpl-types";
 
 describe("computeAvgFdr", () => {
   const fixtures: FPLFixture[] = [
-    { id: 1, event: 1, team_h: 1, team_a: 2, team_h_difficulty: 2, team_a_difficulty: 4, finished: false, kickoff_time: null },
-    { id: 2, event: 2, team_h: 3, team_a: 1, team_h_difficulty: 3, team_a_difficulty: 5, finished: false, kickoff_time: null },
-    { id: 3, event: 3, team_h: 1, team_a: 4, team_h_difficulty: 2, team_a_difficulty: 3, finished: false, kickoff_time: null },
-    { id: 4, event: 4, team_h: 5, team_a: 1, team_h_difficulty: 4, team_a_difficulty: 2, finished: false, kickoff_time: null },
-    { id: 5, event: 5, team_h: 1, team_a: 6, team_h_difficulty: 1, team_a_difficulty: 5, finished: false, kickoff_time: null },
+    {
+      id: 1,
+      event: 1,
+      team_h: 1,
+      team_a: 2,
+      team_h_difficulty: 2,
+      team_a_difficulty: 4,
+      finished: false,
+      kickoff_time: null,
+    },
+    {
+      id: 2,
+      event: 2,
+      team_h: 3,
+      team_a: 1,
+      team_h_difficulty: 3,
+      team_a_difficulty: 5,
+      finished: false,
+      kickoff_time: null,
+    },
+    {
+      id: 3,
+      event: 3,
+      team_h: 1,
+      team_a: 4,
+      team_h_difficulty: 2,
+      team_a_difficulty: 3,
+      finished: false,
+      kickoff_time: null,
+    },
+    {
+      id: 4,
+      event: 4,
+      team_h: 5,
+      team_a: 1,
+      team_h_difficulty: 4,
+      team_a_difficulty: 2,
+      finished: false,
+      kickoff_time: null,
+    },
+    {
+      id: 5,
+      event: 5,
+      team_h: 1,
+      team_a: 6,
+      team_h_difficulty: 1,
+      team_a_difficulty: 5,
+      finished: false,
+      kickoff_time: null,
+    },
   ];
 
   it("averages difficulty for upcoming home fixtures", () => {
@@ -37,10 +86,7 @@ describe("computeAvgFdr", () => {
   });
 
   it("excludes finished fixtures", () => {
-    const mixed = [
-      { ...fixtures[0]!, finished: true },
-      ...fixtures.slice(1),
-    ];
+    const mixed = [{ ...fixtures[0]!, finished: true }, ...fixtures.slice(1)];
     const result = computeAvgFdr(1, mixed, 1);
     expect(result).toBe(2.5);
   });
@@ -79,27 +125,21 @@ describe("getCurrentTtl", () => {
   it("returns MATCHDAY TTL when a fixture starts today", () => {
     const now = new Date("2026-06-10T12:00:00Z");
     vi.setSystemTime(now);
-    const fixtures = [
-      { kickoff_time: "2026-06-10T15:00:00Z" },
-    ] as FPLFixture[];
+    const fixtures = [{ kickoff_time: "2026-06-10T15:00:00Z" }] as FPLFixture[];
     expect(getCurrentTtl(fixtures)).toBe(300000);
   });
 
   it("returns MATCHDAY_EVE TTL when a fixture starts tomorrow", () => {
     const now = new Date("2026-06-10T12:00:00Z");
     vi.setSystemTime(now);
-    const fixtures = [
-      { kickoff_time: "2026-06-11T15:00:00Z" },
-    ] as FPLFixture[];
+    const fixtures = [{ kickoff_time: "2026-06-11T15:00:00Z" }] as FPLFixture[];
     expect(getCurrentTtl(fixtures)).toBe(1800000);
   });
 
   it("returns DEFAULT TTL when no match today or tomorrow", () => {
     const now = new Date("2026-06-10T12:00:00Z");
     vi.setSystemTime(now);
-    const fixtures = [
-      { kickoff_time: "2026-06-15T15:00:00Z" },
-    ] as FPLFixture[];
+    const fixtures = [{ kickoff_time: "2026-06-15T15:00:00Z" }] as FPLFixture[];
     expect(getCurrentTtl(fixtures)).toBe(7200000);
   });
 
@@ -112,9 +152,7 @@ describe("getCurrentTtl", () => {
   it("ignores fixtures with null kickoff_time", () => {
     const now = new Date("2026-06-10T12:00:00Z");
     vi.setSystemTime(now);
-    const fixtures = [
-      { kickoff_time: null },
-    ] as FPLFixture[];
+    const fixtures = [{ kickoff_time: null }] as FPLFixture[];
     expect(getCurrentTtl(fixtures)).toBe(7200000);
   });
 });

@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthedSupabase } from "@/lib/tournament/api";
 
-export async function POST(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const authed = await getAuthedSupabase(request);
   if (!authed.ok) return authed.response;
   const { supabase, userId } = authed;
@@ -36,9 +33,7 @@ export async function POST(
     .select("id,fpl_manager_id")
     .in("id", participantIds);
 
-  const managerByParticipant = new Map(
-    (participants ?? []).map((p) => [p.id, p.fpl_manager_id]),
-  );
+  const managerByParticipant = new Map((participants ?? []).map((p) => [p.id, p.fpl_manager_id]));
 
   const updates = teams.map((t) => ({
     ...t,

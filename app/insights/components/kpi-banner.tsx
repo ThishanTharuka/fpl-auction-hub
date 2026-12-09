@@ -13,15 +13,11 @@ interface KpiBannerProps {
 }
 
 const CARD_SHADOW = {
-  boxShadow: "0 1px 3px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.06)",
+  boxShadow:
+    "0 1px 3px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.06)",
 };
 
-export function KpiBanner({
-  currentGw,
-  liveGw,
-  meta,
-  market,
-}: KpiBannerProps) {
+export function KpiBanner({ currentGw, liveGw, meta, market }: KpiBannerProps) {
   const shouldReduce = useReducedMotion();
   const isLive = liveGw !== null && liveGw !== undefined && liveGw === currentGw;
   const deadlineDate = meta.activeEvent?.deadline_time
@@ -67,7 +63,10 @@ export function KpiBanner({
             <span className="truncate">{deadlineDate || "Deadline TBD"}</span>
           </div>
           <div className="mt-1 text-xs text-muted-foreground">
-            Avg Score: <strong className="text-foreground font-semibold tabular-nums">{meta.averageScore} pts</strong>
+            Avg Score:{" "}
+            <strong className="text-foreground font-semibold tabular-nums">
+              {meta.averageScore} pts
+            </strong>
           </div>
         </div>
       </motion.div>
@@ -101,7 +100,8 @@ export function KpiBanner({
                 {meta.mostCaptainedPlayer.web_name}
               </div>
               <div className="text-[11px] text-muted-foreground truncate tabular-nums">
-                {meta.mostCaptainedPlayer.team_short} · {meta.mostCaptainedPlayer.selected_by_percent}% owned
+                {meta.mostCaptainedPlayer.team_short} ·{" "}
+                {meta.mostCaptainedPlayer.selected_by_percent}% owned
               </div>
             </div>
           </div>
@@ -172,7 +172,9 @@ export function KpiBanner({
               <div className="text-sm font-bold text-emerald-700 dark:text-primary tabular-nums">
                 +{market.totalDailyRisersCount}
               </div>
-              <div className="text-[10px] text-muted-foreground tabular-nums">GW: +{market.totalRisersCount}</div>
+              <div className="text-[10px] text-muted-foreground tabular-nums">
+                GW: +{market.totalRisersCount}
+              </div>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -183,7 +185,9 @@ export function KpiBanner({
               <div className="text-sm font-bold text-rose-700 dark:text-rose-400 tabular-nums">
                 -{market.totalDailyFallersCount}
               </div>
-              <div className="text-[10px] text-muted-foreground tabular-nums">GW: -{market.totalFallersCount}</div>
+              <div className="text-[10px] text-muted-foreground tabular-nums">
+                GW: -{market.totalFallersCount}
+              </div>
             </div>
           </div>
         </div>
@@ -203,9 +207,7 @@ export function KpiBanner({
           <div className="text-xl sm:text-2xl font-bold text-foreground tracking-tight tabular-nums">
             {meta.highestScore ? `${meta.highestScore} pts` : "Pending"}
           </div>
-          <div className="text-[11px] text-muted-foreground">
-            World highest entry
-          </div>
+          <div className="text-[11px] text-muted-foreground">World highest entry</div>
         </div>
       </motion.div>
     </div>

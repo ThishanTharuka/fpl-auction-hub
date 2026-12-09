@@ -1,9 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  calculateIndex,
-  applyIndexToPlayers,
-  DEFAULT_WEIGHTS,
-} from "@/lib/index-calculator";
+import { calculateIndex, applyIndexToPlayers, DEFAULT_WEIGHTS } from "@/lib/index-calculator";
 import type { EnrichedPlayer } from "@/lib/fpl-types";
 
 const basePlayer: EnrichedPlayer = {
@@ -91,17 +87,18 @@ describe("getRawValue", () => {
       avg_fdr_next5: { min: 0, max: 0 },
     };
 
-    const result = calculateIndex(p, { ...DEFAULT_WEIGHTS, goals_scored: 0.5, assists: 0.5 }, bounds);
+    const result = calculateIndex(
+      p,
+      { ...DEFAULT_WEIGHTS, goals_scored: 0.5, assists: 0.5 },
+      bounds,
+    );
     expect(result.score).toBeGreaterThan(0);
   });
 });
 
 describe("normalize", () => {
   it("returns 0 when all values are identical", () => {
-    const players = [
-      makePlayer({ total_points: 50 }),
-      makePlayer({ total_points: 50 }),
-    ];
+    const players = [makePlayer({ total_points: 50 }), makePlayer({ total_points: 50 })];
     const indexed = applyIndexToPlayers(players, { ...DEFAULT_WEIGHTS, total_points: 1 });
     expect(indexed[0]!.index_score).toBe(0);
     expect(indexed[1]!.index_score).toBe(0);
@@ -132,20 +129,14 @@ describe("inverted stats", () => {
   });
 
   it("inverts goals_conceded so lower raw value scores higher", () => {
-    const players = [
-      makePlayer({ goals_conceded: 10 }),
-      makePlayer({ goals_conceded: 40 }),
-    ];
+    const players = [makePlayer({ goals_conceded: 10 }), makePlayer({ goals_conceded: 40 })];
     const indexed = applyIndexToPlayers(players, { ...DEFAULT_WEIGHTS, goals_conceded: 1 });
     expect(indexed[0]!.id).toBe(1);
     expect(indexed[0]!.index_score).toBeGreaterThan(indexed[1]!.index_score);
   });
 
   it("inverts avg_fdr_next5 so lower raw value scores higher", () => {
-    const players = [
-      makePlayer({ avg_fdr_next5: 2 }),
-      makePlayer({ avg_fdr_next5: 5 }),
-    ];
+    const players = [makePlayer({ avg_fdr_next5: 2 }), makePlayer({ avg_fdr_next5: 5 })];
     const indexed = applyIndexToPlayers(players, { ...DEFAULT_WEIGHTS, avg_fdr_next5: 1 });
     expect(indexed[0]!.id).toBe(1);
     expect(indexed[0]!.index_score).toBeGreaterThan(indexed[1]!.index_score);
@@ -180,7 +171,11 @@ describe("calculateIndex", () => {
       avg_fdr_next5: { min: 0, max: 0 },
     };
 
-    const result = calculateIndex(p, { ...DEFAULT_WEIGHTS, goals_scored: 0.5, assists: 0.5 }, bounds);
+    const result = calculateIndex(
+      p,
+      { ...DEFAULT_WEIGHTS, goals_scored: 0.5, assists: 0.5 },
+      bounds,
+    );
     expect(result).toHaveProperty("score");
     expect(result).toHaveProperty("normalized");
     expect(result.normalized.goals_scored).toBe(0);
@@ -224,10 +219,7 @@ describe("applyIndexToPlayers", () => {
   });
 
   it("adds index_score and normalized to each player", () => {
-    const players = [
-      makePlayer({ goals_scored: 10 }),
-      makePlayer({ goals_scored: 20 }),
-    ];
+    const players = [makePlayer({ goals_scored: 10 }), makePlayer({ goals_scored: 20 })];
     const result = applyIndexToPlayers(players, { ...DEFAULT_WEIGHTS, goals_scored: 1 });
     expect(result[0]!).toHaveProperty("index_score");
     expect(result[0]!).toHaveProperty("normalized");

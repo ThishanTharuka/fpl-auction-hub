@@ -1,9 +1,4 @@
-import type {
-  EnrichedPlayer,
-  FPLTeam,
-  FPLFixture,
-  FPLEvent,
-} from "./fpl-types";
+import type { EnrichedPlayer, FPLTeam, FPLFixture, FPLEvent } from "./fpl-types";
 import { getUkDateString } from "./fpl-dates";
 
 // ─── Market Radar ─────────────────────────────────────────────────────────────
@@ -68,9 +63,7 @@ export function calculateMarketRadar(
       ? projectedProgress
       : currentProgressPercent;
     const lockedUntil = p.price_change_locked_until;
-    const priceLocked = Boolean(
-      lockedUntil && new Date(lockedUntil).getTime() > now,
-    );
+    const priceLocked = Boolean(lockedUntil && new Date(lockedUntil).getTime() > now);
     const transfersIn = p.transfers_in_event ?? 0;
     const transfersOut = p.transfers_out_event ?? 0;
     const netTransfersEvent = transfersIn - transfersOut;
@@ -92,11 +85,15 @@ export function calculateMarketRadar(
   // Gameweek risers & fallers
   const risers = summaries
     .filter((s) => s.costChangeEvent > 0)
-    .sort((a, b) => b.costChangeEvent - a.costChangeEvent || b.netTransfersEvent - a.netTransfersEvent);
+    .sort(
+      (a, b) => b.costChangeEvent - a.costChangeEvent || b.netTransfersEvent - a.netTransfersEvent,
+    );
 
   const fallers = summaries
     .filter((s) => s.costChangeEvent < 0)
-    .sort((a, b) => a.costChangeEvent - b.costChangeEvent || a.netTransfersEvent - b.netTransfersEvent);
+    .sort(
+      (a, b) => a.costChangeEvent - b.costChangeEvent || a.netTransfersEvent - b.netTransfersEvent,
+    );
 
   const topNetTransfersIn = [...summaries]
     .filter((s) => s.netTransfersEvent > 0)
@@ -123,11 +120,19 @@ export function calculateMarketRadar(
 
   const predictedRisersTonight = predictable
     .filter((s) => s.targetProgressPercent >= PRICE_CHANGE_THRESHOLD)
-    .sort((a, b) => b.targetProgressPercent - a.targetProgressPercent || b.netTransfersEvent - a.netTransfersEvent);
+    .sort(
+      (a, b) =>
+        b.targetProgressPercent - a.targetProgressPercent ||
+        b.netTransfersEvent - a.netTransfersEvent,
+    );
 
   const predictedFallersTonight = predictable
     .filter((s) => s.targetProgressPercent <= -PRICE_CHANGE_THRESHOLD)
-    .sort((a, b) => a.targetProgressPercent - b.targetProgressPercent || a.netTransfersEvent - b.netTransfersEvent);
+    .sort(
+      (a, b) =>
+        a.targetProgressPercent - b.targetProgressPercent ||
+        a.netTransfersEvent - b.netTransfersEvent,
+    );
 
   const todayStr = getUkDateString();
   const combinedHistory = { ...(dailyPriceHistory || {}) };
@@ -193,8 +198,7 @@ export function calculateExpectedStats(players: EnrichedPlayer[]): ExpectedStats
     const assists = p.assists || 0;
     const finishingDelta = Math.round((goals - xg) * 100) / 100;
     const minutes = p.minutes || 0;
-    const xgiPer90 =
-      minutes >= 180 ? Math.round((xgi / (minutes / 90)) * 100) / 100 : 0;
+    const xgiPer90 = minutes >= 180 ? Math.round((xgi / (minutes / 90)) * 100) / 100 : 0;
 
     return {
       player: p,
@@ -229,11 +233,7 @@ export function calculateExpectedStats(players: EnrichedPlayer[]): ExpectedStats
 
   // Defensive solidity: GKP & DEF with high clean sheets and low xGC
   const topXgcSolidDefenders = [...parsed]
-    .filter(
-      (p) =>
-        (p.player.position === "DEF" || p.player.position === "GKP") &&
-        p.minutes >= 360,
-    )
+    .filter((p) => (p.player.position === "DEF" || p.player.position === "GKP") && p.minutes >= 360)
     .sort((a, b) => a.xgc - b.xgc)
     .slice(0, 15);
 
@@ -259,16 +259,12 @@ export function calculateValueRoi(players: EnrichedPlayer[]): ValuePlayer[] {
   return players
     .filter((p) => (p.minutes || 0) >= 180 && p.price > 0)
     .map((p) => {
-      const pointsPerMillion =
-        Math.round((p.total_points / p.price) * 10) / 10;
+      const pointsPerMillion = Math.round((p.total_points / p.price) * 10) / 10;
       const formNum = parseFloat(p.form || "0");
-      const formPerMillion =
-        Math.round((formNum / p.price) * 10) / 10;
+      const formPerMillion = Math.round((formNum / p.price) * 10) / 10;
       const pointsPerGame = parseFloat(p.points_per_game || "0");
       const pointsPer90 =
-        p.minutes > 0
-          ? Math.round((p.total_points / (p.minutes / 90)) * 10) / 10
-          : 0;
+        p.minutes > 0 ? Math.round((p.total_points / (p.minutes / 90)) * 10) / 10 : 0;
 
       return {
         player: p,
@@ -352,9 +348,7 @@ export function calculateFixtureMatrix(
 
     for (const gw of targetGws) {
       const gwMatches = eventFixturesMap.get(gw) || [];
-      const match = gwMatches.find(
-        (f) => f.team_h === team.id || f.team_a === team.id,
-      );
+      const match = gwMatches.find((f) => f.team_h === team.id || f.team_a === team.id);
 
       if (!match) {
         teamFixtures.push(null);
@@ -362,9 +356,7 @@ export function calculateFixtureMatrix(
         const isHome = match.team_h === team.id;
         const opponentId = isHome ? match.team_a : match.team_h;
         const opponent = teamMap.get(opponentId);
-        const difficulty = isHome
-          ? match.team_h_difficulty
-          : match.team_a_difficulty;
+        const difficulty = isHome ? match.team_h_difficulty : match.team_a_difficulty;
 
         teamFixtures.push({
           event: gw,
@@ -378,8 +370,7 @@ export function calculateFixtureMatrix(
       }
     }
 
-    const avgDifficulty =
-      fixtureCount > 0 ? Math.round((diffSum / fixtureCount) * 10) / 10 : 3;
+    const avgDifficulty = fixtureCount > 0 ? Math.round((diffSum / fixtureCount) * 10) / 10 : 3;
 
     return {
       team,
@@ -411,11 +402,7 @@ export function calculateStatusWatch(players: EnrichedPlayer[]): {
   const yellowCardAlerts: StatusWatchItem[] = [];
 
   for (const p of players) {
-    const isFlagged =
-      p.status === "d" ||
-      p.status === "i" ||
-      p.status === "s" ||
-      p.status === "u";
+    const isFlagged = p.status === "d" || p.status === "i" || p.status === "s" || p.status === "u";
     const yellowCards = p.yellow_cards || 0;
     const isYellowCardRisk = yellowCards === 4;
 
@@ -438,13 +425,9 @@ export function calculateStatusWatch(players: EnrichedPlayer[]): {
   }
 
   // Sort flagged by total points (key players first)
-  flaggedPlayers.sort(
-    (a, b) => (b.player.total_points || 0) - (a.player.total_points || 0),
-  );
+  flaggedPlayers.sort((a, b) => (b.player.total_points || 0) - (a.player.total_points || 0));
   // Sort yellow card risks by total points
-  yellowCardAlerts.sort(
-    (a, b) => (b.player.total_points || 0) - (a.player.total_points || 0),
-  );
+  yellowCardAlerts.sort((a, b) => (b.player.total_points || 0) - (a.player.total_points || 0));
 
   return { flaggedPlayers, yellowCardAlerts };
 }
@@ -483,8 +466,7 @@ export function calculateGameweekMeta(
     ? playerMap.get(activeEvent.most_transferred_in) || null
     : null;
 
-  const totalChips =
-    activeEvent?.chip_plays?.reduce((sum, c) => sum + c.num_played, 0) || 1;
+  const totalChips = activeEvent?.chip_plays?.reduce((sum, c) => sum + c.num_played, 0) || 1;
 
   const chipPlays = (activeEvent?.chip_plays || []).map((c) => ({
     name:

@@ -23,10 +23,7 @@ import { useServerClock } from "@/lib/use-server-clock";
 import { toast } from "sonner";
 import { ChatDrawer } from "@/components/auction-chat/chat-drawer";
 import type { EnrichedPlayer } from "@/lib/fpl-types";
-import type {
-  RealtimeChannel,
-  RealtimePostgresChangesPayload,
-} from "@supabase/supabase-js";
+import type { RealtimeChannel, RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 import type { BidLeague, BidNomination } from "./bid-loader";
 
 const supabase = createSupabaseBrowserClient();
@@ -36,15 +33,11 @@ function normalizeNomination(raw: Record<string, unknown>): BidNomination {
     ...(raw as unknown as BidNomination),
     starting_price: Number(raw.starting_price),
     current_bid: Number(raw.current_bid),
-    current_bidder_id:
-      typeof raw.current_bidder_id === "string" ? raw.current_bidder_id : null,
+    current_bidder_id: typeof raw.current_bidder_id === "string" ? raw.current_bidder_id : null,
     current_bidder_name:
-      typeof raw.current_bidder_name === "string"
-        ? raw.current_bidder_name
-        : null,
+      typeof raw.current_bidder_name === "string" ? raw.current_bidder_name : null,
     is_paused: Boolean(raw.is_paused),
-    paused_seconds:
-      typeof raw.paused_seconds === "number" ? raw.paused_seconds : null,
+    paused_seconds: typeof raw.paused_seconds === "number" ? raw.paused_seconds : null,
   };
 }
 
@@ -76,10 +69,7 @@ export interface TeamMeta {
   squad: SquadPlayer[];
 }
 
-function resolveSquadPosition(
-  slot: string | null | undefined,
-  fallback?: string | null,
-): string {
+function resolveSquadPosition(slot: string | null | undefined, fallback?: string | null): string {
   if (slot && slot !== "BENCH") return slot;
   return fallback ?? slot ?? "?";
 }
@@ -136,8 +126,7 @@ function checkCanBid(a: CanBidArgs): boolean {
   if (a.nomination.is_paused) return false;
   if (a.secondsLeft <= 0) return false;
   if (a.nomination.current_bidder_id === a.myTeamId) return false;
-  if (a.nomination.current_bidder_id && a.myBid <= a.nomination.current_bid)
-    return false;
+  if (a.nomination.current_bidder_id && a.myBid <= a.nomination.current_bid) return false;
   if (a.myBid > a.maxBid || a.myPosCount >= a.posLimit) return false;
   if (a.squadSize >= a.maxSquad) return false;
   if (a.clubCount >= a.maxClub) return false;
@@ -174,24 +163,16 @@ export function BidContent({
   const { user, loading: authLoading } = useAuth();
 
   const [league] = useState<BidLeague>(initialLeague);
-  const [myTeam, setMyTeam] = useState<Participant | null>(
-    initialMyTeam ?? null,
-  );
-  const [teamMeta, setTeamMeta] = useState<TeamMeta | null>(
-    initialTeamMeta ?? null,
-  );
-  const [nomination, setNomination] = useState<BidNomination | null>(
-    initialNomination,
-  );
+  const [myTeam, setMyTeam] = useState<Participant | null>(initialMyTeam ?? null);
+  const [teamMeta, setTeamMeta] = useState<TeamMeta | null>(initialTeamMeta ?? null);
+  const [nomination, setNomination] = useState<BidNomination | null>(initialNomination);
   const [fplPlayer, setFplPlayer] = useState<EnrichedPlayer | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [bidding, setBidding] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [auctionEvent, setAuctionEvent] = useState<AuctionEvent | null>(null);
   const [recentBids, setRecentBids] = useState<BidEntry[]>([]);
-  const [allParticipants, setAllParticipants] = useState<Participant[]>(
-    initialAllParticipants,
-  );
+  const [allParticipants, setAllParticipants] = useState<Participant[]>(initialAllParticipants);
   const [allResults, setAllResults] = useState(initialAllResults);
   const [expandedTeamId, setExpandedTeamId] = useState<string | null>(null);
 
@@ -219,9 +200,7 @@ export function BidContent({
     ) => {
       const { data: results } = await supabase
         .from("auction_results")
-        .select(
-          "fpl_player_id,price_paid,position_slot,player_name,player_team",
-        )
+        .select("fpl_player_id,price_paid,position_slot,player_name,player_team")
         .eq("league_id", id)
         .eq("participant_id", participantId);
 
@@ -267,9 +246,7 @@ export function BidContent({
         .order("name"),
       supabase
         .from("auction_results")
-        .select(
-          "fpl_player_id,participant_id,price_paid,position_slot,player_name,player_team",
-        )
+        .select("fpl_player_id,participant_id,price_paid,position_slot,player_name,player_team")
         .eq("league_id", id)
         .order("created_at", { ascending: true }),
     ]);
@@ -312,11 +289,7 @@ export function BidContent({
       }
 
       setMyTeam(participant as Participant);
-      await loadMySquad(
-        membership.participant_id,
-        league,
-        fplPlayersMapRef.current,
-      );
+      await loadMySquad(membership.participant_id, league, fplPlayersMapRef.current);
     };
 
     setup().catch(() => {});
@@ -333,9 +306,7 @@ export function BidContent({
   useEffect(() => {
     if (!myTeam) return;
 
-    const handleNominationChange = (
-      payload: RealtimePostgresChangesPayload<BidNomination>,
-    ) => {
+    const handleNominationChange = (payload: RealtimePostgresChangesPayload<BidNomination>) => {
       const row = normalizeNomination(payload.new as Record<string, unknown>);
       if (row.status === "open") {
         setNomination(row);
@@ -345,11 +316,7 @@ export function BidContent({
         return;
       }
 
-      if (
-        row.status === "sold" ||
-        row.status === "unsold" ||
-        row.status === "cancelled"
-      ) {
+      if (row.status === "sold" || row.status === "unsold" || row.status === "cancelled") {
         const player = fplPlayersMapRef.current.get(row.fpl_player_id);
         setAuctionEvent({
           type: row.status,
@@ -369,9 +336,7 @@ export function BidContent({
       setSecondsLeft(0);
       setRecentBids([]);
       if (row.status === "sold" && row.current_bidder_id === myTeam.id) {
-        loadMySquad(myTeam.id, league, fplPlayersMapRef.current).catch(
-          () => {},
-        );
+        loadMySquad(myTeam.id, league, fplPlayersMapRef.current).catch(() => {});
       }
     };
 
@@ -390,8 +355,7 @@ export function BidContent({
       .subscribe();
 
     return () => {
-      if (channelRef.current)
-        supabase.removeChannel(channelRef.current).catch(() => {});
+      if (channelRef.current) supabase.removeChannel(channelRef.current).catch(() => {});
     };
   }, [id, myTeam, league, loadMySquad]);
 
@@ -493,11 +457,7 @@ export function BidContent({
     }
     const remaining = Math.max(
       0,
-      Math.round(
-        (new Date(nomination.bid_end_time).getTime() -
-          serverClock.getServerNow()) /
-          1000,
-      ),
+      Math.round((new Date(nomination.bid_end_time).getTime() - serverClock.getServerNow()) / 1000),
     );
     setSecondsLeft(remaining);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -528,10 +488,7 @@ export function BidContent({
     if (!nomination || !myTeam || !league) return;
     if (nomination.is_paused || secondsLeft <= 0) return;
     setBidding(true);
-    const tiers = league.bid_increment_tiers as
-      | BidIncrementTier[]
-      | null
-      | undefined;
+    const tiers = league.bid_increment_tiers as BidIncrementTier[] | null | undefined;
     const bidAmount = resolveBidAmountWithTiers(
       nomination.current_bid,
       nomination.current_bidder_id,
@@ -560,9 +517,7 @@ export function BidContent({
       .eq("id", nomination.id)
       .eq("status", "open")
       .eq("is_paused", false)
-      .or(
-        `current_bidder_id.is.null,current_bidder_id.neq.${myTeam.id}`,
-      )
+      .or(`current_bidder_id.is.null,current_bidder_id.neq.${myTeam.id}`)
       .gt("bid_end_time", nowIso)
       .select("id")
       .maybeSingle();
@@ -580,9 +535,7 @@ export function BidContent({
           .eq("id", nomination.id)
           .single();
         if (fresh) {
-          setNomination(
-            normalizeNomination(fresh as Record<string, unknown>),
-          );
+          setNomination(normalizeNomination(fresh as Record<string, unknown>));
           setFplPlayer(
             fplPlayersMapRef.current.get(
               (fresh as Record<string, unknown>).fpl_player_id as number,
@@ -631,10 +584,7 @@ export function BidContent({
         return {
           id: r.fpl_player_id,
           name: r.player_name ?? fpl?.web_name ?? "Unknown",
-          position: resolveSquadPosition(
-            r.position_slot,
-            fpl?.position,
-          ),
+          position: resolveSquadPosition(r.position_slot, fpl?.position),
           price: r.price_paid,
           team: fpl?.team_short ?? r.player_team ?? "",
         };
@@ -647,9 +597,7 @@ export function BidContent({
   const derivedTeamMeta = useMemo<TeamMeta | null>(() => {
     if (!myTeam) return teamMeta;
     const playerMap = new Map(initialPlayers.map((p) => [p.id, p]));
-    const myResults = allResults.filter(
-      (r) => r.participant_id === myTeam.id,
-    );
+    const myResults = allResults.filter((r) => r.participant_id === myTeam.id);
     const squad: SquadPlayer[] = myResults.map((r) => {
       const fpl = playerMap.get(r.fpl_player_id);
       return {
@@ -675,9 +623,7 @@ export function BidContent({
       .filter((r) => r.participant_id)
       .map((r) => {
         const fpl = playerMap.get(r.fpl_player_id);
-        const buyer = r.participant_id
-          ? participantMap.get(r.participant_id)
-          : undefined;
+        const buyer = r.participant_id ? participantMap.get(r.participant_id) : undefined;
         return {
           playerName: r.player_name ?? fpl?.web_name ?? "Unknown",
           playerTeam: fpl?.team_short ?? r.player_team ?? "",
@@ -693,11 +639,7 @@ export function BidContent({
 
   // ── Error state ─────────────────────────────────────────────────────────
   if (loadError) {
-    return (
-      <div className="flex items-center justify-center h-64 text-red-400">
-        {loadError}
-      </div>
-    );
+    return <div className="flex items-center justify-center h-64 text-red-400">{loadError}</div>;
   }
 
   const pendingTeam = !myTeam;
@@ -706,10 +648,7 @@ export function BidContent({
     : league.budget_per_team;
   const squadSize = derivedTeamMeta?.squad.length ?? 0;
   const maxSquad = league.squad_size ?? 15;
-  const tiers = league.bid_increment_tiers as
-    | BidIncrementTier[]
-    | null
-    | undefined;
+  const tiers = league.bid_increment_tiers as BidIncrementTier[] | null | undefined;
   const myBid = nomination
     ? resolveBidAmountWithTiers(
         nomination.current_bid,
@@ -718,11 +657,7 @@ export function BidContent({
         tiers,
       )
     : 0;
-  const posKey = nomination?.position.toLowerCase() as
-    | "gkp"
-    | "def"
-    | "mid"
-    | "fwd";
+  const posKey = nomination?.position.toLowerCase() as "gkp" | "def" | "mid" | "fwd";
   const posLimits = {
     gkp: league.max_gkp ?? 2,
     def: league.max_def ?? 5,
@@ -730,8 +665,7 @@ export function BidContent({
     fwd: league.max_fwd ?? 3,
   };
   const myPosCount = nomination
-    ? (derivedTeamMeta?.squad.filter((p) => p.position === nomination.position)
-        .length ?? 0)
+    ? (derivedTeamMeta?.squad.filter((p) => p.position === nomination.position).length ?? 0)
     : 0;
   const posLimit = posLimits[posKey] ?? 99;
 
@@ -769,20 +703,12 @@ export function BidContent({
     };
   });
 
-  const totalMinAllocation = posRequirements.reduce(
-    (s, r) => s + r.minAllocation,
-    0,
-  );
+  const totalMinAllocation = posRequirements.reduce((s, r) => s + r.minAllocation, 0);
   const totalRemainingSlots = posRequirements.reduce((s, r) => s + r.need, 0);
   const surplus = Math.max(0, remaining - totalMinAllocation);
 
-  const nomStartPrice = nomination
-    ? (startPrices[nomination.position] ?? 0)
-    : 0;
-  const totalMinAllocationAfterBid = Math.max(
-    0,
-    totalMinAllocation - nomStartPrice,
-  );
+  const nomStartPrice = nomination ? (startPrices[nomination.position] ?? 0) : 0;
+  const totalMinAllocationAfterBid = Math.max(0, totalMinAllocation - nomStartPrice);
   const totalRemainingSlotsAfterBid = nomination
     ? Math.max(0, totalRemainingSlots - 1)
     : totalRemainingSlots;
@@ -813,8 +739,11 @@ export function BidContent({
     : false;
 
   let timerColor = "text-rose-600 dark:text-rose-400";
-  if (secondsLeft > 15) { timerColor = "text-primary"; }
-  else if (secondsLeft > 5) { timerColor = "text-amber-600 dark:text-amber-400"; }
+  if (secondsLeft > 15) {
+    timerColor = "text-primary";
+  } else if (secondsLeft > 5) {
+    timerColor = "text-amber-600 dark:text-amber-400";
+  }
 
   return (
     <BidUI
@@ -835,7 +764,7 @@ export function BidContent({
       myPosCount={myPosCount}
       posLimit={posLimit}
       timerColor={timerColor}
-            posRequirements={posRequirements}
+      posRequirements={posRequirements}
       totalMinAllocation={totalMinAllocation}
       totalRemainingSlots={totalRemainingSlots}
       totalMinAllocationAfterBid={totalMinAllocationAfterBid}
@@ -1040,10 +969,7 @@ function BidUI({
               <div className="flex items-start justify-between mb-4">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <Badge
-                      variant="outline"
-                      className={POSITION_COLORS[nomination.position] ?? ""}
-                    >
+                    <Badge variant="outline" className={POSITION_COLORS[nomination.position] ?? ""}>
                       {nomination.position}
                     </Badge>
                     <span className="text-xs text-muted-foreground">
@@ -1071,9 +997,7 @@ function BidUI({
                         )}
                       />
                     ) : (
-                      <span className={`text-4xl ${timerColor}`}>
-                        {timerDisplayValue}
-                      </span>
+                      <span className={`text-4xl ${timerColor}`}>{timerDisplayValue}</span>
                     )}
                   </div>
                   <div className="text-xs text-muted-foreground">
@@ -1104,10 +1028,7 @@ function BidUI({
                     <div className="my-3 border-t border-border/40" />
                     <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                       {Array.from({ length: 6 }).map((_, i) => (
-                        <div
-                          key={i}
-                          className="h-[52px] rounded-xl bg-muted"
-                        />
+                        <div key={i} className="h-[52px] rounded-xl bg-muted" />
                       ))}
                     </div>
                   </div>
@@ -1117,9 +1038,7 @@ function BidUI({
               <div className="bg-muted rounded-lg p-4 mb-4">
                 <div className="flex items-center justify-between mb-2">
                   <div className="text-xs text-muted-foreground uppercase tracking-wider">
-                    {nomination.current_bidder_id === null
-                      ? "Starting Price"
-                      : "Current Bid"}
+                    {nomination.current_bidder_id === null ? "Starting Price" : "Current Bid"}
                   </div>
                   <Drawer direction="left">
                     <DrawerTrigger asChild>
@@ -1142,12 +1061,8 @@ function BidUI({
                             key={b.id}
                             className="flex items-center justify-between text-sm bg-muted rounded px-3 py-2"
                           >
-                            <span className="text-foreground">
-                              {b.participant_name}
-                            </span>
-                            <span className="font-mono text-primary">
-                              £{b.amount}m
-                            </span>
+                            <span className="text-foreground">{b.participant_name}</span>
+                            <span className="font-mono text-primary">£{b.amount}m</span>
                           </div>
                         ))}
                         {recentBids.length === 0 && (
@@ -1194,9 +1109,7 @@ function BidUI({
               </div>
 
               <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
-                <span>
-                  Maximum bid for the player: &pound;{maxBid.toFixed(1)}m
-                </span>
+                <span>Maximum bid for the player: &pound;{maxBid.toFixed(1)}m</span>
                 {myBid > maxBid && nomination && (
                   <span className="text-yellow-400">
                     Must reserve &pound;
@@ -1229,14 +1142,12 @@ function BidUI({
                 </p>
               )}
               {myBid > remaining && (
-                <p className="text-xs text-red-400 text-center mt-2">
-                  Insufficient budget
-                </p>
+                <p className="text-xs text-red-400 text-center mt-2">Insufficient budget</p>
               )}
               {myBid > maxBid && myBid <= remaining && (
                 <p className="text-xs text-yellow-400 text-center mt-2">
-                  Must reserve &pound;{totalMinAllocationAfterBid.toFixed(1)}m
-                  for remaining {totalRemainingSlotsAfterBid} slot
+                  Must reserve &pound;{totalMinAllocationAfterBid.toFixed(1)}m for remaining{" "}
+                  {totalRemainingSlotsAfterBid} slot
                   {totalRemainingSlotsAfterBid === 1 ? "" : "s"}
                 </p>
               )}
@@ -1252,16 +1163,11 @@ function BidUI({
               )}
             </div>
           ) : auctionEvent ? (
-            <AuctionEventDisplay
-              event={auctionEvent}
-              myTeamId={myTeam?.id ?? ""}
-            />
+            <AuctionEventDisplay event={auctionEvent} myTeamId={myTeam?.id ?? ""} />
           ) : (
             <div className="flex items-center justify-center rounded-lg border border-dashed border-border bg-card min-h-[300px]">
               <div className="text-center">
-                <div className="text-4xl mb-3">
-                  {/* hourglass placeholder */}
-                </div>
+                <div className="text-4xl mb-3">{/* hourglass placeholder */}</div>
                 <p className="text-muted-foreground">Waiting for next nomination...</p>
               </div>
             </div>
@@ -1285,22 +1191,15 @@ function BidUI({
                 <span className="text-right">Min</span>
               </div>
               {posRequirements.map((r) => (
-                <div
-                  key={r.position}
-                  className="grid grid-cols-5 gap-1 text-xs"
-                >
+                <div key={r.position} className="grid grid-cols-5 gap-1 text-xs">
                   <Badge
                     variant="outline"
                     className={`text-[9px] w-fit ${POSITION_COLORS[r.position] ?? ""}`}
                   >
                     {r.position}
                   </Badge>
-                  <span className="text-center text-foreground self-center">
-                    {r.have}
-                  </span>
-                  <span className="text-center text-foreground self-center">
-                    {r.need}
-                  </span>
+                  <span className="text-center text-foreground self-center">{r.have}</span>
+                  <span className="text-center text-foreground self-center">{r.need}</span>
                   <span className="text-right font-mono text-muted-foreground self-center">
                     &pound;{r.spent.toFixed(1)}m
                   </span>
@@ -1315,9 +1214,7 @@ function BidUI({
             <div className="border-t border-border pt-3 space-y-1.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-muted-foreground">Remaining budget</span>
-                <span className="font-mono text-foreground">
-                  &pound;{remaining.toFixed(1)}m
-                </span>
+                <span className="font-mono text-foreground">&pound;{remaining.toFixed(1)}m</span>
               </div>
               <div className="flex items-center justify-between text-xs">
                 <span className="text-muted-foreground">
@@ -1355,20 +1252,14 @@ function BidUI({
                   >
                     <div className="flex items-center justify-between">
                       <span>
-                        <span className="text-foreground font-medium">
-                          {s.playerName}
-                        </span>
-                        <span className="text-muted-foreground ml-1">
-                          {s.position}
-                        </span>
+                        <span className="text-foreground font-medium">{s.playerName}</span>
+                        <span className="text-muted-foreground ml-1">{s.position}</span>
                       </span>
                       <span className="font-mono text-primary shrink-0 ml-2">
                         &pound;{s.price}m
                       </span>
                     </div>
-                    <div className="mt-0.5 text-muted-foreground truncate">
-                      {s.buyerName}
-                    </div>
+                    <div className="mt-0.5 text-muted-foreground truncate">{s.buyerName}</div>
                   </div>
                 ))
               )}
@@ -1391,9 +1282,7 @@ function BidUI({
               {teamMeta.squad.length > 0 ? (
                 <div className="space-y-1 max-h-[50vh] overflow-y-auto">
                   {(["GKP", "DEF", "MID", "FWD"] as const).map((pos) => {
-                    const players = teamMeta.squad.filter(
-                      (p) => p.position === pos,
-                    );
+                    const players = teamMeta.squad.filter((p) => p.position === pos);
                     if (players.length === 0) return null;
                     return (
                       <div key={pos} className="mb-2">
@@ -1406,12 +1295,8 @@ function BidUI({
                             className="flex items-center justify-between text-xs bg-muted rounded px-3 py-1.5 mb-0.5"
                           >
                             <div className="flex items-center gap-2 min-w-0">
-                              <span className="text-foreground truncate">
-                                {p.name}
-                              </span>
-                              <span className="text-muted-foreground shrink-0">
-                                {p.team}
-                              </span>
+                              <span className="text-foreground truncate">{p.name}</span>
+                              <span className="text-muted-foreground shrink-0">{p.team}</span>
                             </div>
                             <span className="font-mono text-muted-foreground shrink-0 ml-2">
                               &pound;{p.price}m
@@ -1436,9 +1321,7 @@ function BidUI({
                 </div>
                 <div>
                   <div className="text-xs text-muted-foreground">Spent</div>
-                  <div className="text-sm font-mono text-foreground">
-                    &pound;{teamMeta.spent}m
-                  </div>
+                  <div className="text-sm font-mono text-foreground">&pound;{teamMeta.spent}m</div>
                 </div>
                 <div>
                   <div className="text-xs text-muted-foreground">Left</div>
@@ -1459,18 +1342,11 @@ function BidUI({
               {allTeams.map((t) => (
                 <div key={t.id}>
                   <button
-                    onClick={() =>
-                      onToggleTeam(expandedTeamId === t.id ? null : t.id)
-                    }
+                    onClick={() => onToggleTeam(expandedTeamId === t.id ? null : t.id)}
                     className="w-full flex items-center justify-between gap-2 rounded bg-muted px-3 py-1.5 text-xs hover:bg-muted transition-colors cursor-pointer"
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <TeamAvatar
-                        name={t.name}
-                        color={t.color}
-                        src={t.avatar_url}
-                        size="sm"
-                      />
+                      <TeamAvatar name={t.name} color={t.color} src={t.avatar_url} size="sm" />
                       <Tooltip>
                         <TooltipTrigger render={<span />} className="text-foreground truncate">
                           {t.name}
@@ -1495,9 +1371,7 @@ function BidUI({
                         </p>
                       )}
                       {(["GKP", "DEF", "MID", "FWD"] as const).map((pos) => {
-                        const players = t.squad.filter(
-                          (p) => p.position === pos,
-                        );
+                        const players = t.squad.filter((p) => p.position === pos);
                         if (players.length === 0) return null;
                         return (
                           <div key={pos}>
@@ -1510,12 +1384,8 @@ function BidUI({
                                 className="flex items-center justify-between text-[11px] bg-card rounded px-2 py-0.5"
                               >
                                 <div className="flex items-center gap-1.5 min-w-0">
-                                  <span className="text-foreground truncate">
-                                    {p.name}
-                                  </span>
-                                  <span className="text-muted-foreground shrink-0">
-                                    {p.team}
-                                  </span>
+                                  <span className="text-foreground truncate">{p.name}</span>
+                                  <span className="text-muted-foreground shrink-0">{p.team}</span>
                                 </div>
                                 <span className="font-mono text-muted-foreground shrink-0 ml-1">
                                   &pound;{p.price}m
@@ -1537,13 +1407,7 @@ function BidUI({
   );
 }
 
-function AuctionEventDisplay({
-  event,
-  myTeamId,
-}: {
-  event: AuctionEvent;
-  myTeamId: string;
-}) {
+function AuctionEventDisplay({ event, myTeamId }: { event: AuctionEvent; myTeamId: string }) {
   const isWinner = event.type === "sold" && event.winnerId === myTeamId;
 
   const borderColor =
@@ -1554,11 +1418,7 @@ function AuctionEventDisplay({
         : "border-red-500/50";
 
   const badgeLabel =
-    event.type === "sold"
-      ? "SOLD"
-      : event.type === "unsold"
-        ? "UNSOLD"
-        : "CANCELLED";
+    event.type === "sold" ? "SOLD" : event.type === "unsold" ? "UNSOLD" : "CANCELLED";
 
   const badgeColor =
     event.type === "sold"
@@ -1571,12 +1431,8 @@ function AuctionEventDisplay({
     <div
       className={`rounded-lg border-2 ${borderColor} bg-card p-6 min-h-[300px] flex flex-col items-center justify-center text-center space-y-3`}
     >
-      <div className={`text-4xl font-bold leading-none ${badgeColor}`}>
-        {badgeLabel}
-      </div>
-      <h2 className="text-2xl font-bold text-foreground">
-        {event.fullName}
-      </h2>
+      <div className={`text-4xl font-bold leading-none ${badgeColor}`}>{badgeLabel}</div>
+      <h2 className="text-2xl font-bold text-foreground">{event.fullName}</h2>
       <p className="text-sm">
         {event.type === "sold" && isWinner ? (
           <span className="text-primary font-semibold">
@@ -1584,14 +1440,8 @@ function AuctionEventDisplay({
           </span>
         ) : event.type === "sold" ? (
           <span className="text-muted-foreground">
-            Sold to{" "}
-            <span className="font-semibold text-foreground">
-              {event.winnerName}
-            </span>{" "}
-            for{" "}
-            <span className="font-mono text-primary font-bold">
-              &pound;{event.price}m
-            </span>
+            Sold to <span className="font-semibold text-foreground">{event.winnerName}</span> for{" "}
+            <span className="font-mono text-primary font-bold">&pound;{event.price}m</span>
           </span>
         ) : event.type === "unsold" ? (
           <span className="text-yellow-400">Player went unsold</span>
@@ -1599,9 +1449,7 @@ function AuctionEventDisplay({
           <span className="text-red-400">Nomination was cancelled</span>
         )}
       </p>
-      <p className="text-xs text-muted-foreground pt-2">
-        Waiting for next nomination...
-      </p>
+      <p className="text-xs text-muted-foreground pt-2">Waiting for next nomination...</p>
     </div>
   );
 }

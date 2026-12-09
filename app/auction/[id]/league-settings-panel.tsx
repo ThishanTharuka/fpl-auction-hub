@@ -79,29 +79,32 @@ export function LeagueSettingsPanel({
   const [maxMid, setMaxMid] = useState(settings.max_mid);
   const [maxFwd, setMaxFwd] = useState(settings.max_fwd);
 
-  const resetForm = useCallback(function resetForm() {
-    setName(settings.name);
-    setAllowSpectatorChat(settings.allow_spectator_chat);
-    setRoomPassword(settings.room_password ?? "");
-    setBudget(settings.budget_per_team);
-    setTimerSeconds(settings.timer_seconds);
-    setBidIncrementTiers(
-      settings.bid_increment_tiers && settings.bid_increment_tiers.length > 0
-        ? settings.bid_increment_tiers
-        : DEFAULT_TIERS,
-    );
-    setMaxPerClub(settings.max_per_club);
-    setBaseGkp(settings.base_price_gkp);
-    setBaseDef(settings.base_price_def);
-    setBaseMid(settings.base_price_mid);
-    setBaseFwd(settings.base_price_fwd);
-    setSquadSize(settings.squad_size);
-    setMaxGkp(settings.max_gkp);
-    setMaxDef(settings.max_def);
-    setMaxMid(settings.max_mid);
-    setMaxFwd(settings.max_fwd);
-    setError(null);
-  }, [settings]);
+  const resetForm = useCallback(
+    function resetForm() {
+      setName(settings.name);
+      setAllowSpectatorChat(settings.allow_spectator_chat);
+      setRoomPassword(settings.room_password ?? "");
+      setBudget(settings.budget_per_team);
+      setTimerSeconds(settings.timer_seconds);
+      setBidIncrementTiers(
+        settings.bid_increment_tiers && settings.bid_increment_tiers.length > 0
+          ? settings.bid_increment_tiers
+          : DEFAULT_TIERS,
+      );
+      setMaxPerClub(settings.max_per_club);
+      setBaseGkp(settings.base_price_gkp);
+      setBaseDef(settings.base_price_def);
+      setBaseMid(settings.base_price_mid);
+      setBaseFwd(settings.base_price_fwd);
+      setSquadSize(settings.squad_size);
+      setMaxGkp(settings.max_gkp);
+      setMaxDef(settings.max_def);
+      setMaxMid(settings.max_mid);
+      setMaxFwd(settings.max_fwd);
+      setError(null);
+    },
+    [settings],
+  );
 
   useEffect(() => {
     if (mobileOpen && !prevOpen.current) resetForm();
@@ -202,9 +205,7 @@ export function LeagueSettingsPanel({
               onChange={(e) => setAllowSpectatorChat(e.target.checked)}
               className="mt-0.5 h-4 w-4 rounded border-border bg-background accent-primary"
             />
-            <span className="text-xs text-foreground leading-snug">
-              Allow spectators to chat
-            </span>
+            <span className="text-xs text-foreground leading-snug">Allow spectators to chat</span>
           </label>
         </div>
       </div>
@@ -216,13 +217,7 @@ export function LeagueSettingsPanel({
         </h3>
         <div className="grid grid-cols-3 gap-x-5 gap-y-3 mb-3">
           <Field label="Budget (&pound;m)">
-            <NumberInput
-              value={budget}
-              onChange={setBudget}
-              min={50}
-              max={1000}
-              step={10}
-            />
+            <NumberInput value={budget} onChange={setBudget} min={50} max={1000} step={10} />
           </Field>
           <Field label="Timer (s)">
             <NumberInput
@@ -234,13 +229,7 @@ export function LeagueSettingsPanel({
             />
           </Field>
           <Field label="Max/Club">
-            <NumberInput
-              value={maxPerClub}
-              onChange={setMaxPerClub}
-              min={1}
-              max={5}
-              step={1}
-            />
+            <NumberInput value={maxPerClub} onChange={setMaxPerClub} min={1} max={5} step={1} />
           </Field>
         </div>
         <BidIncrementTierEditor tiers={bidIncrementTiers} onChange={setBidIncrementTiers} />
@@ -261,14 +250,7 @@ export function LeagueSettingsPanel({
             ] as const
           ).map(({ pos, val, set }) => (
             <Field key={pos} label={<PosLabel pos={pos} />}>
-              <NumberInput
-                value={val}
-                onChange={set}
-                min={0.5}
-                max={20}
-                step={0.5}
-                decimals={1}
-              />
+              <NumberInput value={val} onChange={set} min={0.5} max={20} step={0.5} decimals={1} />
             </Field>
           ))}
         </div>
@@ -281,49 +263,19 @@ export function LeagueSettingsPanel({
         </h3>
         <div className="grid grid-cols-3 gap-x-5 gap-y-3">
           <Field label="Squad">
-            <NumberInput
-              value={squadSize}
-              onChange={setSquadSize}
-              min={11}
-              max={25}
-              step={1}
-            />
+            <NumberInput value={squadSize} onChange={setSquadSize} min={11} max={25} step={1} />
           </Field>
           <Field label="Max GKP">
-            <NumberInput
-              value={maxGkp}
-              onChange={setMaxGkp}
-              min={1}
-              max={5}
-              step={1}
-            />
+            <NumberInput value={maxGkp} onChange={setMaxGkp} min={1} max={5} step={1} />
           </Field>
           <Field label="Max DEF">
-            <NumberInput
-              value={maxDef}
-              onChange={setMaxDef}
-              min={1}
-              max={8}
-              step={1}
-            />
+            <NumberInput value={maxDef} onChange={setMaxDef} min={1} max={8} step={1} />
           </Field>
           <Field label="Max MID">
-            <NumberInput
-              value={maxMid}
-              onChange={setMaxMid}
-              min={1}
-              max={8}
-              step={1}
-            />
+            <NumberInput value={maxMid} onChange={setMaxMid} min={1} max={8} step={1} />
           </Field>
           <Field label="Max FWD">
-            <NumberInput
-              value={maxFwd}
-              onChange={setMaxFwd}
-              min={1}
-              max={5}
-              step={1}
-            />
+            <NumberInput value={maxFwd} onChange={setMaxFwd} min={1} max={5} step={1} />
           </Field>
         </div>
       </div>
@@ -357,10 +309,7 @@ export function LeagueSettingsPanel({
       {/* Mobile: bottom drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div
-            className="absolute inset-0 bg-black/50"
-            onClick={() => onMobileOpenChange(false)}
-          />
+          <div className="absolute inset-0 bg-black/50" onClick={() => onMobileOpenChange(false)} />
           <div className="absolute bottom-0 left-0 right-0 max-h-[85vh] bg-card rounded-t-xl border-t border-border flex flex-col overflow-hidden animate-slide-up shadow-2xl">
             <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
               <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
@@ -374,9 +323,7 @@ export function LeagueSettingsPanel({
                 ✕
               </button>
             </div>
-            <div className="overflow-y-auto overscroll-contain flex-1 p-5">
-              {formContent}
-            </div>
+            <div className="overflow-y-auto overscroll-contain flex-1 p-5">{formContent}</div>
           </div>
         </div>
       )}
@@ -384,13 +331,7 @@ export function LeagueSettingsPanel({
   );
 }
 
-function Field({
-  label,
-  children,
-}: {
-  label: React.ReactNode;
-  children: React.ReactNode;
-}) {
+function Field({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
   return (
     <div>
       <label className="block text-xs text-muted-foreground mb-1.5">{label}</label>

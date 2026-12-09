@@ -8,12 +8,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import {
-  Users,
-  BarChart3,
-  AlertCircle,
-  ArrowRightLeft,
-} from "lucide-react";
+import { Users, BarChart3, AlertCircle, ArrowRightLeft } from "lucide-react";
 import type {
   FixtureBreakdownResult,
   PlayerBreakdown,
@@ -214,7 +209,9 @@ export function FixtureBreakdownModal({
             <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold block">
               {side}
             </span>
-            <h3 className="text-sm sm:text-base font-bold text-foreground truncate">{team.teamName}</h3>
+            <h3 className="text-sm sm:text-base font-bold text-foreground truncate">
+              {team.teamName}
+            </h3>
           </div>
 
           <div className="flex items-center gap-1.5 flex-wrap justify-end">
@@ -331,20 +328,67 @@ export function FixtureBreakdownModal({
       highlightLower?: boolean;
     }> = [
       { label: "Formation", homeVal: hStats.formation, awayVal: aStats.formation },
-      { label: "Total Match Points", homeVal: `${home.netPoints} pts`, awayVal: `${away.netPoints} pts`, highlightHigher: true },
-      { label: "Captain", homeVal: `${hStats.captainName} (${hStats.captainPoints} pts)`, awayVal: `${aStats.captainName} (${aStats.captainPoints} pts)` },
-      { label: "Goals Scored", homeVal: hStats.goals, awayVal: aStats.goals, highlightHigher: true },
+      {
+        label: "Total Match Points",
+        homeVal: `${home.netPoints} pts`,
+        awayVal: `${away.netPoints} pts`,
+        highlightHigher: true,
+      },
+      {
+        label: "Captain",
+        homeVal: `${hStats.captainName} (${hStats.captainPoints} pts)`,
+        awayVal: `${aStats.captainName} (${aStats.captainPoints} pts)`,
+      },
+      {
+        label: "Goals Scored",
+        homeVal: hStats.goals,
+        awayVal: aStats.goals,
+        highlightHigher: true,
+      },
       { label: "Assists", homeVal: hStats.assists, awayVal: aStats.assists, highlightHigher: true },
-      { label: "Clean Sheets", homeVal: hStats.cleanSheets, awayVal: aStats.cleanSheets, highlightHigher: true },
-      { label: "Goals Conceded (Def)", homeVal: hStats.goalsConceded ?? 0, awayVal: aStats.goalsConceded ?? 0, highlightLower: true },
-      { label: "Goalkeeper Saves", homeVal: hStats.saves, awayVal: aStats.saves, highlightHigher: true },
-      { label: "Bonus Points", homeVal: hStats.bonus, awayVal: aStats.bonus, highlightHigher: true },
+      {
+        label: "Clean Sheets",
+        homeVal: hStats.cleanSheets,
+        awayVal: aStats.cleanSheets,
+        highlightHigher: true,
+      },
+      {
+        label: "Goals Conceded (Def)",
+        homeVal: hStats.goalsConceded ?? 0,
+        awayVal: aStats.goalsConceded ?? 0,
+        highlightLower: true,
+      },
+      {
+        label: "Goalkeeper Saves",
+        homeVal: hStats.saves,
+        awayVal: aStats.saves,
+        highlightHigher: true,
+      },
+      {
+        label: "Bonus Points",
+        homeVal: hStats.bonus,
+        awayVal: aStats.bonus,
+        highlightHigher: true,
+      },
       { label: "Yellow Cards", homeVal: hStats.yellowCards, awayVal: aStats.yellowCards },
       { label: "Red Cards", homeVal: hStats.redCards, awayVal: aStats.redCards },
       { label: "Own Goals", homeVal: hStats.ownGoals, awayVal: aStats.ownGoals },
-      { label: "Penalties Saved", homeVal: hStats.penaltiesSaved, awayVal: aStats.penaltiesSaved, highlightHigher: true },
-      { label: "Transfer Hits Deducted", homeVal: home.transferCost > 0 ? `-${home.transferCost} pts` : "0", awayVal: away.transferCost > 0 ? `-${away.transferCost} pts` : "0" },
-      { label: "Bench Points", homeVal: `${home.benchPoints} pts`, awayVal: `${away.benchPoints} pts` },
+      {
+        label: "Penalties Saved",
+        homeVal: hStats.penaltiesSaved,
+        awayVal: aStats.penaltiesSaved,
+        highlightHigher: true,
+      },
+      {
+        label: "Transfer Hits Deducted",
+        homeVal: home.transferCost > 0 ? `-${home.transferCost} pts` : "0",
+        awayVal: away.transferCost > 0 ? `-${away.transferCost} pts` : "0",
+      },
+      {
+        label: "Bench Points",
+        homeVal: `${home.benchPoints} pts`,
+        awayVal: `${away.benchPoints} pts`,
+      },
       { label: "Active Chip", homeVal: home.chip ?? "None", awayVal: away.chip ?? "None" },
     ];
 
@@ -363,20 +407,30 @@ export function FixtureBreakdownModal({
         {/* Teams Header Row */}
         <div className="grid grid-cols-3 items-center text-center pb-2.5 border-b border-border">
           <div className="text-left space-y-0.5">
-            <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Home</span>
+            <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">
+              Home
+            </span>
             <p className="text-xs sm:text-sm font-bold text-foreground truncate">{home.teamName}</p>
-            <span className="text-base sm:text-lg font-extrabold text-primary">{home.netPoints}</span>
+            <span className="text-base sm:text-lg font-extrabold text-primary">
+              {home.netPoints}
+            </span>
           </div>
 
           <div className="space-y-0.5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">VS</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              VS
+            </span>
             <div className="text-[10px] text-muted-foreground">GW {gw}</div>
           </div>
 
           <div className="text-right space-y-0.5">
-            <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Away</span>
+            <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">
+              Away
+            </span>
             <p className="text-xs sm:text-sm font-bold text-foreground truncate">{away.teamName}</p>
-            <span className="text-base sm:text-lg font-extrabold text-primary">{away.netPoints}</span>
+            <span className="text-base sm:text-lg font-extrabold text-primary">
+              {away.netPoints}
+            </span>
           </div>
         </div>
 
@@ -385,10 +439,18 @@ export function FixtureBreakdownModal({
           {statsList.map((s, idx) => {
             const hNum = typeof s.homeVal === "number" ? s.homeVal : null;
             const aNum = typeof s.awayVal === "number" ? s.awayVal : null;
-            const isHomeHigher = Boolean(s.highlightHigher && hNum !== null && aNum !== null && hNum > aNum);
-            const isAwayHigher = Boolean(s.highlightHigher && hNum !== null && aNum !== null && aNum > hNum);
-            const isHomeLower = Boolean(s.highlightLower && hNum !== null && aNum !== null && hNum < aNum);
-            const isAwayLower = Boolean(s.highlightLower && hNum !== null && aNum !== null && aNum < hNum);
+            const isHomeHigher = Boolean(
+              s.highlightHigher && hNum !== null && aNum !== null && hNum > aNum,
+            );
+            const isAwayHigher = Boolean(
+              s.highlightHigher && hNum !== null && aNum !== null && aNum > hNum,
+            );
+            const isHomeLower = Boolean(
+              s.highlightLower && hNum !== null && aNum !== null && hNum < aNum,
+            );
+            const isAwayLower = Boolean(
+              s.highlightLower && hNum !== null && aNum !== null && aNum < hNum,
+            );
             const isHomeBest = isHomeHigher || isHomeLower;
             const isAwayBest = isAwayHigher || isAwayLower;
 
@@ -428,10 +490,7 @@ export function FixtureBreakdownModal({
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {[0, 1].map((sideIdx) => (
-          <div
-            key={sideIdx}
-            className="rounded-lg border border-border bg-card p-3 space-y-2.5"
-          >
+          <div key={sideIdx} className="rounded-lg border border-border bg-card p-3 space-y-2.5">
             {/* Team Header Skeleton */}
             <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2">
               <div className="space-y-1">

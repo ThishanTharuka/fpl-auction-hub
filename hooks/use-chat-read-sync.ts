@@ -25,19 +25,13 @@ export function useChatReadBroadcaster(leagueId: string) {
     };
   }, [leagueId]);
 
-  return useCallback(
-    (messageId: number) => {
-      const event: ReadEvent = { type: READ_EVENT, messageId };
-      channelRef.current?.postMessage(event);
-    },
-    [],
-  );
+  return useCallback((messageId: number) => {
+    const event: ReadEvent = { type: READ_EVENT, messageId };
+    channelRef.current?.postMessage(event);
+  }, []);
 }
 
-export function useChatReadListener(
-  leagueId: string,
-  onRead: (messageId: number) => void,
-) {
+export function useChatReadListener(leagueId: string, onRead: (messageId: number) => void) {
   const onReadRef = useRef(onRead);
 
   useEffect(() => {

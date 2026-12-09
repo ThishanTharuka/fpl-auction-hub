@@ -46,7 +46,9 @@ export function TournamentFixtures({
   const [groupFilter, setGroupFilter] = useState<"all" | "A" | "B">("all");
   const [userSelectedGwFilter, setUserSelectedGwFilter] = useState<number | "all" | null>(null);
   const selectedGwFilter = userSelectedGwFilter ?? defaultGw;
-  const [selectedModalFixture, setSelectedModalFixture] = useState<CompetitionFixtureRow | null>(null);
+  const [selectedModalFixture, setSelectedModalFixture] = useState<CompetitionFixtureRow | null>(
+    null,
+  );
 
   const fixtureGroupLabel = useCallback(
     (f: CompetitionFixtureRow) => {
@@ -223,8 +225,8 @@ export function TournamentFixtures({
                     isSelected
                       ? "bg-primary text-primary-foreground font-semibold shadow-xs"
                       : isLive
-                      ? "bg-primary/15 text-primary border border-primary/40 hover:bg-primary/25"
-                      : "bg-muted text-muted-foreground hover:text-foreground border border-border"
+                        ? "bg-primary/15 text-primary border border-primary/40 hover:bg-primary/25"
+                        : "bg-muted text-muted-foreground hover:text-foreground border border-border"
                   }`}
                 >
                   <span>GW {gw}</span>
@@ -271,8 +273,8 @@ export function TournamentFixtures({
                 isLiveGw
                   ? "border-primary/40 bg-card shadow-[0_0_20px_rgba(0,122,67,0.08)] dark:shadow-[0_0_20px_rgba(0,228,120,0.05)]"
                   : isAdminSelected
-                  ? "border-primary/30 bg-card"
-                  : "border-border bg-card"
+                    ? "border-primary/30 bg-card"
+                    : "border-border bg-card"
               }`}
             >
               {/* Gameweek Accordion Header */}
@@ -286,7 +288,11 @@ export function TournamentFixtures({
                     Gameweek {gw}
                   </span>
                   <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-muted text-muted-foreground border border-border">
-                    {isLiveGw ? "In Progress" : isComplete ? "Finished" : `${scoredCount}/${totalCount} Scored`}
+                    {isLiveGw
+                      ? "In Progress"
+                      : isComplete
+                        ? "Finished"
+                        : `${scoredCount}/${totalCount} Scored`}
                   </span>
                 </div>
 
@@ -299,7 +305,11 @@ export function TournamentFixtures({
                   )}
                   {selectedGwFilter === "all" && (
                     <span className="text-muted-foreground">
-                      {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                      {isExpanded ? (
+                        <ChevronUp className="h-4 w-4" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4" />
+                      )}
                     </span>
                   )}
                 </div>
@@ -312,249 +322,257 @@ export function TournamentFixtures({
                     <p className="py-6 text-center text-xs text-muted-foreground">
                       No fixtures matching this filter in Gameweek {gw}.
                     </p>
-                  ) : (() => {
-                    const groupAFixtures = rows.filter((f) => {
-                      if (f.stage !== "group") return false;
-                      const hGroup = f.home_team_id ? teamById.get(f.home_team_id)?.group_label : null;
-                      const aGroup = f.away_team_id ? teamById.get(f.away_team_id)?.group_label : null;
-                      return hGroup === "A" && aGroup === "A";
-                    });
+                  ) : (
+                    (() => {
+                      const groupAFixtures = rows.filter((f) => {
+                        if (f.stage !== "group") return false;
+                        const hGroup = f.home_team_id
+                          ? teamById.get(f.home_team_id)?.group_label
+                          : null;
+                        const aGroup = f.away_team_id
+                          ? teamById.get(f.away_team_id)?.group_label
+                          : null;
+                        return hGroup === "A" && aGroup === "A";
+                      });
 
-                    const groupBFixtures = rows.filter((f) => {
-                      if (f.stage !== "group") return false;
-                      const hGroup = f.home_team_id ? teamById.get(f.home_team_id)?.group_label : null;
-                      const aGroup = f.away_team_id ? teamById.get(f.away_team_id)?.group_label : null;
-                      return hGroup === "B" && aGroup === "B";
-                    });
+                      const groupBFixtures = rows.filter((f) => {
+                        if (f.stage !== "group") return false;
+                        const hGroup = f.home_team_id
+                          ? teamById.get(f.home_team_id)?.group_label
+                          : null;
+                        const aGroup = f.away_team_id
+                          ? teamById.get(f.away_team_id)?.group_label
+                          : null;
+                        return hGroup === "B" && aGroup === "B";
+                      });
 
-                    const otherFixtures = rows.filter((f) => {
-                      return !groupAFixtures.includes(f) && !groupBFixtures.includes(f);
-                    });
+                      const otherFixtures = rows.filter((f) => {
+                        return !groupAFixtures.includes(f) && !groupBFixtures.includes(f);
+                      });
 
-                    const isTwoGroupSplit =
-                      groupFilter === "all" &&
-                      groupAFixtures.length > 0 &&
-                      groupBFixtures.length > 0;
+                      const isTwoGroupSplit =
+                        groupFilter === "all" &&
+                        groupAFixtures.length > 0 &&
+                        groupBFixtures.length > 0;
 
-                    const renderCard = (f: CompetitionFixtureRow) => {
-                      const hTeam = f.home_team_id ? teamById.get(f.home_team_id) : null;
-                      const aTeam = f.away_team_id ? teamById.get(f.away_team_id) : null;
-                      const homeName = hTeam?.name ?? "TBD";
-                      const awayName = aTeam?.name ?? "TBD";
-                      const isScored = f.status === "scored";
+                      const renderCard = (f: CompetitionFixtureRow) => {
+                        const hTeam = f.home_team_id ? teamById.get(f.home_team_id) : null;
+                        const aTeam = f.away_team_id ? teamById.get(f.away_team_id) : null;
+                        const homeName = hTeam?.name ?? "TBD";
+                        const awayName = aTeam?.name ?? "TBD";
+                        const isScored = f.status === "scored";
 
-                      const hPts = f.home_points ?? 0;
-                      const aPts = f.away_points ?? 0;
-                      const isHomeWinner = isScored && hPts > aPts;
-                      const isAwayWinner = isScored && aPts > hPts;
-                      const isDraw = isScored && hPts === aPts;
-                      const isFutureGw =
-                        typeof (liveGameweek ?? currentGameweek) === "number" &&
-                        (f.gw as number) > (liveGameweek ?? currentGameweek)!;
+                        const hPts = f.home_points ?? 0;
+                        const aPts = f.away_points ?? 0;
+                        const isHomeWinner = isScored && hPts > aPts;
+                        const isAwayWinner = isScored && aPts > hPts;
+                        const isDraw = isScored && hPts === aPts;
+                        const isFutureGw =
+                          typeof (liveGameweek ?? currentGameweek) === "number" &&
+                          (f.gw as number) > (liveGameweek ?? currentGameweek)!;
 
-                      return (
-                        <div
-                          key={f.id}
-                          className={`rounded-lg border transition-all duration-150 p-3 space-y-2.5 shadow-xs ${
-                            isLiveGw
-                              ? "border-primary/40 bg-card hover:border-primary/60 hover:bg-muted/20"
-                              : "border-border bg-card hover:border-primary/30 hover:bg-muted/15"
-                          }`}
-                        >
-                          {/* Card Top Pill: Group/Phase and Match Status */}
-                          <div className="flex items-center justify-between text-[10px] sm:text-[11px]">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded font-medium bg-muted text-muted-foreground border border-border">
-                              {fixtureGroupLabel(f)}
-                            </span>
-                            {isLiveGw ? (
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full font-semibold bg-primary/15 text-primary border border-primary/30">
-                                <span className="h-1 w-1 rounded-full bg-primary animate-pulse-slow shadow-[0_0_6px_rgba(0,228,120,0.8)]" />
-                                Live
+                        return (
+                          <div
+                            key={f.id}
+                            className={`rounded-lg border transition-all duration-150 p-3 space-y-2.5 shadow-xs ${
+                              isLiveGw
+                                ? "border-primary/40 bg-card hover:border-primary/60 hover:bg-muted/20"
+                                : "border-border bg-card hover:border-primary/30 hover:bg-muted/15"
+                            }`}
+                          >
+                            {/* Card Top Pill: Group/Phase and Match Status */}
+                            <div className="flex items-center justify-between text-[10px] sm:text-[11px]">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded font-medium bg-muted text-muted-foreground border border-border">
+                                {fixtureGroupLabel(f)}
                               </span>
-                            ) : isScored ? (
-                              <span className="font-semibold text-muted-foreground uppercase tracking-wider">
-                                Final
-                              </span>
-                            ) : (
-                              <span className="text-muted-foreground uppercase tracking-wider">
-                                Scheduled
-                              </span>
+                              {isLiveGw ? (
+                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full font-semibold bg-primary/15 text-primary border border-primary/30">
+                                  <span className="h-1 w-1 rounded-full bg-primary animate-pulse-slow shadow-[0_0_6px_rgba(0,228,120,0.8)]" />
+                                  Live
+                                </span>
+                              ) : isScored ? (
+                                <span className="font-semibold text-muted-foreground uppercase tracking-wider">
+                                  Final
+                                </span>
+                              ) : (
+                                <span className="text-muted-foreground uppercase tracking-wider">
+                                  Scheduled
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Matchup Rows */}
+                            <div className="space-y-1.5">
+                              {/* Home Team */}
+                              <div className="flex items-center justify-between gap-2.5">
+                                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                  <TeamAvatar
+                                    name={homeName}
+                                    src={hTeam?.avatar_url ?? null}
+                                    color={hTeam?.color ?? null}
+                                    size="sm"
+                                  />
+                                  <span
+                                    className={`text-xs sm:text-sm truncate ${
+                                      isScored && isHomeWinner
+                                        ? "font-semibold text-foreground"
+                                        : isScored && isAwayWinner
+                                          ? "text-muted-foreground"
+                                          : "text-foreground"
+                                    }`}
+                                    title={homeName}
+                                  >
+                                    {homeName}
+                                  </span>
+                                </div>
+                                {isScored ? (
+                                  <span
+                                    className={`text-xs sm:text-sm font-bold tabular-nums shrink-0 px-2 py-0.5 rounded ${
+                                      isHomeWinner
+                                        ? "text-primary bg-primary/10"
+                                        : isDraw
+                                          ? "text-foreground bg-muted"
+                                          : "text-muted-foreground"
+                                    }`}
+                                  >
+                                    {f.home_points}
+                                  </span>
+                                ) : (
+                                  <span className="text-xs text-muted-foreground tabular-nums shrink-0 px-1">
+                                    -
+                                  </span>
+                                )}
+                              </div>
+
+                              {/* Subtle Hairline Divider */}
+                              <div className="h-px bg-border/40" />
+
+                              {/* Away Team */}
+                              <div className="flex items-center justify-between gap-2.5">
+                                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                  <TeamAvatar
+                                    name={awayName}
+                                    src={aTeam?.avatar_url ?? null}
+                                    color={aTeam?.color ?? null}
+                                    size="sm"
+                                  />
+                                  <span
+                                    className={`text-xs sm:text-sm truncate ${
+                                      isScored && isAwayWinner
+                                        ? "font-semibold text-foreground"
+                                        : isScored && isHomeWinner
+                                          ? "text-muted-foreground"
+                                          : "text-foreground"
+                                    }`}
+                                    title={awayName}
+                                  >
+                                    {awayName}
+                                  </span>
+                                </div>
+                                {isScored ? (
+                                  <span
+                                    className={`text-xs sm:text-sm font-bold tabular-nums shrink-0 px-2 py-0.5 rounded ${
+                                      isAwayWinner
+                                        ? "text-primary bg-primary/10"
+                                        : isDraw
+                                          ? "text-foreground bg-muted"
+                                          : "text-muted-foreground"
+                                    }`}
+                                  >
+                                    {f.away_points}
+                                  </span>
+                                ) : (
+                                  <span className="text-xs text-muted-foreground tabular-nums shrink-0 px-1">
+                                    -
+                                  </span>
+                                )}
+                              </div>
+
+                              {/* Fixture Card Footer: Subtle Breakdown Trigger */}
+                              <div className="pt-2 flex items-center justify-between border-t border-border/40 text-[11px]">
+                                {isFutureGw && !isScored ? (
+                                  <span className="text-[10px] text-muted-foreground/70 italic">
+                                    Lineups revealed at deadline
+                                  </span>
+                                ) : (
+                                  <>
+                                    <span className="text-[10px] text-muted-foreground/70">
+                                      {isScored ? "Final match points" : "Live match details"}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => setSelectedModalFixture(f)}
+                                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold text-foreground bg-muted border border-border hover:border-primary/50 hover:bg-primary/10 hover:text-primary transition-all duration-150 active:scale-[0.98] shadow-xs cursor-pointer"
+                                    >
+                                      <Users className="h-3 w-3 text-primary" />
+                                      <span>Breakdown</span>
+                                    </button>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      };
+
+                      if (isTwoGroupSplit) {
+                        return (
+                          <div className="space-y-4 pt-1">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                              {/* Left Side: Group A */}
+                              <div className="space-y-2.5">
+                                <div className="flex items-center justify-between px-1 pb-1.5 border-b border-border/60">
+                                  <div className="flex items-center gap-2">
+                                    <span className="inline-block h-2 w-2 rounded-full bg-primary" />
+                                    <span className="text-xs font-bold text-foreground uppercase tracking-wider">
+                                      Group A
+                                    </span>
+                                  </div>
+                                  <span className="text-[11px] text-muted-foreground font-medium">
+                                    {groupAFixtures.filter((f) => f.status === "scored").length}/
+                                    {groupAFixtures.length} Scored
+                                  </span>
+                                </div>
+                                <div className="space-y-2.5">{groupAFixtures.map(renderCard)}</div>
+                              </div>
+
+                              {/* Right Side: Group B */}
+                              <div className="space-y-2.5">
+                                <div className="flex items-center justify-between px-1 pb-1.5 border-b border-border/60">
+                                  <div className="flex items-center gap-2">
+                                    <span className="inline-block h-2 w-2 rounded-full bg-primary" />
+                                    <span className="text-xs font-bold text-foreground uppercase tracking-wider">
+                                      Group B
+                                    </span>
+                                  </div>
+                                  <span className="text-[11px] text-muted-foreground font-medium">
+                                    {groupBFixtures.filter((f) => f.status === "scored").length}/
+                                    {groupBFixtures.length} Scored
+                                  </span>
+                                </div>
+                                <div className="space-y-2.5">{groupBFixtures.map(renderCard)}</div>
+                              </div>
+                            </div>
+
+                            {/* Additional / Knockout fixtures if any */}
+                            {otherFixtures.length > 0 && (
+                              <div className="space-y-2.5 pt-2 border-t border-border/40">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                  {otherFixtures.map(renderCard)}
+                                </div>
+                              </div>
                             )}
                           </div>
+                        );
+                      }
 
-                          {/* Matchup Rows */}
-                          <div className="space-y-1.5">
-                            {/* Home Team */}
-                            <div className="flex items-center justify-between gap-2.5">
-                              <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                                <TeamAvatar
-                                  name={homeName}
-                                  src={hTeam?.avatar_url ?? null}
-                                  color={hTeam?.color ?? null}
-                                  size="sm"
-                                />
-                                <span
-                                  className={`text-xs sm:text-sm truncate ${
-                                    isScored && isHomeWinner
-                                      ? "font-semibold text-foreground"
-                                      : isScored && isAwayWinner
-                                      ? "text-muted-foreground"
-                                      : "text-foreground"
-                                  }`}
-                                  title={homeName}
-                                >
-                                  {homeName}
-                                </span>
-                              </div>
-                              {isScored ? (
-                                <span
-                                  className={`text-xs sm:text-sm font-bold tabular-nums shrink-0 px-2 py-0.5 rounded ${
-                                    isHomeWinner
-                                      ? "text-primary bg-primary/10"
-                                      : isDraw
-                                      ? "text-foreground bg-muted"
-                                      : "text-muted-foreground"
-                                  }`}
-                                >
-                                  {f.home_points}
-                                </span>
-                              ) : (
-                                <span className="text-xs text-muted-foreground tabular-nums shrink-0 px-1">
-                                  -
-                                </span>
-                              )}
-                            </div>
-
-                            {/* Subtle Hairline Divider */}
-                            <div className="h-px bg-border/40" />
-
-                            {/* Away Team */}
-                            <div className="flex items-center justify-between gap-2.5">
-                              <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                                <TeamAvatar
-                                  name={awayName}
-                                  src={aTeam?.avatar_url ?? null}
-                                  color={aTeam?.color ?? null}
-                                  size="sm"
-                                />
-                                <span
-                                  className={`text-xs sm:text-sm truncate ${
-                                    isScored && isAwayWinner
-                                      ? "font-semibold text-foreground"
-                                      : isScored && isHomeWinner
-                                      ? "text-muted-foreground"
-                                      : "text-foreground"
-                                  }`}
-                                  title={awayName}
-                                >
-                                  {awayName}
-                                </span>
-                              </div>
-                              {isScored ? (
-                                <span
-                                  className={`text-xs sm:text-sm font-bold tabular-nums shrink-0 px-2 py-0.5 rounded ${
-                                    isAwayWinner
-                                      ? "text-primary bg-primary/10"
-                                      : isDraw
-                                      ? "text-foreground bg-muted"
-                                      : "text-muted-foreground"
-                                  }`}
-                                >
-                                  {f.away_points}
-                                </span>
-                              ) : (
-                                <span className="text-xs text-muted-foreground tabular-nums shrink-0 px-1">
-                                  -
-                                </span>
-                              )}
-                            </div>
-
-                            {/* Fixture Card Footer: Subtle Breakdown Trigger */}
-                            <div className="pt-2 flex items-center justify-between border-t border-border/40 text-[11px]">
-                              {isFutureGw && !isScored ? (
-                                <span className="text-[10px] text-muted-foreground/70 italic">
-                                  Lineups revealed at deadline
-                                </span>
-                              ) : (
-                                <>
-                                  <span className="text-[10px] text-muted-foreground/70">
-                                    {isScored ? "Final match points" : "Live match details"}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() => setSelectedModalFixture(f)}
-                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold text-foreground bg-muted border border-border hover:border-primary/50 hover:bg-primary/10 hover:text-primary transition-all duration-150 active:scale-[0.98] shadow-xs cursor-pointer"
-                                  >
-                                    <Users className="h-3 w-3 text-primary" />
-                                    <span>Breakdown</span>
-                                  </button>
-                                </>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    };
-
-                    if (isTwoGroupSplit) {
                       return (
-                        <div className="space-y-4 pt-1">
-                          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                            {/* Left Side: Group A */}
-                            <div className="space-y-2.5">
-                              <div className="flex items-center justify-between px-1 pb-1.5 border-b border-border/60">
-                                <div className="flex items-center gap-2">
-                                  <span className="inline-block h-2 w-2 rounded-full bg-primary" />
-                                  <span className="text-xs font-bold text-foreground uppercase tracking-wider">
-                                    Group A
-                                  </span>
-                                </div>
-                                <span className="text-[11px] text-muted-foreground font-medium">
-                                  {groupAFixtures.filter((f) => f.status === "scored").length}/{groupAFixtures.length} Scored
-                                </span>
-                              </div>
-                              <div className="space-y-2.5">
-                                {groupAFixtures.map(renderCard)}
-                              </div>
-                            </div>
-
-                            {/* Right Side: Group B */}
-                            <div className="space-y-2.5">
-                              <div className="flex items-center justify-between px-1 pb-1.5 border-b border-border/60">
-                                <div className="flex items-center gap-2">
-                                  <span className="inline-block h-2 w-2 rounded-full bg-primary" />
-                                  <span className="text-xs font-bold text-foreground uppercase tracking-wider">
-                                    Group B
-                                  </span>
-                                </div>
-                                <span className="text-[11px] text-muted-foreground font-medium">
-                                  {groupBFixtures.filter((f) => f.status === "scored").length}/{groupBFixtures.length} Scored
-                                </span>
-                              </div>
-                              <div className="space-y-2.5">
-                                {groupBFixtures.map(renderCard)}
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Additional / Knockout fixtures if any */}
-                          {otherFixtures.length > 0 && (
-                            <div className="space-y-2.5 pt-2 border-t border-border/40">
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                {otherFixtures.map(renderCard)}
-                              </div>
-                            </div>
-                          )}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                          {rows.map(renderCard)}
                         </div>
                       );
-                    }
-
-                    return (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-                        {rows.map(renderCard)}
-                      </div>
-                    );
-                  })()}
+                    })()
+                  )}
                 </div>
               )}
             </div>

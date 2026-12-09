@@ -32,9 +32,7 @@ export function RefreshFplDataButton() {
       onClick={handleRefresh}
       className="press h-8 border-[#3b4b3d] text-[#b9cbb9] hover:text-[#d6e4f9] hover:bg-[#1e2b3b]"
     >
-      <RefreshCw
-        className={`h-3.5 w-3.5 mr-1 ${loading ? "animate-spin" : ""}`}
-      />
+      <RefreshCw className={`h-3.5 w-3.5 mr-1 ${loading ? "animate-spin" : ""}`} />
       {loading ? "Refreshing..." : "Refresh"}
     </Button>
   );

@@ -55,7 +55,10 @@ const basePlayer: EnrichedPlayer = {
   avg_fdr_next5: 3.0,
 };
 
-function makePlayer(position: EnrichedPlayer["position"], overrides?: Partial<EnrichedPlayer>): EnrichedPlayer {
+function makePlayer(
+  position: EnrichedPlayer["position"],
+  overrides?: Partial<EnrichedPlayer>,
+): EnrichedPlayer {
   return { ...basePlayer, position, ...overrides };
 }
 

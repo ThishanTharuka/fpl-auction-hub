@@ -1,15 +1,9 @@
 import { describe, it, expect, vi } from "vitest";
 import { scoreGameweek } from "@/lib/tournament/scoring";
 import type { ManagerGameweekScore } from "@/lib/tournament/scoring";
-import type {
-  CompetitionFixtureRow,
-  CompetitionTeamRow,
-} from "@/lib/tournament/types";
+import type { CompetitionFixtureRow, CompetitionTeamRow } from "@/lib/tournament/types";
 
-const team = (
-  id: string,
-  manager: number | null,
-): CompetitionTeamRow => ({
+const team = (id: string, manager: number | null): CompetitionTeamRow => ({
   id,
   competition_id: "c1",
   group_label: "A",
@@ -60,13 +54,8 @@ const score = (points: number, chip: string | null = null): ManagerGameweekScore
 describe("scoreGameweek", () => {
   it("fetches and records points for fixtures with linked managers", async () => {
     const teams = [team("t1", 101), team("t2", 102), team("t3", 103)];
-    const fixtures = [
-      fixture("f1", "t1", "t2"),
-      fixture("f2", "t1", "t3"),
-    ];
-    const fetchScore = vi.fn(async (manager: number, gw: number) =>
-      score(manager * 10 + gw),
-    );
+    const fixtures = [fixture("f1", "t1", "t2"), fixture("f2", "t1", "t3")];
+    const fetchScore = vi.fn(async (manager: number, gw: number) => score(manager * 10 + gw));
 
     const result = await scoreGameweek({
       gw: 5,

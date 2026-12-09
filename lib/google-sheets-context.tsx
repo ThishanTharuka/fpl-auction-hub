@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useCallback,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useCallback, useRef, useState, type ReactNode } from "react";
 import { createSheet, writeToSheet } from "./google-sheets-client";
 
 // ─── Google Identity Services types (loaded at runtime from CDN) ──────────────
@@ -46,23 +39,13 @@ interface GisWindow {
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
-type SheetStatus =
-  | "idle"
-  | "connecting"
-  | "ready"
-  | "exporting"
-  | "done"
-  | "error";
+type SheetStatus = "idle" | "connecting" | "ready" | "exporting" | "done" | "error";
 
 interface GoogleSheetsContextValue {
   status: SheetStatus;
   error: string | null;
   sheetUrl: string | null;
-  exportToSheet: (
-    headers: string[],
-    rows: (string | number)[][],
-    title?: string,
-  ) => Promise<void>;
+  exportToSheet: (headers: string[], rows: (string | number)[][], title?: string) => Promise<void>;
   reset: () => void;
 }
 
@@ -80,17 +63,14 @@ function loadGisScript(): Promise<void> {
     script.src = "https://accounts.google.com/gsi/client";
     script.async = true;
     script.onload = () => resolve();
-    script.onerror = () =>
-      reject(new Error("Failed to load Google Identity Services"));
+    script.onerror = () => reject(new Error("Failed to load Google Identity Services"));
     document.head.appendChild(script);
   });
 }
 
 // ─── Provider ──────────────────────────────────────────────────────────────────
 
-export function GoogleSheetsProvider({
-  children,
-}: Readonly<{ children: ReactNode }>) {
+export function GoogleSheetsProvider({ children }: Readonly<{ children: ReactNode }>) {
   const [state, setState] = useState<{
     status: SheetStatus;
     error: string | null;
@@ -100,11 +80,7 @@ export function GoogleSheetsProvider({
   const tokenRef = useRef<string | null>(null);
 
   const exportToSheet = useCallback(
-    async (
-      headers: string[],
-      rows: (string | number)[][],
-      title?: string,
-    ) => {
+    async (headers: string[], rows: (string | number)[][], title?: string) => {
       try {
         // Step 1 — authenticate if no token yet
         if (!tokenRef.current) {
@@ -132,36 +108,21 @@ export function GoogleSheetsProvider({
                 if (response.access_token) {
                   resolve(response.access_token);
                 } else if (response.error === "access_denied") {
-                  reject(
-                    new Error(
-                      "Access denied — you cancelled the authorization",
-                    ),
-                  );
+                  reject(new Error("Access denied — you cancelled the authorization"));
                 } else {
-                  reject(
-                    new Error(
-                      response.error_description ?? "OAuth failed",
-                    ),
-                  );
+                  reject(new Error(response.error_description ?? "OAuth failed"));
                 }
               },
               error_callback: (err: GisError) => {
-                  if (err.type === "popup_closed") {
-                    reject(new Error("Sign-in popup was closed"));
-                  } else if (err.type === "popup_failed_to_open") {
-                    reject(
-                      new Error(
-                        "Pop-up blocked. Allow pop-ups for this site and try again.",
-                      ),
-                    );
-                  } else {
-                    reject(
-                      new Error(err.message ?? "Authentication failed"),
-                    );
-                  }
-                },
+                if (err.type === "popup_closed") {
+                  reject(new Error("Sign-in popup was closed"));
+                } else if (err.type === "popup_failed_to_open") {
+                  reject(new Error("Pop-up blocked. Allow pop-ups for this site and try again."));
+                } else {
+                  reject(new Error(err.message ?? "Authentication failed"));
+                }
               },
-            );
+            });
             client.requestAccessToken();
           });
 
@@ -171,22 +132,12 @@ export function GoogleSheetsProvider({
         // Step 2 — create sheet and write data
         setState({ status: "exporting", error: null, sheetUrl: null });
 
-        const sheetTitle =
-          title ??
-          `FPL Players - ${new Date().toISOString().slice(0, 10)}`;
+        const sheetTitle = title ?? `FPL Players - ${new Date().toISOString().slice(0, 10)}`;
 
-        const { spreadsheetId, spreadsheetUrl } = await createSheet(
-          tokenRef.current,
-          sheetTitle,
-        );
+        const { spreadsheetId, spreadsheetUrl } = await createSheet(tokenRef.current, sheetTitle);
 
         const values = [headers, ...rows];
-        await writeToSheet(
-          tokenRef.current,
-          spreadsheetId,
-          "Players!A1",
-          values,
-        );
+        await writeToSheet(tokenRef.current, spreadsheetId, "Players!A1", values);
 
         setState({
           status: "done",
@@ -215,9 +166,7 @@ export function GoogleSheetsProvider({
   }, []);
 
   return (
-    <GoogleSheetsContext.Provider
-      value={{ ...state, exportToSheet, reset }}
-    >
+    <GoogleSheetsContext.Provider value={{ ...state, exportToSheet, reset }}>
       {children}
     </GoogleSheetsContext.Provider>
   );
@@ -228,9 +177,7 @@ export function GoogleSheetsProvider({
 export function useGoogleSheets(): GoogleSheetsContextValue {
   const ctx = useContext(GoogleSheetsContext);
   if (!ctx) {
-    throw new Error(
-      "useGoogleSheets must be used within a <GoogleSheetsProvider>",
-    );
+    throw new Error("useGoogleSheets must be used within a <GoogleSheetsProvider>");
   }
   return ctx;
 }

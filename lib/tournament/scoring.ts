@@ -82,8 +82,7 @@ export async function fetchFplGameweekScore(
   }
 
   const captain = picks.find((p) => p.is_captain);
-  const captainPoints =
-    livePoints && captain ? (livePoints.get(captain.element) ?? 0) : null;
+  const captainPoints = livePoints && captain ? (livePoints.get(captain.element) ?? 0) : null;
 
   let benchPoints: number | null = null;
   if (livePoints) {
@@ -145,9 +144,7 @@ export async function scoreGameweek(args: {
 
   for (let i = 0; i < managerIdsList.length; i += BATCH_SIZE) {
     const batch = managerIdsList.slice(i, i + BATCH_SIZE);
-    const results = await Promise.all(
-      batch.map((mId) => fetchScore(mId, gw).catch(() => null)),
-    );
+    const results = await Promise.all(batch.map((mId) => fetchScore(mId, gw).catch(() => null)));
     batch.forEach((mId, idx) => {
       managerScoresMap.set(mId, results[idx] ?? null);
     });
@@ -202,9 +199,7 @@ export async function scoreGameweek(args: {
     }
 
     if (homeAdj.requiresManual || awayAdj.requiresManual) {
-      const reasons = [homeAdj.manualReason, awayAdj.manualReason].filter(
-        Boolean,
-      );
+      const reasons = [homeAdj.manualReason, awayAdj.manualReason].filter(Boolean);
       manualReasons[fixture.id] = reasons.join(" ");
       manual.push(fixture);
       continue;

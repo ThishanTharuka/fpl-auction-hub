@@ -18,13 +18,11 @@ const supabase = createClient<Database>(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "placeholder",
 );
 
-const FPL_BOOTSTRAP_URL =
-  "https://fantasy.premierleague.com/api/bootstrap-static/";
+const FPL_BOOTSTRAP_URL = "https://fantasy.premierleague.com/api/bootstrap-static/";
 const FPL_FIXTURES_URL = "https://fantasy.premierleague.com/api/fixtures/";
 const FPL_PHOTO_BASE_URL =
   "https://resources.premierleague.com/premierleague25/photos/players/110x140/";
-const FPL_CREST_BASE_URL =
-  "https://resources.premierleague.com/premierleague/badges/70/t";
+const FPL_CREST_BASE_URL = "https://resources.premierleague.com/premierleague/badges/70/t";
 
 const CACHE_KEY = "fpl_data";
 export const DAILY_PRICES_CACHE_KEY = "fpl_daily_prices";
@@ -87,7 +85,11 @@ export function calculatePriceChangeProgress(
 export function resolvePriceChangePercent(
   player: Pick<
     FPLPlayer,
-    "price_change_percent" | "price_change_calibrating" | "selected_by_percent" | "transfers_in_event" | "transfers_out_event"
+    | "price_change_percent"
+    | "price_change_calibrating"
+    | "selected_by_percent"
+    | "transfers_in_event"
+    | "transfers_out_event"
   >,
   totalPlayers?: number,
 ): string {
@@ -108,9 +110,7 @@ export function resolveProjectedPriceChangePercent(
 ): string | undefined {
   const next = player.price_change_projections?.find((entry) => entry.offset === 0);
   if (!next) return undefined;
-  return Number.isFinite(parseFloat(next.projected_percent))
-    ? next.projected_percent
-    : undefined;
+  return Number.isFinite(parseFloat(next.projected_percent)) ? next.projected_percent : undefined;
 }
 
 export interface PriceReconciliation {
@@ -312,11 +312,7 @@ const HEADERS = {
   Origin: "https://fantasy.premierleague.com",
 };
 
-export function computeAvgFdr(
-  teamId: number,
-  fixtures: FPLFixture[],
-  currentGw: number,
-): number {
+export function computeAvgFdr(teamId: number, fixtures: FPLFixture[], currentGw: number): number {
   const upcoming = fixtures
     .filter(
       (f) =>
@@ -331,8 +327,7 @@ export function computeAvgFdr(
   if (upcoming.length === 0) return 3;
 
   const total = upcoming.reduce((sum, f) => {
-    const diff =
-      f.team_h === teamId ? f.team_h_difficulty : f.team_a_difficulty;
+    const diff = f.team_h === teamId ? f.team_h_difficulty : f.team_a_difficulty;
     return sum + diff;
   }, 0);
 
@@ -342,13 +337,9 @@ export function computeAvgFdr(
 export function getCurrentTtl(fixtures: FPLFixture[]): number {
   const now = new Date();
   const todayStr = now.toISOString().slice(0, 10);
-  const tomorrowStr = new Date(now.getTime() + 24 * 60 * 60 * 1000)
-    .toISOString()
-    .slice(0, 10);
+  const tomorrowStr = new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
-  const hasMatchToday = fixtures.some(
-    (f) => f.kickoff_time && f.kickoff_time.startsWith(todayStr),
-  );
+  const hasMatchToday = fixtures.some((f) => f.kickoff_time && f.kickoff_time.startsWith(todayStr));
 
   const hasMatchTomorrow = fixtures.some(
     (f) => f.kickoff_time && f.kickoff_time.startsWith(tomorrowStr),
@@ -376,25 +367,22 @@ async function fetchFromUpstream(precomputed?: {
   }
 
   const bootstrap: FPLBootstrapResponse = await bootstrapRes.json();
-  const fixtures: FPLFixture[] = fixturesRes.ok
-    ? await fixturesRes.json()
-    : [];
+  const fixtures: FPLFixture[] = fixturesRes.ok ? await fixturesRes.json() : [];
 
   const ttl = getCurrentTtl(fixtures);
 
   const currentEvent = bootstrap.events.find((e) => e.is_current);
   const nextEvent = bootstrap.events.find((e) => e.is_next);
   const currentGw = currentEvent?.id ?? nextEvent?.id ?? 1;
-  const liveGw = currentEvent && !currentEvent.finished ? currentEvent.id : (currentEvent?.id ?? null);
+  const liveGw =
+    currentEvent && !currentEvent.finished ? currentEvent.id : (currentEvent?.id ?? null);
 
   const teamFdrMap = new Map<number, number>();
   for (const team of bootstrap.teams) {
     teamFdrMap.set(team.id, computeAvgFdr(team.id, fixtures, currentGw));
   }
 
-  const teamMap = new Map<number, FPLTeam>(
-    bootstrap.teams.map((t) => [t.id, t]),
-  );
+  const teamMap = new Map<number, FPLTeam>(bootstrap.teams.map((t) => [t.id, t]));
 
   const teamFixturesMap = new Map<number, PlayerFixturePreview[]>();
   for (const team of bootstrap.teams) {
@@ -423,7 +411,7 @@ async function fetchFromUpstream(precomputed?: {
   }
 
   const { changesMap: dailyChangesMap, history: dailyPriceHistory } =
-    precomputed ?? await getDailyPriceChanges(bootstrap.elements);
+    precomputed ?? (await getDailyPriceChanges(bootstrap.elements));
 
   const players: EnrichedPlayer[] = bootstrap.elements.map((p) => {
     const team = teamMap.get(p.team);
@@ -464,17 +452,15 @@ export async function fetchAndCacheFplData(precomputed?: {
   history: Record<string, Record<string, number>>;
 }): Promise<FplDataResult> {
   const { data: fresh, ttl } = await fetchFromUpstream(precomputed);
-  await supabase
-    .from("fpl_cache")
-    .upsert(
-      {
-        key: CACHE_KEY,
-        value: JSON.parse(JSON.stringify(fresh)),
-        updated_at: new Date().toISOString(),
-        ttl_ms: ttl,
-      },
-      { onConflict: "key" },
-    );
+  await supabase.from("fpl_cache").upsert(
+    {
+      key: CACHE_KEY,
+      value: JSON.parse(JSON.stringify(fresh)),
+      updated_at: new Date().toISOString(),
+      ttl_ms: ttl,
+    },
+    { onConflict: "key" },
+  );
   return fresh;
 }
 
@@ -508,19 +494,13 @@ export async function getFplData(): Promise<FplDataResult> {
   return fetchAndCacheFplData();
 }
 
-export async function syncDailyPrices(
-  force = false,
-): Promise<DailyPriceSyncResult> {
+export async function syncDailyPrices(force = false): Promise<DailyPriceSyncResult> {
   const bootstrapRes = await fetch(FPL_BOOTSTRAP_URL, { headers: HEADERS });
   if (!bootstrapRes.ok) {
-    throw new Error(
-      `Failed to fetch FPL bootstrap data: ${bootstrapRes.statusText}`,
-    );
+    throw new Error(`Failed to fetch FPL bootstrap data: ${bootstrapRes.statusText}`);
   }
   const bootstrap: FPLBootstrapResponse = await bootstrapRes.json();
-  const { changesMap, history, updated } = await getDailyPriceChanges(
-    bootstrap.elements,
-  );
+  const { changesMap, history, updated } = await getDailyPriceChanges(bootstrap.elements);
 
   const risers: DailyPriceSyncPlayer[] = [];
   const fallers: DailyPriceSyncPlayer[] = [];
@@ -594,4 +574,4 @@ export async function getFplGameweekInfo(): Promise<FplGameweekInfo> {
     currentGameweek: full?.currentGameweek ?? null,
     liveGameweek: full?.liveGameweek ?? null,
   };
-}
+}

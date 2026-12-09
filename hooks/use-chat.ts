@@ -14,8 +14,7 @@ export interface ChatMessage {
   created_at: string;
 }
 
-const MESSAGE_SELECT =
-  "id,user_id,user_name,participant_id,message,created_at";
+const MESSAGE_SELECT = "id,user_id,user_name,participant_id,message,created_at";
 
 export function useChat(
   leagueId: string,

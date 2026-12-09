@@ -8,11 +8,7 @@ export const metadata: Metadata = {
   description: "Auction chat window",
 };
 
-export default function ChatPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default function ChatPage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <Suspense fallback={<ChatSkeleton />}>
       <ChatLoader params={params} />

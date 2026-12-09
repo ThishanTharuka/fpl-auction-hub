@@ -18,11 +18,7 @@ import { Info, SlidersHorizontal, ClipboardList, X, ChevronUp } from "lucide-rea
 import { applyIndexToPlayers } from "@/lib/index-calculator";
 import { parseShortlist, type ShortlistMatch } from "@/lib/player-shortlist";
 import { cn } from "@/lib/utils";
-import type {
-  EnrichedPlayer,
-  WeightConfig,
-  IndexedPlayer,
-} from "@/lib/fpl-types";
+import type { EnrichedPlayer, WeightConfig, IndexedPlayer } from "@/lib/fpl-types";
 
 const STAT_GROUPS: Array<{
   group: string;
@@ -95,13 +91,11 @@ const METRIC_TOOLTIPS: Partial<Record<keyof WeightConfig, string>> = {
   goals_scored: "Goals scored this season",
   assists: "Assists this season",
   clean_sheets: "Clean sheets this season",
-  goals_conceded:
-    "Goals conceded this season — lower is better, rewards tight defences",
+  goals_conceded: "Goals conceded this season — lower is better, rewards tight defences",
   bonus: "Bonus points earned this season",
   bps: "Raw Bonus Points System score this season",
   minutes: "Minutes played this season — rewards consistent starters",
-  selected_by_percent:
-    "Owned by % of FPL managers — high ownership = popular/reliable pick",
+  selected_by_percent: "Owned by % of FPL managers — high ownership = popular/reliable pick",
   avg_fdr_next5:
     "Average Fixture Difficulty Rating over next 5 GWs — lower means easier run of fixtures",
 };
@@ -147,15 +141,7 @@ const PRESETS: Preset[] = [
   {
     label: "GKP",
     pos: "GKP",
-    active: [
-      "total_points",
-      "form",
-      "clean_sheets",
-      "goals_conceded",
-      "bonus",
-      "minutes",
-      "xgc",
-    ],
+    active: ["total_points", "form", "clean_sheets", "goals_conceded", "bonus", "minutes", "xgc"],
     weights: {
       total_points: 7,
       form: 6,
@@ -323,17 +309,13 @@ type ShortlistState = {
   raw: string;
 };
 
-export function IndexBuilderClient({
-  players,
-}: Readonly<{ players: EnrichedPlayer[] }>) {
+export function IndexBuilderClient({ players }: Readonly<{ players: EnrichedPlayer[] }>) {
   const shouldReduce = useReducedMotion();
 
-  const [weights, setWeights] = useState<Record<keyof WeightConfig, number>>(
-    () => ({
-      ...DEFAULT_WEIGHTS,
-      ...DEFAULT_PRESET.weights,
-    }),
-  );
+  const [weights, setWeights] = useState<Record<keyof WeightConfig, number>>(() => ({
+    ...DEFAULT_WEIGHTS,
+    ...DEFAULT_PRESET.weights,
+  }));
   const [activeStats, setActiveStats] = useState<Set<keyof WeightConfig>>(
     new Set(DEFAULT_PRESET.active),
   );
@@ -348,8 +330,7 @@ export function IndexBuilderClient({
   const [shortlistOpen, setShortlistOpen] = useState(false);
   const [shortlistDraft, setShortlistDraft] = useState("");
   const [shortlist, setShortlist] = useState<ShortlistState | null>(null);
-  const [shortlistFeedback, setShortlistFeedback] =
-    useState<ShortlistMatch | null>(null);
+  const [shortlistFeedback, setShortlistFeedback] = useState<ShortlistMatch | null>(null);
 
   const shortlistCount = shortlist?.ids.size ?? 0;
   const shortlistActive = shortlistCount > 0;
@@ -388,13 +369,10 @@ export function IndexBuilderClient({
     const ids = shortlist?.ids;
     // A pasted shortlist takes precedence over the position filter: scores are
     // normalised across exactly the players that were pasted.
-    const shortlistPool =
-      ids && ids.size > 0 ? players.filter((p) => ids.has(p.id)) : null;
+    const shortlistPool = ids && ids.size > 0 ? players.filter((p) => ids.has(p.id)) : null;
     const pool =
       shortlistPool ??
-      (posFilter === "ALL"
-        ? players
-        : players.filter((p) => p.position === posFilter));
+      (posFilter === "ALL" ? players : players.filter((p) => p.position === posFilter));
     const indexed = applyIndexToPlayers(pool, effectiveWeights);
     // The 50 cap keeps the default ranking tidy; a shortlist shows every match.
     return shortlistPool ? indexed : indexed.slice(0, 50);
@@ -541,7 +519,9 @@ export function IndexBuilderClient({
               exit={shouldReduce ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: -6 }}
               transition={SPRING_DEFAULT}
               className="mt-2 border border-border/60 rounded-xl bg-card/80 backdrop-blur-sm p-3.5 shadow-lg"
-              style={{ boxShadow: "0 8px 32px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.06)" }}
+              style={{
+                boxShadow: "0 8px 32px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.06)",
+              }}
             >
               <div className="grid grid-cols-2 gap-x-4 gap-y-0">
                 {STAT_GROUPS.map(({ group, stats }) => (
@@ -564,13 +544,9 @@ export function IndexBuilderClient({
                           <span className="leading-tight flex items-center gap-1">
                             {label}
                             {inverted && (
-                              <span className="text-[10px] text-muted-foreground">
-                                ↓
-                              </span>
+                              <span className="text-[10px] text-muted-foreground">↓</span>
                             )}
-                            {METRIC_TOOLTIPS[key] && (
-                              <InfoTip text={METRIC_TOOLTIPS[key]} />
-                            )}
+                            {METRIC_TOOLTIPS[key] && <InfoTip text={METRIC_TOOLTIPS[key]} />}
                           </span>
                         </label>
                       ))}
@@ -585,39 +561,33 @@ export function IndexBuilderClient({
 
       {/* Sliders — only for active stats */}
       <div className="space-y-5">
-        {ALL_STATS.filter((s) => activeStats.has(s.key)).map(
-          ({ key, label }) => (
-            <div key={key}>
-              <div className="flex justify-between mb-2">
-                <span className="text-xs text-foreground flex items-center gap-1 tracking-tight">
-                  {label}
-                  {METRIC_TOOLTIPS[key] && (
-                    <InfoTip text={METRIC_TOOLTIPS[key]} />
-                  )}
-                </span>
-                <motion.span
-                  key={weights[key]}
-                  initial={shouldReduce ? undefined : { scale: 1.3, opacity: 0.6 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={SPRING_DEFAULT}
-                  className="text-xs font-mono text-primary font-semibold tabular-nums"
-                >
-                  {weights[key]}
-                </motion.span>
-              </div>
-              <Slider
-                min={1}
-                max={10}
-                step={1}
-                value={[weights[key]]}
-                onValueChange={(v) =>
-                  setWeight(key, typeof v === "number" ? v : (v[0] ?? 1))
-                }
-                className="[&_[role=slider]]:bg-primary [&_[role=slider]]:border-primary [&_[role=slider]]:shadow-sm [&_[role=slider]]:transition-transform [&_[role=slider]]:active:scale-110"
-              />
+        {ALL_STATS.filter((s) => activeStats.has(s.key)).map(({ key, label }) => (
+          <div key={key}>
+            <div className="flex justify-between mb-2">
+              <span className="text-xs text-foreground flex items-center gap-1 tracking-tight">
+                {label}
+                {METRIC_TOOLTIPS[key] && <InfoTip text={METRIC_TOOLTIPS[key]} />}
+              </span>
+              <motion.span
+                key={weights[key]}
+                initial={shouldReduce ? undefined : { scale: 1.3, opacity: 0.6 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={SPRING_DEFAULT}
+                className="text-xs font-mono text-primary font-semibold tabular-nums"
+              >
+                {weights[key]}
+              </motion.span>
             </div>
-          ),
-        )}
+            <Slider
+              min={1}
+              max={10}
+              step={1}
+              value={[weights[key]]}
+              onValueChange={(v) => setWeight(key, typeof v === "number" ? v : (v[0] ?? 1))}
+              className="[&_[role=slider]]:bg-primary [&_[role=slider]]:border-primary [&_[role=slider]]:shadow-sm [&_[role=slider]]:transition-transform [&_[role=slider]]:active:scale-110"
+            />
+          </div>
+        ))}
       </div>
     </>
   );
@@ -630,21 +600,26 @@ export function IndexBuilderClient({
           Index Builder
         </h1>
         <p className="text-xs sm:text-sm text-muted-foreground mt-1 leading-relaxed">
-          Select metrics and adjust weights (1–10) to generate a custom
-          performance index for auction valuation.
+          Select metrics and adjust weights (1–10) to generate a custom performance index for
+          auction valuation.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-4 sm:gap-6">
         {/* Left: Weight sliders — desktop */}
-        <aside className="hidden lg:block rounded-2xl border border-border/60 bg-card/80 backdrop-blur-sm p-5 h-fit shadow-sm"
-          style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.06)" }}
+        <aside
+          className="hidden lg:block rounded-2xl border border-border/60 bg-card/80 backdrop-blur-sm p-5 h-fit shadow-sm"
+          style={{
+            boxShadow:
+              "0 1px 3px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.06)",
+          }}
         >
           {sidebarContent}
         </aside>
 
         {/* Right: Rankings */}
-        <div className="rounded-2xl border border-border/60 bg-card overflow-hidden"
+        <div
+          className="rounded-2xl border border-border/60 bg-card overflow-hidden"
           style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.06)" }}
         >
           {/* Toolbar */}
@@ -653,7 +628,10 @@ export function IndexBuilderClient({
               Rankings
             </h2>
             <div className="flex items-center gap-2 sm:gap-3">
-              <motion.div whileTap={shouldReduce ? undefined : { scale: 0.96 }} transition={SPRING_DEFAULT}>
+              <motion.div
+                whileTap={shouldReduce ? undefined : { scale: 0.96 }}
+                transition={SPRING_DEFAULT}
+              >
                 <Button
                   variant="outline"
                   size="sm"
@@ -665,9 +643,7 @@ export function IndexBuilderClient({
                   )}
                 >
                   <ClipboardList className="size-3.5" />
-                  {shortlistActive
-                    ? `Shortlist · ${shortlistCount}`
-                    : "Paste list"}
+                  {shortlistActive ? `Shortlist · ${shortlistCount}` : "Paste list"}
                 </Button>
               </motion.div>
               <span className="text-[11px] sm:text-xs text-muted-foreground">
@@ -703,9 +679,7 @@ export function IndexBuilderClient({
                 <motion.button
                   type="button"
                   aria-label="Dismiss unmatched names notice"
-                  onClick={() =>
-                    setShortlist((s) => (s ? { ...s, unmatched: [] } : s))
-                  }
+                  onClick={() => setShortlist((s) => (s ? { ...s, unmatched: [] } : s))}
                   whileTap={shouldReduce ? undefined : { scale: 0.9 }}
                   transition={SPRING_DEFAULT}
                   className="shrink-0 text-amber-600 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-200"
@@ -767,12 +741,8 @@ export function IndexBuilderClient({
                       {String(pageIndex * PAGE_SIZE + i + 1).padStart(2, "0")}
                     </td>
                     <td className="px-4 py-3">
-                      <div className="font-medium text-foreground tracking-tight">
-                        {p.web_name}
-                      </div>
-                      <div className="text-[11px] text-muted-foreground">
-                        {p.team_short}
-                      </div>
+                      <div className="font-medium text-foreground tracking-tight">{p.web_name}</div>
+                      <div className="text-[11px] text-muted-foreground">{p.team_short}</div>
                     </td>
                     <td className="px-4 py-3">
                       <Badge
@@ -785,12 +755,8 @@ export function IndexBuilderClient({
                       {p.total_points}
                     </td>
                     <td className="px-4 py-3 text-xs text-muted-foreground">
-                      xGI{" "}
-                      {Number.parseFloat(
-                        p.expected_goal_involvements,
-                      ).toFixed(2)}{" "}
-                      · PPG {p.points_per_game} · ICT{" "}
-                      {Number.parseFloat(p.ict_index).toFixed(1)}
+                      xGI {Number.parseFloat(p.expected_goal_involvements).toFixed(2)} · PPG{" "}
+                      {p.points_per_game} · ICT {Number.parseFloat(p.ict_index).toFixed(1)}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <span className="font-mono font-bold text-primary tabular-nums">
@@ -849,11 +815,13 @@ export function IndexBuilderClient({
           <div className="flex flex-col sm:flex-row items-center justify-between gap-2 px-4 sm:px-5 py-3 sm:py-4 text-sm text-muted-foreground border-t border-border/50 bg-muted/20">
             <span className="text-xs sm:text-sm">
               Showing {pageIndex * PAGE_SIZE + 1}–
-              {Math.min((pageIndex + 1) * PAGE_SIZE, ranked.length)} of{" "}
-              {ranked.length}
+              {Math.min((pageIndex + 1) * PAGE_SIZE, ranked.length)} of {ranked.length}
             </span>
             <div className="flex gap-2">
-              <motion.div whileTap={shouldReduce ? undefined : { scale: 0.95 }} transition={SPRING_DEFAULT}>
+              <motion.div
+                whileTap={shouldReduce ? undefined : { scale: 0.95 }}
+                transition={SPRING_DEFAULT}
+              >
                 <Button
                   size="sm"
                   variant="outline"
@@ -864,7 +832,10 @@ export function IndexBuilderClient({
                   Previous
                 </Button>
               </motion.div>
-              <motion.div whileTap={shouldReduce ? undefined : { scale: 0.95 }} transition={SPRING_DEFAULT}>
+              <motion.div
+                whileTap={shouldReduce ? undefined : { scale: 0.95 }}
+                transition={SPRING_DEFAULT}
+              >
                 <Button
                   size="sm"
                   variant="outline"
@@ -886,9 +857,9 @@ export function IndexBuilderClient({
           <DialogHeader>
             <DialogTitle>Paste player list</DialogTitle>
             <DialogDescription>
-              One player per line, e.g. Acheampong (CHE). The club code in
-              brackets is optional and only used to tell same-named players
-              apart. Scores are then calculated across the pasted players only.
+              One player per line, e.g. Acheampong (CHE). The club code in brackets is optional and
+              only used to tell same-named players apart. Scores are then calculated across the
+              pasted players only.
             </DialogDescription>
           </DialogHeader>
 
@@ -913,9 +884,7 @@ export function IndexBuilderClient({
                 transition={SPRING_DEFAULT}
                 className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-400"
               >
-                <p className="font-medium">
-                  Nothing matched — check the spelling or club code.
-                </p>
+                <p className="font-medium">Nothing matched — check the spelling or club code.</p>
                 {shortlistFeedback.unmatched.length > 0 && (
                   <ul className="mt-1.5 max-h-32 list-disc overflow-y-auto pl-4 font-mono">
                     {shortlistFeedback.unmatched.map((entry, i) => (
@@ -929,26 +898,14 @@ export function IndexBuilderClient({
 
           <DialogFooter>
             {shortlist && (
-              <Button
-                type="button"
-                variant="destructive"
-                onClick={clearShortlist}
-              >
+              <Button type="button" variant="destructive" onClick={clearShortlist}>
                 Clear
               </Button>
             )}
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setShortlistOpen(false)}
-            >
+            <Button type="button" variant="outline" onClick={() => setShortlistOpen(false)}>
               Cancel
             </Button>
-            <Button
-              type="button"
-              onClick={applyShortlist}
-              disabled={!shortlistDraft.trim()}
-            >
+            <Button type="button" onClick={applyShortlist} disabled={!shortlistDraft.trim()}>
               Apply
             </Button>
           </DialogFooter>
@@ -992,7 +949,9 @@ export function IndexBuilderClient({
               exit={shouldReduce ? { opacity: 0 } : { y: "100%" }}
               transition={SPRING_DRAWER}
               className="fixed bottom-0 left-0 right-0 z-50 lg:hidden bg-card/95 backdrop-blur-3xl rounded-t-2xl border-t border-x border-border/60 max-h-[80vh] overflow-y-auto overscroll-contain"
-              style={{ boxShadow: "0 -8px 48px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.08)" }}
+              style={{
+                boxShadow: "0 -8px 48px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.08)",
+              }}
             >
               {/* Drawer handle + header */}
               <div className="sticky top-0 bg-card/80 backdrop-blur-xl z-10 rounded-t-2xl border-b border-border/40">

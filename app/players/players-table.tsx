@@ -17,12 +17,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   Accordion,
   AccordionContent,
@@ -97,8 +92,7 @@ const COLUMN_TOOLTIPS: Record<string, string> = {
   red_cards: "Red Cards this season",
   transfers_in_event: "Transfers In this Gameweek",
   transfers_out_event: "Transfers Out this Gameweek",
-  avg_fdr_next5:
-    "Average Fixture Difficulty Rating over next 5 Gameweeks (1=easy, 5=hard)",
+  avg_fdr_next5: "Average Fixture Difficulty Rating over next 5 Gameweeks (1=easy, 5=hard)",
 };
 
 export const FDR_CONFIG: Record<
@@ -223,16 +217,29 @@ const DEFAULT_VISIBLE: VisibilityState = {
 const MOBILE_STAT_OPTIONS = [
   { key: "pts", label: "Pts", get: (p: EnrichedPlayer) => p.total_points },
   { key: "form", label: "Form", get: (p: EnrichedPlayer) => parseFloat(p.form).toFixed(1) },
-  { key: "ppg", label: "PPG", get: (p: EnrichedPlayer) => parseFloat(p.points_per_game).toFixed(1) },
+  {
+    key: "ppg",
+    label: "PPG",
+    get: (p: EnrichedPlayer) => parseFloat(p.points_per_game).toFixed(1),
+  },
   { key: "ict", label: "ICT", get: (p: EnrichedPlayer) => parseFloat(p.ict_index).toFixed(1) },
   { key: "value", label: "Price", get: (p: EnrichedPlayer) => `\u00a3${p.price.toFixed(1)}m` },
   { key: "xg", label: "xG", get: (p: EnrichedPlayer) => parseFloat(p.expected_goals).toFixed(2) },
   { key: "xa", label: "xA", get: (p: EnrichedPlayer) => parseFloat(p.expected_assists).toFixed(2) },
-  { key: "xgi", label: "xGI", get: (p: EnrichedPlayer) => (parseFloat(p.expected_goals) + parseFloat(p.expected_assists)).toFixed(2) },
+  {
+    key: "xgi",
+    label: "xGI",
+    get: (p: EnrichedPlayer) =>
+      (parseFloat(p.expected_goals) + parseFloat(p.expected_assists)).toFixed(2),
+  },
   { key: "cs", label: "CS", get: (p: EnrichedPlayer) => p.clean_sheets },
   { key: "goals", label: "Goals", get: (p: EnrichedPlayer) => p.goals_scored },
   { key: "assists", label: "Assists", get: (p: EnrichedPlayer) => p.assists },
-  { key: "own", label: "Own %", get: (p: EnrichedPlayer) => `${parseFloat(p.selected_by_percent).toFixed(1)}%` },
+  {
+    key: "own",
+    label: "Own %",
+    get: (p: EnrichedPlayer) => `${parseFloat(p.selected_by_percent).toFixed(1)}%`,
+  },
   { key: "fdr", label: "FDR5", get: (p: EnrichedPlayer) => p.avg_fdr_next5.toFixed(1) },
   { key: "bonus", label: "Bonus", get: (p: EnrichedPlayer) => p.bonus },
   { key: "bps", label: "BPS", get: (p: EnrichedPlayer) => p.bps },
@@ -336,9 +343,7 @@ function FdrCell({
                 : { opacity: 0, scale: 0.92, filter: "blur(1px)" }
             }
             animate={
-              prefersReducedMotion
-                ? { opacity: 1 }
-                : { opacity: 1, scale: 1, filter: "blur(0px)" }
+              prefersReducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1, filter: "blur(0px)" }
             }
             exit={
               prefersReducedMotion
@@ -438,12 +443,42 @@ function FdrCell({
 }
 
 const STATUS_CONFIG: Record<string, { label: string; dot: string; text: string; chip: string }> = {
-  a: { label: "Available", dot: "bg-emerald-500", text: "text-emerald-700 dark:text-green-400", chip: "bg-emerald-500/15 border-emerald-500/30 text-emerald-800 dark:text-green-400" },
-  d: { label: "Doubt", dot: "bg-amber-500", text: "text-amber-700 dark:text-orange-400", chip: "bg-amber-500/15 border-amber-500/30 text-amber-800 dark:text-orange-400" },
-  i: { label: "Injured", dot: "bg-red-500", text: "text-red-700 dark:text-red-400", chip: "bg-red-500/15 border-red-500/30 text-red-700 dark:text-red-400" },
-  s: { label: "Suspended", dot: "bg-red-500", text: "text-red-700 dark:text-red-400", chip: "bg-red-500/15 border-red-500/30 text-red-700 dark:text-red-400" },
-  n: { label: "Intl", dot: "bg-muted-foreground", text: "text-muted-foreground", chip: "bg-muted border-border text-muted-foreground" },
-  u: { label: "Out", dot: "bg-red-500", text: "text-red-700 dark:text-red-400", chip: "bg-red-500/15 border-red-500/30 text-red-700 dark:text-red-400" },
+  a: {
+    label: "Available",
+    dot: "bg-emerald-500",
+    text: "text-emerald-700 dark:text-green-400",
+    chip: "bg-emerald-500/15 border-emerald-500/30 text-emerald-800 dark:text-green-400",
+  },
+  d: {
+    label: "Doubt",
+    dot: "bg-amber-500",
+    text: "text-amber-700 dark:text-orange-400",
+    chip: "bg-amber-500/15 border-amber-500/30 text-amber-800 dark:text-orange-400",
+  },
+  i: {
+    label: "Injured",
+    dot: "bg-red-500",
+    text: "text-red-700 dark:text-red-400",
+    chip: "bg-red-500/15 border-red-500/30 text-red-700 dark:text-red-400",
+  },
+  s: {
+    label: "Suspended",
+    dot: "bg-red-500",
+    text: "text-red-700 dark:text-red-400",
+    chip: "bg-red-500/15 border-red-500/30 text-red-700 dark:text-red-400",
+  },
+  n: {
+    label: "Intl",
+    dot: "bg-muted-foreground",
+    text: "text-muted-foreground",
+    chip: "bg-muted border-border text-muted-foreground",
+  },
+  u: {
+    label: "Out",
+    dot: "bg-red-500",
+    text: "text-red-700 dark:text-red-400",
+    chip: "bg-red-500/15 border-red-500/30 text-red-700 dark:text-red-400",
+  },
 };
 
 function getStatusInfo(status: string, chance: number | null) {
@@ -454,17 +489,13 @@ function getStatusInfo(status: string, chance: number | null) {
   return cfg;
 }
 
-function StatusChip({
-  status,
-  chance,
-}: {
-  status: string;
-  chance: number | null;
-}) {
+function StatusChip({ status, chance }: { status: string; chance: number | null }) {
   const cfg = STATUS_CONFIG[status] ?? STATUS_CONFIG["a"]!;
   const label = status === "d" && chance !== null ? `Doubt ${chance}%` : cfg.label;
   return (
-    <span className={`inline-flex items-center justify-center rounded-full border w-20 sm:w-24 py-0.5 text-[0.625rem] sm:text-[0.6875rem] font-medium ${cfg.chip}`}>
+    <span
+      className={`inline-flex items-center justify-center rounded-full border w-20 sm:w-24 py-0.5 text-[0.625rem] sm:text-[0.6875rem] font-medium ${cfg.chip}`}
+    >
       {label}
     </span>
   );
@@ -475,15 +506,14 @@ function ColumnPickerContent({
   setColVisibility,
 }: {
   colVisibility: VisibilityState;
-  setColVisibility: (
-    v: VisibilityState | ((prev: VisibilityState) => VisibilityState),
-  ) => void;
+  setColVisibility: (v: VisibilityState | ((prev: VisibilityState) => VisibilityState)) => void;
 }) {
   return (
-    <div data-frost="card" className="bg-card/90 backdrop-blur-xl border border-border rounded-lg shadow-xl p-4 overflow-y-auto w-72 max-h-[min(90vh,680px)]">
-      <div className="eyebrow text-foreground-dim mb-3">
-        Toggle Columns
-      </div>
+    <div
+      data-frost="card"
+      className="bg-card/90 backdrop-blur-xl border border-border rounded-lg shadow-xl p-4 overflow-y-auto w-72 max-h-[min(90vh,680px)]"
+    >
+      <div className="eyebrow text-foreground-dim mb-3">Toggle Columns</div>
       {COLUMN_GROUPS.map(({ group, columns: cols }) => (
         <div key={group} className="mb-4">
           <div className="eyebrow-xs text-foreground-dim mb-1.5 border-b border-border pb-1">
@@ -533,8 +563,16 @@ function PlayerCard({
 }: {
   player: EnrichedPlayer;
   onSelect: () => void;
-  visibleStats: readonly { key: string; label: string; get: (p: EnrichedPlayer) => string | number }[];
-  remainingStats: readonly { key: string; label: string; get: (p: EnrichedPlayer) => string | number }[];
+  visibleStats: readonly {
+    key: string;
+    label: string;
+    get: (p: EnrichedPlayer) => string | number;
+  }[];
+  remainingStats: readonly {
+    key: string;
+    label: string;
+    get: (p: EnrichedPlayer) => string | number;
+  }[];
 }) {
   const statusInfo = getStatusInfo(player.status, player.chance_of_playing_next_round);
 
@@ -579,12 +617,7 @@ function PlayerCard({
                     statusInfo.dot,
                   )}
                 />
-                <span
-                  className={cn(
-                    "relative inline-flex size-2 rounded-full",
-                    statusInfo.dot,
-                  )}
-                />
+                <span className={cn("relative inline-flex size-2 rounded-full", statusInfo.dot)} />
               </span>
               <Badge
                 variant="outline"
@@ -676,9 +709,7 @@ function Stat({
 }: Readonly<{ label: string; value: string | number; highlight?: boolean }>) {
   return (
     <div className="bg-muted rounded p-2 sm:p-3">
-      <div className="eyebrow-xs text-foreground-dim mb-1 sm:mb-1.5">
-        {label}
-      </div>
+      <div className="eyebrow-xs text-foreground-dim mb-1 sm:mb-1.5">{label}</div>
       <div
         className={`font-mono font-semibold text-sm sm:text-lg ${highlight ? "text-primary" : "text-foreground"}`}
       >
@@ -696,9 +727,7 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
   const [availFilter, setAvailFilter] = useState<"all" | "available">("all");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
-  const [sorting, setSorting] = useState<SortingState>([
-    { id: "total_points", desc: true },
-  ]);
+  const [sorting, setSorting] = useState<SortingState>([{ id: "total_points", desc: true }]);
   const [selected, setSelected] = useState<EnrichedPlayer | null>(null);
   const lastSelected = useRef(selected);
   if (selected) lastSelected.current = selected;
@@ -707,8 +736,7 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
   const [dialogImgError, setDialogImgError] = useState(false);
   const [dialogCrestLoaded, setDialogCrestLoaded] = useState(false);
   const [dialogCrestError, setDialogCrestError] = useState(false);
-  const [colVisibility, setColVisibility] =
-    useState<VisibilityState>(DEFAULT_VISIBLE);
+  const [colVisibility, setColVisibility] = useState<VisibilityState>(DEFAULT_VISIBLE);
   const [pickerOpen, setPickerOpen] = useState(false);
   const pickerRef = useRef<HTMLDivElement>(null);
   const [visibleMobileStats, setVisibleMobileStats] = useState<string[]>(DEFAULT_MOBILE_STATS);
@@ -759,10 +787,7 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
       if (maxP !== null && p.price > maxP) return false;
       if (search) {
         const q = search.toLowerCase();
-        if (
-          !p.web_name.toLowerCase().includes(q) &&
-          !p.team_short.toLowerCase().includes(q)
-        )
+        if (!p.web_name.toLowerCase().includes(q) && !p.team_short.toLowerCase().includes(q))
           return false;
       }
       return true;
@@ -791,12 +816,8 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
             className="text-left hover:text-primary transition-colors underline-offset-2 hover:underline cursor-pointer"
             onClick={() => setSelected(row.original)}
           >
-            <div className="font-medium text-foreground">
-              {row.original.web_name}
-            </div>
-            <div className="text-xs text-muted-foreground">
-              {row.original.team_short}
-            </div>
+            <div className="font-medium text-foreground">{row.original.web_name}</div>
+            <div className="text-xs text-muted-foreground">{row.original.team_short}</div>
           </button>
         ),
       },
@@ -829,9 +850,7 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
         header: "Pts",
         accessorFn: (r) => r.total_points,
         cell: ({ getValue }) => (
-          <span className="font-mono font-semibold">
-            {getValue() as number}
-          </span>
+          <span className="font-mono font-semibold">{getValue() as number}</span>
         ),
       },
       {
@@ -938,51 +957,39 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
         id: "goals_scored",
         header: "G",
         accessorFn: (r) => r.goals_scored,
-        cell: ({ getValue }) => (
-          <span className="font-mono">{getValue() as number}</span>
-        ),
+        cell: ({ getValue }) => <span className="font-mono">{getValue() as number}</span>,
       },
       {
         id: "assists",
         header: "A",
         accessorFn: (r) => r.assists,
-        cell: ({ getValue }) => (
-          <span className="font-mono">{getValue() as number}</span>
-        ),
+        cell: ({ getValue }) => <span className="font-mono">{getValue() as number}</span>,
       },
       {
         id: "clean_sheets",
         header: "CS",
         accessorFn: (r) => r.clean_sheets,
-        cell: ({ getValue }) => (
-          <span className="font-mono">{getValue() as number}</span>
-        ),
+        cell: ({ getValue }) => <span className="font-mono">{getValue() as number}</span>,
       },
       {
         id: "minutes",
         header: "Mins",
         accessorFn: (r) => r.minutes,
         cell: ({ getValue }) => (
-          <span className="font-mono text-muted-foreground">
-            {getValue() as number}
-          </span>
+          <span className="font-mono text-muted-foreground">{getValue() as number}</span>
         ),
       },
       {
         id: "bonus",
         header: "Bon",
         accessorFn: (r) => r.bonus,
-        cell: ({ getValue }) => (
-          <span className="font-mono">{getValue() as number}</span>
-        ),
+        cell: ({ getValue }) => <span className="font-mono">{getValue() as number}</span>,
       },
       {
         id: "bps",
         header: "BPS",
         accessorFn: (r) => r.bps,
-        cell: ({ getValue }) => (
-          <span className="font-mono">{getValue() as number}</span>
-        ),
+        cell: ({ getValue }) => <span className="font-mono">{getValue() as number}</span>,
       },
       {
         id: "yellow_cards",
@@ -1027,10 +1034,7 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
         header: "FDR ×5",
         accessorFn: (r) => r.avg_fdr_next5,
         cell: ({ row }) => (
-          <FdrCell
-            avgFdr={row.original.avg_fdr_next5}
-            nextFixtures={row.original.next_fixtures}
-          />
+          <FdrCell avgFdr={row.original.avg_fdr_next5} nextFixtures={row.original.next_fixtures} />
         ),
       },
       {
@@ -1066,20 +1070,14 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
     },
   });
 
-
-
   return (
     <GoogleSheetsProvider>
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 pb-6">
         {/* Page header — tight tracking on the headline against a tracked
             micro-caps eyebrow for optical contrast */}
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pt-4 sm:pt-6 pb-3">
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-            Players
-          </h1>
-          <span className="eyebrow-xs text-foreground-dim">
-            {players.length} in database
-          </span>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">Players</h1>
+          <span className="eyebrow-xs text-foreground-dim">{players.length} in database</span>
         </div>
 
         {/* Sticky glass filter bar — content blurs beneath it on scroll.
@@ -1141,9 +1139,7 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
                     ? "bg-primary text-primary-foreground font-semibold shadow-xs"
                     : "border-border/60 bg-background/50 text-muted-foreground hover:text-foreground hover:bg-secondary",
                 )}
-                onClick={() =>
-                  setAvailFilter((v) => (v === "all" ? "available" : "all"))
-                }
+                onClick={() => setAvailFilter((v) => (v === "all" ? "available" : "all"))}
               >
                 Available
               </Button>
@@ -1161,9 +1157,7 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
                   ? "bg-primary text-primary-foreground hover:bg-primary/90"
                   : "border-border text-muted-foreground hover:text-foreground hover:bg-secondary",
               )}
-              onClick={() =>
-                setAvailFilter((v) => (v === "all" ? "available" : "all"))
-              }
+              onClick={() => setAvailFilter((v) => (v === "all" ? "available" : "all"))}
             >
               Available only
             </Button>
@@ -1187,15 +1181,10 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
             </div>
           </div>
 
-          <div
-            ref={pickerRef}
-            className="relative hidden sm:flex items-center gap-3 ml-auto"
-          >
+          <div ref={pickerRef} className="relative hidden sm:flex items-center gap-3 ml-auto">
             <span className="text-xs text-foreground-dim font-medium min-w-[10ch] inline-flex items-center justify-end gap-1">
               {reduceMotion ? (
-                <span className="font-semibold tabular-nums">
-                  {filtered.length}
-                </span>
+                <span className="font-semibold tabular-nums">{filtered.length}</span>
               ) : (
                 <Counter
                   value={filtered.length}
@@ -1237,16 +1226,10 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
               {pickerOpen && (
                 <motion.div
                   className="absolute right-0 top-full mt-1 z-50 origin-top-right"
-                  initial={
-                    reduceMotion
-                      ? false
-                      : { opacity: 0, scale: 0.96, filter: "blur(4px)" }
-                  }
+                  initial={reduceMotion ? false : { opacity: 0, scale: 0.96, filter: "blur(4px)" }}
                   animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
                   exit={
-                    reduceMotion
-                      ? { opacity: 0 }
-                      : { opacity: 0, scale: 0.97, filter: "blur(4px)" }
+                    reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, filter: "blur(4px)" }
                   }
                   transition={{ duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
                 >
@@ -1274,7 +1257,9 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
             >
               <ArrowUpDown className="w-3 h-3 text-primary" />
               <span className="truncate max-w-[85px]">{currentSortLabel}</span>
-              <span className="text-[10px] text-muted-foreground">{currentSortDesc ? "↓" : "↑"}</span>
+              <span className="text-[10px] text-muted-foreground">
+                {currentSortDesc ? "↓" : "↑"}
+              </span>
             </Button>
 
             {/* Mobile Filter Button */}
@@ -1337,15 +1322,16 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
                       style={{ top: headerTop }}
                       className={cn(
                         "sticky z-20 bg-card eyebrow group px-4 py-3 text-left text-foreground-dim cursor-pointer select-none whitespace-nowrap transition-colors duration-150 hover:text-foreground press shadow-[inset_0_1px_0_0_var(--color-border),inset_0_-1px_0_0_var(--color-border)]",
-                        header.column.id === "avg_fdr_next5" ? "min-w-[155px] w-[160px]" : header.column.id === "status" ? "min-w-[125px] w-[130px]" : undefined,
+                        header.column.id === "avg_fdr_next5"
+                          ? "min-w-[155px] w-[160px]"
+                          : header.column.id === "status"
+                            ? "min-w-[125px] w-[130px]"
+                            : undefined,
                       )}
                       onClick={header.column.getToggleSortingHandler()}
                     >
                       <span className="inline-flex items-center gap-1">
-                        {flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
+                        {flexRender(header.column.columnDef.header, header.getContext())}
                         {header.column.getIsSorted() === "asc" ? (
                           <ArrowUp className="w-3 h-3 text-primary" />
                         ) : header.column.getIsSorted() === "desc" ? (
@@ -1354,9 +1340,7 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
                           <ArrowUpDown className="w-3 h-3 opacity-0 transition-opacity duration-150 group-hover:opacity-50" />
                         )}
                         {header.column.id in COLUMN_TOOLTIPS && (
-                          <InfoTip
-                            text={COLUMN_TOOLTIPS[header.column.id]!}
-                          />
+                          <InfoTip text={COLUMN_TOOLTIPS[header.column.id]!} />
                         )}
                       </span>
                     </th>
@@ -1373,51 +1357,48 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
                   >
                     <div className="inline-flex flex-col items-center gap-2 text-foreground-dim animate-in fade-in-0 duration-300">
                       <SearchX className="w-5 h-5 opacity-70" />
-                      <span className="text-sm">
-                        No players match your filters
-                      </span>
+                      <span className="text-sm">No players match your filters</span>
                     </div>
                   </td>
                 </tr>
               ) : (
-                table
-                  .getRowModel()
-                  .rows.map((row, i) => (
-                    <motion.tr
-                      key={row.id}
-                      layout={reduceMotion ? false : "position"}
-                      initial={reduceMotion ? undefined : { opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={
-                        reduceMotion
-                          ? { duration: 0 }
-                          : {
-                              layout: ROW_SPRING,
-                              opacity: { duration: 0.15 },
-                            }
-                      }
-                      style={{ willChange: "transform" }}
-                      className={cn(
-                        "border-b border-border/50 transition-colors duration-150 hover:bg-primary/[0.06] transform-gpu",
-                        i % 2 === 0 ? "bg-background" : "bg-muted/50",
-                      )}
-                    >
-                      {row.getVisibleCells().map((cell) => (
-                        <td
-                          key={cell.id}
-                          className={cn(
-                            "px-4 py-2.5 whitespace-nowrap",
-                            cell.column.id === "avg_fdr_next5" ? "min-w-[155px] w-[160px]" : cell.column.id === "status" ? "min-w-[125px] w-[130px]" : undefined,
-                          )}
-                        >
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext(),
-                          )}
-                        </td>
-                      ))}
-                    </motion.tr>
-                  ))
+                table.getRowModel().rows.map((row, i) => (
+                  <motion.tr
+                    key={row.id}
+                    layout={reduceMotion ? false : "position"}
+                    initial={reduceMotion ? undefined : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={
+                      reduceMotion
+                        ? { duration: 0 }
+                        : {
+                            layout: ROW_SPRING,
+                            opacity: { duration: 0.15 },
+                          }
+                    }
+                    style={{ willChange: "transform" }}
+                    className={cn(
+                      "border-b border-border/50 transition-colors duration-150 hover:bg-primary/[0.06] transform-gpu",
+                      i % 2 === 0 ? "bg-background" : "bg-muted/50",
+                    )}
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <td
+                        key={cell.id}
+                        className={cn(
+                          "px-4 py-2.5 whitespace-nowrap",
+                          cell.column.id === "avg_fdr_next5"
+                            ? "min-w-[155px] w-[160px]"
+                            : cell.column.id === "status"
+                              ? "min-w-[125px] w-[130px]"
+                              : undefined,
+                        )}
+                      >
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </td>
+                    ))}
+                  </motion.tr>
+                ))
               )}
             </tbody>
           </table>
@@ -1490,7 +1471,9 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
                         key={opt.id}
                         type="button"
                         onClick={() => {
-                          setSorting([{ id: opt.id, desc: isSelected ? !currentSortDesc : opt.defaultDesc }]);
+                          setSorting([
+                            { id: opt.id, desc: isSelected ? !currentSortDesc : opt.defaultDesc },
+                          ]);
                         }}
                         className={cn(
                           "flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium border transition-all text-left",
@@ -1516,7 +1499,9 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
                 </span>
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
-                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">£</span>
+                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                      £
+                    </span>
                     <Input
                       type="number"
                       step="0.1"
@@ -1528,7 +1513,9 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
                   </div>
                   <span className="text-muted-foreground text-xs">–</span>
                   <div className="relative flex-1">
-                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">£</span>
+                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                      £
+                    </span>
                     <Input
                       type="number"
                       step="0.1"
@@ -1618,9 +1605,7 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
                   Reset Filters
                 </Button>
                 <DrawerClose asChild>
-                  <Button
-                    className="flex-1 rounded-full text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90"
-                  >
+                  <Button className="flex-1 rounded-full text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90">
                     Done
                   </Button>
                 </DrawerClose>
@@ -1644,7 +1629,8 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
                 Visible Stats on Cards
               </DrawerTitle>
               <DrawerDescription className="text-xs text-foreground-dim">
-                Choose up to 4 primary stats to show on each player card. Tap any card to reveal remaining stats.
+                Choose up to 4 primary stats to show on each player card. Tap any card to reveal
+                remaining stats.
               </DrawerDescription>
             </DrawerHeader>
             <div className="px-5 pb-6 space-y-3">
@@ -1686,9 +1672,7 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
               </div>
               <div className="pt-2">
                 <DrawerClose asChild>
-                  <Button
-                    className="w-full rounded-full text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90"
-                  >
+                  <Button className="w-full rounded-full text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90">
                     Done ({visibleMobileStats.length}/4 selected)
                   </Button>
                 </DrawerClose>
@@ -1705,44 +1689,40 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
               No players match your filters
             </div>
           ) : (
-            table
-              .getRowModel()
-              .rows.map((row) => (
-                <motion.div
-                  key={row.id}
-                  layout={reduceMotion ? false : "position"}
-                  initial={reduceMotion ? undefined : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={
-                    reduceMotion
-                      ? { duration: 0 }
-                      : {
-                          layout: ROW_SPRING,
-                          opacity: { duration: 0.15 },
-                        }
-                  }
-                  style={{ willChange: "transform" }}
-                  className="transform-gpu"
-                >
-                  <PlayerCard
-                    player={row.original}
-                    onSelect={() => setSelected(row.original)}
-                    visibleStats={resolvedMobileStats}
-                    remainingStats={mobileRemainingStats}
-                  />
-                </motion.div>
-              ))
+            table.getRowModel().rows.map((row) => (
+              <motion.div
+                key={row.id}
+                layout={reduceMotion ? false : "position"}
+                initial={reduceMotion ? undefined : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : {
+                        layout: ROW_SPRING,
+                        opacity: { duration: 0.15 },
+                      }
+                }
+                style={{ willChange: "transform" }}
+                className="transform-gpu"
+              >
+                <PlayerCard
+                  player={row.original}
+                  onSelect={() => setSelected(row.original)}
+                  visibleStats={resolvedMobileStats}
+                  remainingStats={mobileRemainingStats}
+                />
+              </motion.div>
+            ))
           )}
         </div>
 
         {/* Pagination */}
         <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-foreground-dim">
           <span className="text-xs sm:text-sm">
-            Showing{" "}
-            {table.getState().pagination.pageIndex * PLAYERS_PAGE_SIZE + 1}–
+            Showing {table.getState().pagination.pageIndex * PLAYERS_PAGE_SIZE + 1}–
             {Math.min(
-              (table.getState().pagination.pageIndex + 1) *
-                PLAYERS_PAGE_SIZE,
+              (table.getState().pagination.pageIndex + 1) * PLAYERS_PAGE_SIZE,
               filtered.length,
             )}{" "}
             of {filtered.length}
@@ -1771,7 +1751,10 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
 
         {/* Player detail modal */}
         <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
-          <DialogContent data-frost="card" className="bg-card/85 backdrop-blur-xl border-border text-foreground shadow-2xl duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] data-open:blur-in-3 data-closed:blur-out-3 w-[calc(100%-2rem)] max-w-3xl mx-auto">
+          <DialogContent
+            data-frost="card"
+            className="bg-card/85 backdrop-blur-xl border-border text-foreground shadow-2xl duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] data-open:blur-in-3 data-closed:blur-out-3 w-[calc(100%-2rem)] max-w-3xl mx-auto"
+          >
             {displayPlayer && (
               <>
                 <DialogHeader>
@@ -1812,14 +1795,11 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
                         {displayPlayer.web_name}
                       </DialogTitle>
                       <p className="text-xs sm:text-sm text-muted-foreground">
-                        {POSITION_LABELS[displayPlayer.position] ??
-                          displayPlayer.position}
+                        {POSITION_LABELS[displayPlayer.position] ?? displayPlayer.position}
                         {" · "}
                         {displayPlayer.team_name}
                         {" · "}
-                        <span className="text-primary">
-                          £{displayPlayer.price.toFixed(1)}m
-                        </span>
+                        <span className="text-primary">£{displayPlayer.price.toFixed(1)}m</span>
                       </p>
                     </div>
                     {displayPlayer.team_crest_url &&
@@ -1845,81 +1825,47 @@ export function PlayersTable({ players }: Readonly<{ players: EnrichedPlayer[] }
                           }}
                         />
                       ))}
-                    {!dialogCrestLoaded &&
-                      !dialogCrestError &&
-                      displayPlayer.team_crest_url && (
-                        <div className="h-6 w-6 sm:h-8 sm:w-8 rounded bg-muted animate-pulse mr-4 sm:mr-8 shrink-0" />
-                      )}
+                    {!dialogCrestLoaded && !dialogCrestError && displayPlayer.team_crest_url && (
+                      <div className="h-6 w-6 sm:h-8 sm:w-8 rounded bg-muted animate-pulse mr-4 sm:mr-8 shrink-0" />
+                    )}
                   </div>
                 </DialogHeader>
 
                 <div className="stagger grid grid-cols-2 sm:grid-cols-4 gap-2 py-4">
-                  <Stat
-                    label="Price"
-                    value={`£${displayPlayer.price.toFixed(1)}m`}
-                  />
-                  <Stat
-                    label="Total Points"
-                    value={displayPlayer.total_points}
-                  />
+                  <Stat label="Price" value={`£${displayPlayer.price.toFixed(1)}m`} />
+                  <Stat label="Total Points" value={displayPlayer.total_points} />
                   <Stat label="PPG" value={displayPlayer.points_per_game} />
                   <Stat label="Form" value={displayPlayer.form} highlight />
                   <Stat label="ICT Index" value={displayPlayer.ict_index} />
                   <Stat
                     label="xGI"
-                    value={parseFloat(
-                      displayPlayer.expected_goal_involvements,
-                    ).toFixed(2)}
+                    value={parseFloat(displayPlayer.expected_goal_involvements).toFixed(2)}
                   />
                   <Stat label="Goals" value={displayPlayer.goals_scored} />
                   <Stat label="Assists" value={displayPlayer.assists} />
-                  <Stat
-                    label="Clean Sheets"
-                    value={displayPlayer.clean_sheets}
-                  />
+                  <Stat label="Clean Sheets" value={displayPlayer.clean_sheets} />
                   <Stat label="Minutes" value={displayPlayer.minutes} />
                   <Stat label="Bonus" value={displayPlayer.bonus} />
                   <Stat label="Starts" value={displayPlayer.starts} />
-                  <Stat
-                    label="Influence"
-                    value={parseFloat(displayPlayer.influence).toFixed(1)}
-                  />
+                  <Stat label="Influence" value={parseFloat(displayPlayer.influence).toFixed(1)} />
                   <Stat
                     label="Creativity"
                     value={parseFloat(displayPlayer.creativity).toFixed(1)}
                   />
-                  <Stat
-                    label="Threat"
-                    value={parseFloat(displayPlayer.threat).toFixed(1)}
-                  />
-                  <Stat
-                    label="xG"
-                    value={parseFloat(displayPlayer.expected_goals).toFixed(2)}
-                  />
-                  <Stat
-                    label="xA"
-                    value={parseFloat(displayPlayer.expected_assists).toFixed(
-                      2,
-                    )}
-                  />
+                  <Stat label="Threat" value={parseFloat(displayPlayer.threat).toFixed(1)} />
+                  <Stat label="xG" value={parseFloat(displayPlayer.expected_goals).toFixed(2)} />
+                  <Stat label="xA" value={parseFloat(displayPlayer.expected_assists).toFixed(2)} />
                   <Stat
                     label="xGC"
-                    value={parseFloat(
-                      displayPlayer.expected_goals_conceded,
-                    ).toFixed(2)}
+                    value={parseFloat(displayPlayer.expected_goals_conceded).toFixed(2)}
                   />
                   <Stat label="BPS" value={displayPlayer.bps} />
-                  <Stat
-                    label="Avg FDR ×5"
-                    value={displayPlayer.avg_fdr_next5.toFixed(1)}
-                  />
+                  <Stat label="Avg FDR ×5" value={displayPlayer.avg_fdr_next5.toFixed(1)} />
                 </div>
 
                 {displayPlayer.next_fixtures && displayPlayer.next_fixtures.length > 0 && (
                   <div className="bg-muted/70 rounded-xl p-3 mb-3 border border-border/40">
-                    <div className="eyebrow-xs text-foreground-dim mb-2">
-                      Upcoming 5 Fixtures
-                    </div>
+                    <div className="eyebrow-xs text-foreground-dim mb-2">Upcoming 5 Fixtures</div>
                     <div className="grid grid-cols-5 gap-1.5">
                       {displayPlayer.next_fixtures.slice(0, 5).map((fix, idx) => {
                         const fixTheme = getFdrTheme(fix.difficulty);

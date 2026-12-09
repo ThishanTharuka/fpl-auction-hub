@@ -4,11 +4,7 @@ import type { Database, Json } from "@/lib/database.types";
 import { getFplData } from "@/lib/fpl-data";
 import { chipsAllowedForStage } from "./chips";
 import { fetchFplGameweekScore, scoreGameweek } from "./scoring";
-import {
-  computeTieOutcomes,
-  resolveEntrant,
-  resolveKnockoutPlacement,
-} from "./knockout";
+import { computeTieOutcomes, resolveEntrant, resolveKnockoutPlacement } from "./knockout";
 import { buildTwoPathBracket } from "./knockout-two-path";
 import { computeGroupStandings } from "./standings";
 import type {
@@ -46,9 +42,7 @@ const COOLDOWNS = {
   DEFAULT: 30 * 60 * 1000, // 30 minutes otherwise
 };
 
-export async function autoScoreCompetition(
-  opts: AutoScoreOptions,
-): Promise<AutoScoreResult> {
+export async function autoScoreCompetition(opts: AutoScoreOptions): Promise<AutoScoreResult> {
   const {
     competitionId,
     force = false,
@@ -58,18 +52,13 @@ export async function autoScoreCompetition(
 
   // 1. Get FPL state from cached fpl_data
   const fplData = await getFplData().catch(() => null);
-  const targetGw =
-    opts.gw ??
-    fplData?.liveGameweek ??
-    fplData?.currentGameweek ??
-    1;
+  const targetGw = opts.gw ?? fplData?.liveGameweek ?? fplData?.currentGameweek ?? 1;
 
   const fplEvent = fplData?.events?.find((e) => e.id === targetGw);
   const isFinished = fplEvent?.finished === true;
   const isDataChecked = fplEvent?.data_checked === true;
   const isLive =
-    fplData?.liveGameweek === targetGw ||
-    (fplEvent?.is_current === true && !isFinished);
+    fplData?.liveGameweek === targetGw || (fplEvent?.is_current === true && !isFinished);
 
   const cooldownMs = isLive
     ? COOLDOWNS.LIVE
@@ -155,12 +144,15 @@ export async function autoScoreCompetition(
   const allAlreadyScored = gwFixtures.every((f) => f.status === "scored");
   if (!force && allAlreadyScored && isFinished && isDataChecked) {
     // Record finalization lock
-    await supabaseClient.from("fpl_cache").upsert({
-      key: lockKey,
-      value: { is_finalized: true, gw: targetGw, locked_at: new Date().toISOString() },
-      updated_at: new Date().toISOString(),
-      ttl_ms: 365 * 24 * 60 * 60 * 1000,
-    }, { onConflict: "key" });
+    await supabaseClient.from("fpl_cache").upsert(
+      {
+        key: lockKey,
+        value: { is_finalized: true, gw: targetGw, locked_at: new Date().toISOString() },
+        updated_at: new Date().toISOString(),
+        ttl_ms: 365 * 24 * 60 * 60 * 1000,
+      },
+      { onConflict: "key" },
+    );
 
     return {
       attempted: false,
@@ -174,12 +166,15 @@ export async function autoScoreCompetition(
   }
 
   // Set transient lock immediately to debounce concurrent calls
-  await supabaseClient.from("fpl_cache").upsert({
-    key: lockKey,
-    value: { is_finalized: false, gw: targetGw, locked_at: new Date().toISOString() },
-    updated_at: new Date().toISOString(),
-    ttl_ms: cooldownMs,
-  }, { onConflict: "key" });
+  await supabaseClient.from("fpl_cache").upsert(
+    {
+      key: lockKey,
+      value: { is_finalized: false, gw: targetGw, locked_at: new Date().toISOString() },
+      updated_at: new Date().toISOString(),
+      ttl_ms: cooldownMs,
+    },
+    { onConflict: "key" },
+  );
 
   // 4. Score the gameweek
   const manualUpdates: CompetitionFixtureRow[] = [];
@@ -210,10 +205,13 @@ export async function autoScoreCompetition(
    * An admin override wins over anything FPL reports, per side, so a manual
    * correction is never clobbered by the next auto-score run.
    */
-  const applyOverrides = (original: CompetitionFixtureRow, computed: {
-    home: number;
-    away: number;
-  }) => ({
+  const applyOverrides = (
+    original: CompetitionFixtureRow,
+    computed: {
+      home: number;
+      away: number;
+    },
+  ) => ({
     home_points: original.home_points_override ?? computed.home,
     away_points: original.away_points_override ?? computed.away,
   });
@@ -270,8 +268,17 @@ export async function autoScoreCompetition(
     };
   });
 
-  let decidersPayload: Array<{ id: string; home_team_id: string | null; away_team_id: string | null }> | null = null;
-  let knockoutPayload: Array<{ phase: string; leg: number; home_team_id: string | null; away_team_id: string | null }> | null = null;
+  let decidersPayload: Array<{
+    id: string;
+    home_team_id: string | null;
+    away_team_id: string | null;
+  }> | null = null;
+  let knockoutPayload: Array<{
+    phase: string;
+    leg: number;
+    home_team_id: string | null;
+    away_team_id: string | null;
+  }> | null = null;
 
   if (config.knockout.template === "two_path_v1") {
     const outcomes = computeTieOutcomes(updatedAllFixtures);
@@ -280,11 +287,17 @@ export async function autoScoreCompetition(
     const seeds = [
       {
         group: "A" as const,
-        teamIds: standings.filter((s) => s.group === "A").slice(0, qualifiers).map((s) => s.teamId),
+        teamIds: standings
+          .filter((s) => s.group === "A")
+          .slice(0, qualifiers)
+          .map((s) => s.teamId),
       },
       {
         group: "B" as const,
-        teamIds: standings.filter((s) => s.group === "B").slice(0, qualifiers).map((s) => s.teamId),
+        teamIds: standings
+          .filter((s) => s.group === "B")
+          .slice(0, qualifiers)
+          .map((s) => s.teamId),
       },
     ];
     const bracket = buildTwoPathBracket();
@@ -341,9 +354,7 @@ export async function autoScoreCompetition(
     }
   }
 
-  const finalScored = updatedAllFixtures.some(
-    (f) => f.phase === "final" && f.status === "scored",
-  );
+  const finalScored = updatedAllFixtures.some((f) => f.phase === "final" && f.status === "scored");
   const nextStatus = finalScored
     ? "complete"
     : competition.status === "setup"
@@ -370,19 +381,20 @@ export async function autoScoreCompetition(
   if (rpcError) {
     console.error("[autoScore apply_fixture_scores rpc error]", rpcError);
     // Fallback: direct upsert
-    await supabaseClient
-      .from("competition_fixtures")
-      .upsert(scoredUpdates, { onConflict: "id" });
+    await supabaseClient.from("competition_fixtures").upsert(scoredUpdates, { onConflict: "id" });
   }
 
   // 7. If round is finalized, set permanent finalization lock
   if (isFinished && isDataChecked && scoredUpdates.length > 0) {
-    await supabaseClient.from("fpl_cache").upsert({
-      key: lockKey,
-      value: { is_finalized: true, gw: targetGw, locked_at: new Date().toISOString() },
-      updated_at: new Date().toISOString(),
-      ttl_ms: 365 * 24 * 60 * 60 * 1000,
-    }, { onConflict: "key" });
+    await supabaseClient.from("fpl_cache").upsert(
+      {
+        key: lockKey,
+        value: { is_finalized: true, gw: targetGw, locked_at: new Date().toISOString() },
+        updated_at: new Date().toISOString(),
+        ttl_ms: 365 * 24 * 60 * 60 * 1000,
+      },
+      { onConflict: "key" },
+    );
   }
 
   return {

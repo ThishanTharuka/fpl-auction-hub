@@ -152,9 +152,7 @@ describe("insights-utils", () => {
       ]);
       expect(result.predictedRisersTonight[0]?.targetProgressPercent).toBe(104.2);
       // Locked players cannot move at the next update, however high they are.
-      expect(
-        result.predictedRisersTonight.some((s) => s.player.web_name === "Locked"),
-      ).toBe(false);
+      expect(result.predictedRisersTonight.some((s) => s.player.web_name === "Locked")).toBe(false);
     });
 
     it("aggregates daily price history and available dates correctly", () => {
@@ -245,11 +243,44 @@ describe("insights-utils", () => {
   describe("calculateFixtureMatrix", () => {
     it("calculates FDR matrix for teams across upcoming gameweeks", () => {
       const teams: FPLTeam[] = [
-        { id: 1, code: 1, name: "Arsenal", short_name: "ARS", strength: 4, strength_overall_home: 1200, strength_overall_away: 1250, strength_attack_home: 1200, strength_attack_away: 1250, strength_defence_home: 1200, strength_defence_away: 1250 },
-        { id: 2, code: 2, name: "Chelsea", short_name: "CHE", strength: 3, strength_overall_home: 1100, strength_overall_away: 1150, strength_attack_home: 1100, strength_attack_away: 1150, strength_defence_home: 1100, strength_defence_away: 1150 },
+        {
+          id: 1,
+          code: 1,
+          name: "Arsenal",
+          short_name: "ARS",
+          strength: 4,
+          strength_overall_home: 1200,
+          strength_overall_away: 1250,
+          strength_attack_home: 1200,
+          strength_attack_away: 1250,
+          strength_defence_home: 1200,
+          strength_defence_away: 1250,
+        },
+        {
+          id: 2,
+          code: 2,
+          name: "Chelsea",
+          short_name: "CHE",
+          strength: 3,
+          strength_overall_home: 1100,
+          strength_overall_away: 1150,
+          strength_attack_home: 1100,
+          strength_attack_away: 1150,
+          strength_defence_home: 1100,
+          strength_defence_away: 1150,
+        },
       ];
       const fixtures: FPLFixture[] = [
-        { id: 1, event: 10, team_h: 1, team_a: 2, team_h_difficulty: 3, team_a_difficulty: 4, finished: false, kickoff_time: null },
+        {
+          id: 1,
+          event: 10,
+          team_h: 1,
+          team_a: 2,
+          team_h_difficulty: 3,
+          team_a_difficulty: 4,
+          finished: false,
+          kickoff_time: null,
+        },
       ];
 
       const result = calculateFixtureMatrix(teams, fixtures, 10, 1);
@@ -363,4 +394,3 @@ describe("insights-utils", () => {
     });
   });
 });
-

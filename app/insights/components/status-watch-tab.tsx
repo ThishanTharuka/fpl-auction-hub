@@ -28,10 +28,7 @@ interface StatusWatchTabProps {
 
 type StatusViewFilter = "allFlagged" | "injured" | "doubtful" | "suspended" | "yellowCards";
 
-export function StatusWatchTab({
-  flaggedPlayers,
-  yellowCardAlerts,
-}: StatusWatchTabProps) {
+export function StatusWatchTab({ flaggedPlayers, yellowCardAlerts }: StatusWatchTabProps) {
   const shouldReduce = useReducedMotion();
   const [filter, setFilter] = useState<StatusViewFilter>("allFlagged");
   const [search, setSearch] = useState("");
@@ -215,7 +212,8 @@ export function StatusWatchTab({
           )}
         </div>
         <div className="text-xs text-muted-foreground self-center sm:self-auto tabular-nums">
-          Showing <span className="font-semibold text-foreground">{filteredList.length}</span> player{filteredList.length === 1 ? "" : "s"}
+          Showing <span className="font-semibold text-foreground">{filteredList.length}</span>{" "}
+          player{filteredList.length === 1 ? "" : "s"}
         </div>
       </div>
 
@@ -234,67 +232,70 @@ export function StatusWatchTab({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {filteredList.map(({ player, news, chanceThisRound, chanceNextRound, yellowCards, isYellowCardRisk }) => (
-            <motion.div
-              key={player.id}
-              initial={shouldReduce ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.15 }}
-              className="rounded-2xl border border-border/60 bg-card/80 backdrop-blur-sm p-4 flex flex-col justify-between hover:border-primary/40 transition-colors shadow-xs"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-2 mb-2">
-                  <div className="flex items-center gap-2.5">
-                    <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-muted border border-border shrink-0">
-                      {player.image_url ? (
-                        <Image
-                          src={player.image_url}
-                          alt={player.web_name}
-                          fill
-                          sizes="40px"
-                          className="object-cover object-top"
-                        />
-                      ) : null}
-                    </div>
-                    <div>
-                      <div className="font-bold text-sm text-foreground">
-                        {player.web_name}
+          {filteredList.map(
+            ({ player, news, chanceThisRound, chanceNextRound, yellowCards, isYellowCardRisk }) => (
+              <motion.div
+                key={player.id}
+                initial={shouldReduce ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.15 }}
+                className="rounded-2xl border border-border/60 bg-card/80 backdrop-blur-sm p-4 flex flex-col justify-between hover:border-primary/40 transition-colors shadow-xs"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <div className="flex items-center gap-2.5">
+                      <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-muted border border-border shrink-0">
+                        {player.image_url ? (
+                          <Image
+                            src={player.image_url}
+                            alt={player.web_name}
+                            fill
+                            sizes="40px"
+                            className="object-cover object-top"
+                          />
+                        ) : null}
                       </div>
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5">
-                        <span>{player.team_name}</span>
-                        <span>·</span>
-                        <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border ${getPositionBadgeClass(player.position)}`}>
-                          {player.position}
-                        </span>
-                        <span>·</span>
-                        <span className="font-mono">£{player.price.toFixed(1)}m</span>
+                      <div>
+                        <div className="font-bold text-sm text-foreground">{player.web_name}</div>
+                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5">
+                          <span>{player.team_name}</span>
+                          <span>·</span>
+                          <span
+                            className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border ${getPositionBadgeClass(player.position)}`}
+                          >
+                            {player.position}
+                          </span>
+                          <span>·</span>
+                          <span className="font-mono">£{player.price.toFixed(1)}m</span>
+                        </div>
                       </div>
                     </div>
+
+                    <div>{getChanceBadge(chanceThisRound ?? chanceNextRound)}</div>
                   </div>
 
-                  <div>{getChanceBadge(chanceThisRound ?? chanceNextRound)}</div>
-                </div>
-
-                {/* News / Medical Notes */}
-                <div className="mt-3 p-2.5 rounded-lg bg-muted border border-border/60 text-xs text-muted-foreground leading-relaxed">
-                  {news || "Status flagged by FPL medical update."}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between pt-3 mt-3 border-t border-border/40 text-xs">
-                <div className="text-muted-foreground">
-                  Total Pts: <strong className="text-foreground">{player.total_points}</strong> · Owned:{" "}
-                  <strong className="text-foreground">{player.selected_by_percent}%</strong>
-                </div>
-                {isYellowCardRisk && (
-                  <div className="flex items-center gap-1 font-semibold text-amber-700 dark:text-yellow-400 bg-amber-500/10 px-2 py-0.5 rounded text-[11px] border border-amber-500/20">
-                    <ShieldAlert className="w-3 h-3" />
-                    {yellowCards} Yellows (Risk)
+                  {/* News / Medical Notes */}
+                  <div className="mt-3 p-2.5 rounded-lg bg-muted border border-border/60 text-xs text-muted-foreground leading-relaxed">
+                    {news || "Status flagged by FPL medical update."}
                   </div>
-                )}
-              </div>
-            </motion.div>
-          ))}
+                </div>
+
+                <div className="flex items-center justify-between pt-3 mt-3 border-t border-border/40 text-xs">
+                  <div className="text-muted-foreground">
+                    Total Pts: <strong className="text-foreground">{player.total_points}</strong> ·
+                    Owned:{" "}
+                    <strong className="text-foreground">{player.selected_by_percent}%</strong>
+                  </div>
+                  {isYellowCardRisk && (
+                    <div className="flex items-center gap-1 font-semibold text-amber-700 dark:text-yellow-400 bg-amber-500/10 px-2 py-0.5 rounded text-[11px] border border-amber-500/20">
+                      <ShieldAlert className="w-3 h-3" />
+                      {yellowCards} Yellows (Risk)
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            ),
+          )}
         </div>
       )}
     </div>

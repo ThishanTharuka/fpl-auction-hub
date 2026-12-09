@@ -47,9 +47,7 @@ vi.mock("@/lib/fpl-data", () => ({
   getFplData: vi.fn().mockResolvedValue({
     currentGameweek: 5,
     liveGameweek: 5,
-    events: [
-      { id: 5, name: "Gameweek 5", is_current: true, finished: false, data_checked: false },
-    ],
+    events: [{ id: 5, name: "Gameweek 5", is_current: true, finished: false, data_checked: false }],
     players: [],
     teams: [],
     fixtures: [],

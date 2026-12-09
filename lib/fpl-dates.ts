@@ -32,9 +32,7 @@ export function getUkDateString(date: Date = new Date()): string {
 /** Shifts a `YYYY-MM-DD` string by whole days. */
 export function shiftDateString(dateStr: string, days: number): string {
   const [year, month, day] = dateStr.split("-").map(Number);
-  const base = new Date(
-    Date.UTC(year ?? 1970, (month ?? 1) - 1, day ?? 1),
-  );
+  const base = new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1, day ?? 1));
   base.setUTCDate(base.getUTCDate() + days);
   return base.toISOString().slice(0, 10);
 }

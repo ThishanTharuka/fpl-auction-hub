@@ -36,10 +36,7 @@ async function resolveOwner(
   if (error || !comp) {
     return {
       ok: false,
-      response: NextResponse.json(
-        { error: "Tournament not found." },
-        { status: 404 },
-      ),
+      response: NextResponse.json({ error: "Tournament not found." }, { status: 404 }),
     };
   }
   if (comp.created_by !== authed.userId) {
@@ -81,8 +78,7 @@ export async function POST(
     );
   }
 
-  const reason =
-    typeof body?.reason === "string" ? body.reason.trim().slice(0, 500) : "";
+  const reason = typeof body?.reason === "string" ? body.reason.trim().slice(0, 500) : "";
   if (!reason) {
     return NextResponse.json(
       { error: "A reason is required for a score override." },
@@ -109,10 +105,7 @@ export async function POST(
 
   if (error || !data) {
     console.error("[fixture score override] update failed", error);
-    return NextResponse.json(
-      { error: "Could not save the override." },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Could not save the override." }, { status: 500 });
   }
 
   return NextResponse.json({ fixture: data });
@@ -144,10 +137,7 @@ export async function DELETE(
 
   if (error || !data) {
     console.error("[fixture score override] clear failed", error);
-    return NextResponse.json(
-      { error: "Could not clear the override." },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Could not clear the override." }, { status: 500 });
   }
 
   return NextResponse.json({ fixture: data });

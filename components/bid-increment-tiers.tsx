@@ -15,9 +15,7 @@ export function BidIncrementTierEditor({
 }) {
   const update = useCallback(
     (index: number, field: "threshold" | "increment", value: number) => {
-      const next = tiers.map((t, i) =>
-        i === index ? { ...t, [field]: value } : t,
-      );
+      const next = tiers.map((t, i) => (i === index ? { ...t, [field]: value } : t));
       onChange(next);
     },
     [tiers, onChange],
@@ -33,10 +31,7 @@ export function BidIncrementTierEditor({
   const add = useCallback(() => {
     const lastThreshold =
       tiers.length > 0 ? (tiers[tiers.length - 1] as BidIncrementTier).threshold : 0;
-    onChange([
-      ...tiers,
-      { threshold: lastThreshold + 10, increment: 1.0 },
-    ]);
+    onChange([...tiers, { threshold: lastThreshold + 10, increment: 1.0 }]);
   }, [tiers, onChange]);
 
   const canRemove = tiers.length > 1;
@@ -69,10 +64,7 @@ export function BidIncrementTierEditor({
 
       {/* Tier rows */}
       {tiers.map((tier, i) => (
-        <div
-          key={i}
-          className="grid grid-cols-[1fr_1fr_32px] gap-3 items-center"
-        >
+        <div key={i} className="grid grid-cols-[1fr_1fr_32px] gap-3 items-center">
           <input
             type="number"
             value={tier.threshold}

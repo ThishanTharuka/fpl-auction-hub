@@ -48,18 +48,14 @@ interface DigitProps {
 }
 
 function Digit({ place, value, height, digitStyle }: DigitProps) {
-  const valueRoundedToPlace =
-    place === "." ? 0 : getValueRoundedToPlace(value, place);
+  const valueRoundedToPlace = place === "." ? 0 : getValueRoundedToPlace(value, place);
   const animatedValue = useSpring(valueRoundedToPlace);
   useEffect(() => {
     animatedValue.set(valueRoundedToPlace);
   }, [animatedValue, valueRoundedToPlace]);
   if (place === ".") {
     return (
-      <span
-        className="counter-digit"
-        style={{ height, ...digitStyle, width: "fit-content" }}
-      >
+      <span className="counter-digit" style={{ height, ...digitStyle, width: "fit-content" }}>
         .
       </span>
     );
@@ -145,26 +141,14 @@ export default function Counter({
   };
   return (
     <span className="counter-container" style={containerStyle}>
-      <span
-        className="counter-counter"
-        style={{ ...defaultCounterStyle, ...counterStyle }}
-      >
+      <span className="counter-counter" style={{ ...defaultCounterStyle, ...counterStyle }}>
         {places.map((place) => (
-          <Digit
-            key={place}
-            place={place}
-            value={value}
-            height={height}
-            digitStyle={digitStyle}
-          />
+          <Digit key={place} place={place} value={value} height={height} digitStyle={digitStyle} />
         ))}
       </span>
       {gradientHeight > 0 && gradientFrom !== "transparent" && (
         <span className="gradient-container">
-          <span
-            className="top-gradient"
-            style={topGradientStyle ?? defaultTopGradientStyle}
-          />
+          <span className="top-gradient" style={topGradientStyle ?? defaultTopGradientStyle} />
           <span
             className="bottom-gradient"
             style={bottomGradientStyle ?? defaultBottomGradientStyle}

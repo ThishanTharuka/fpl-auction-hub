@@ -5,10 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { MessageSquare, X, Maximize2 } from "lucide-react";
 import { useChat, type ChatMessage } from "@/hooks/use-chat";
 import { useChatReadListener } from "@/hooks/use-chat-read-sync";
-import {
-  ChatMessageList,
-  type ChatParticipant,
-} from "./chat-message-list";
+import { ChatMessageList, type ChatParticipant } from "./chat-message-list";
 import { ChatInput } from "./chat-input";
 
 export function ChatDrawer({
@@ -83,8 +80,11 @@ export function ChatDrawer({
     setUnread((u) => u + 1);
   }, []);
 
-  const { messages, loading, loadingOlder, hasMore, sendMessage, loadOlder } =
-    useChat(leagueId, handleIncoming, { enabled: open });
+  const { messages, loading, loadingOlder, hasMore, sendMessage, loadOlder } = useChat(
+    leagueId,
+    handleIncoming,
+    { enabled: open },
+  );
 
   // Opening the drawer marks everything as read.
   const toggleOpen = () => {
@@ -126,32 +126,28 @@ export function ChatDrawer({
               </div>
             ) : (
               <>
-              <ChatMessageList
-                messages={messages}
-                currentUserId={userId}
-                scrollPosRef={scrollPosRef}
-                hasMore={hasMore}
-                loadingOlder={loadingOlder}
-                onLoadOlder={loadOlder}
-                participants={participants}
-                auctioneerId={auctioneerId}
-              />
+                <ChatMessageList
+                  messages={messages}
+                  currentUserId={userId}
+                  scrollPosRef={scrollPosRef}
+                  hasMore={hasMore}
+                  loadingOlder={loadingOlder}
+                  onLoadOlder={loadOlder}
+                  participants={participants}
+                  auctioneerId={auctioneerId}
+                />
                 <ChatInput
                   autoFocus
                   onSend={(msg) => {
                     pendingRef.current.push({ user_id: userId, message: msg });
                     void sendMessage(msg, userId, userName, participantId)
                       .then((id) => {
-                        const idx = pendingRef.current.findIndex(
-                          (m) => m.message === msg,
-                        );
+                        const idx = pendingRef.current.findIndex((m) => m.message === msg);
                         if (idx !== -1) pendingRef.current.splice(idx, 1);
                         if (id !== null) sentIdsRef.current.add(id);
                       })
                       .catch(() => {
-                        const idx = pendingRef.current.findIndex(
-                          (m) => m.message === msg,
-                        );
+                        const idx = pendingRef.current.findIndex((m) => m.message === msg);
                         if (idx !== -1) pendingRef.current.splice(idx, 1);
                       });
                   }}
@@ -171,9 +167,7 @@ export function ChatDrawer({
               animate={{ opacity: 1, scale: 1, x: 0 }}
               exit={{ opacity: 0, scale: 0.6, x: 56 }}
               transition={{ type: "spring", stiffness: 350, damping: 25 }}
-              onClick={() =>
-                window.open(`/auction/${leagueId}/chat?popout=1`, "_blank")
-              }
+              onClick={() => window.open(`/auction/${leagueId}/chat?popout=1`, "_blank")}
               className="rounded-full p-3 bg-[#132030] text-[#b9cbb9] border border-[#3b4b3d] shadow-lg hover:text-[#00e478] hover:bg-[#1e2b3b] transition-colors"
               aria-label="Open chat in a new window"
               title="Open chat in a new window"
@@ -186,11 +180,7 @@ export function ChatDrawer({
           onClick={toggleOpen}
           className="relative rounded-full p-3.5 bg-[#00e478] text-[#003919] shadow-lg hover:bg-[#00b858] transition-colors"
         >
-          {open ? (
-            <X className="h-5 w-5" />
-          ) : (
-            <MessageSquare className="h-5 w-5" />
-          )}
+          {open ? <X className="h-5 w-5" /> : <MessageSquare className="h-5 w-5" />}
           <AnimatePresence>
             {!open && unread > 0 && (
               <motion.span
