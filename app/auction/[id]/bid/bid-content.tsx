@@ -775,7 +775,7 @@ export function BidContent({
       auctionEvent={auctionEvent}
       pendingTeam={pendingTeam}
       leagueId={id}
-      userId={user!.id}
+      userId={user?.id ?? null}
       userName={
         myTeam && user
           ? `${myTeam.name} - ${user.user_metadata?.display_name ?? user.user_metadata?.["full_name"] ?? user.email ?? "Unknown"}`
@@ -862,7 +862,8 @@ type BidUIProps = Readonly<{
   recentBids: BidEntry[];
   soldPlayers: SoldPlayer[];
   leagueId: string;
-  userId: string;
+  /** Null until the client-side session has loaded, including during SSR. */
+  userId: string | null;
   userName: string;
   participantId: string | null;
   allParticipants: Participant[];
@@ -946,14 +947,16 @@ function BidUI({
               </h1>
             </div>
             <div className="flex items-center gap-3">
-              <ChatDrawer
-                leagueId={leagueId}
-                userId={userId}
-                userName={userName}
-                participantId={participantId}
-                participants={allParticipants}
-                auctioneerId={league.created_by}
-              />
+              {userId ? (
+                <ChatDrawer
+                  leagueId={leagueId}
+                  userId={userId}
+                  userName={userName}
+                  participantId={participantId}
+                  participants={allParticipants}
+                  auctioneerId={league.created_by}
+                />
+              ) : null}
               <div className="text-right">
                 <div className="text-2xl font-mono font-bold text-primary">
                   {pendingTeam ? "\u2014" : `\u00a3${remaining.toFixed(1)}m`}

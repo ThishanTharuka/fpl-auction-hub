@@ -13,9 +13,29 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database, Json } from "./database.types";
 import { getUkDateString } from "./fpl-dates";
 
+const DB_READ_TIMEOUT_MS = 5 * 1000;
+/** Saving the full payload normally takes 5-7s on the free tier. */
+const DB_WRITE_TIMEOUT_MS = 15 * 1000;
+/** PostgREST error code for `.single()` matching no rows, i.e. a genuine cache miss. */
+const NO_ROWS = "PGRST116";
+
 const supabase = createClient<Database>(
   process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co",
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "placeholder",
+  {
+    // Give up on a struggling database instead of queueing more work on it.
+    db: { retry: false },
+    global: {
+      fetch: (input, init) => {
+        const isRead = !init?.method || init.method === "GET";
+        const timeout = AbortSignal.timeout(isRead ? DB_READ_TIMEOUT_MS : DB_WRITE_TIMEOUT_MS);
+        return fetch(input, {
+          ...init,
+          signal: init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout,
+        });
+      },
+    },
+  },
 );
 
 const FPL_BOOTSTRAP_URL = "https://fantasy.premierleague.com/api/bootstrap-static/";
@@ -254,23 +274,31 @@ export async function getDailyPriceChanges(
   changesMap: Map<number, number>;
   history: Record<string, Record<string, number>>;
   updated: boolean;
+  status: "ok" | "read_failed" | "write_failed";
 }> {
   const todayStr = getUkDateString();
   let reconciliation: PriceReconciliation | null = null;
+  let status: "ok" | "read_failed" | "write_failed" = "read_failed";
 
   try {
-    const { data: cached } = await supabase
+    const { data: cached, error: readError } = await supabase
       .from("fpl_cache")
       .select("value")
       .eq("key", DAILY_PRICES_CACHE_KEY)
       .single();
 
+    // A failed read must not look like "no snapshot yet": reconciling against
+    // nothing would replace the whole price history with an empty one.
+    if (readError && readError.code !== NO_ROWS) throw new Error(readError.message);
+
     const snapshot = cached?.value as unknown as DailyPriceSnapshot | null;
     reconciliation = reconcileDailyPriceSnapshot(elements, snapshot, todayStr);
+    status = "ok";
 
     // Nothing moved since the last run - skip the write entirely.
     if (reconciliation.updated) {
-      await supabase.from("fpl_cache").upsert(
+      status = "write_failed";
+      const { error: writeError } = await supabase.from("fpl_cache").upsert(
         {
           key: DAILY_PRICES_CACHE_KEY,
           value: reconciliation.snapshot as unknown as Json,
@@ -279,6 +307,8 @@ export async function getDailyPriceChanges(
         },
         { onConflict: "key" },
       );
+      if (writeError) throw new Error(writeError.message);
+      status = "ok";
     }
   } catch (err) {
     console.error("Error syncing daily price snapshot:", err);
@@ -288,6 +318,7 @@ export async function getDailyPriceChanges(
     changesMap: reconciliation?.changesMap ?? new Map<number, number>(),
     history: reconciliation?.snapshot.history ?? {},
     updated: reconciliation?.updated ?? false,
+    status,
   };
 }
 
@@ -356,6 +387,7 @@ async function fetchFromUpstream(precomputed?: {
 }): Promise<{
   data: FplDataResult;
   ttl: number;
+  pricesAvailable: boolean;
 }> {
   const [bootstrapRes, fixturesRes] = await Promise.all([
     fetch(FPL_BOOTSTRAP_URL, { headers: HEADERS }),
@@ -410,8 +442,9 @@ async function fetchFromUpstream(precomputed?: {
     teamFixturesMap.set(team.id, upcoming);
   }
 
-  const { changesMap: dailyChangesMap, history: dailyPriceHistory } =
-    precomputed ?? (await getDailyPriceChanges(bootstrap.elements));
+  const prices = precomputed ?? (await getDailyPriceChanges(bootstrap.elements));
+  const { changesMap: dailyChangesMap, history: dailyPriceHistory } = prices;
+  const pricesAvailable = !("status" in prices && prices.status === "read_failed");
 
   const players: EnrichedPlayer[] = bootstrap.elements.map((p) => {
     const team = teamMap.get(p.team);
@@ -444,54 +477,181 @@ async function fetchFromUpstream(precomputed?: {
       ukDate: getUkDateString(),
     },
     ttl,
+    pricesAvailable,
   };
 }
 
-export async function fetchAndCacheFplData(precomputed?: {
-  changesMap: Map<number, number>;
-  history: Record<string, Record<string, number>>;
-}): Promise<FplDataResult> {
-  const { data: fresh, ttl } = await fetchFromUpstream(precomputed);
-  await supabase.from("fpl_cache").upsert(
+interface CacheEntry {
+  data: FplDataResult;
+  updatedAt: number;
+  ttl: number;
+}
+
+/**
+ * Copy of the payload held by this server instance. Warm Vercel functions reuse
+ * it, so most requests never touch the 2.8 MB database row.
+ */
+let memory: (CacheEntry & { checkedAt: number }) | null = null;
+let inFlight: Promise<FplDataResult> | null = null;
+
+/** How long an instance trusts its copy before asking the database for a newer one. */
+const MEMORY_RECHECK_MS = 30 * 1000;
+const REFRESH_LEASE_KEY = "fpl_refresh_lease";
+/** Minimum gap between refreshes across all instances, including failed ones. */
+const REFRESH_LEASE_MS = 60 * 1000;
+
+function remember(entry: CacheEntry): FplDataResult {
+  memory = { ...entry, checkedAt: Date.now() };
+  return entry.data;
+}
+
+function isFresh({ data, updatedAt, ttl }: CacheEntry): boolean {
+  // `cost_change_day` is baked into the payload, so a payload built before
+  // 00:00 UK time counts as expired once the price changes land.
+  return Date.now() - updatedAt < ttl && data.ukDate === getUkDateString();
+}
+
+function isUsablePayload(value: FplDataResult | null | undefined): value is FplDataResult {
+  return Boolean(
+    value?.players &&
+    value.events &&
+    value.fixtures &&
+    value.dailyPriceHistory &&
+    Object.keys(value.dailyPriceHistory).length > 0,
+  );
+}
+
+/**
+ * Claims the right to refresh the payload. The conditional update is atomic, so
+ * only one instance wins per lease period. The lease is never released early:
+ * after a failure it doubles as a back-off, so a struggling database is not hit
+ * again by every visitor.
+ */
+async function claimRefreshLease(): Promise<boolean> {
+  const now = Date.now();
+  const lease = {
+    key: REFRESH_LEASE_KEY,
+    value: {},
+    updated_at: new Date(now).toISOString(),
+    ttl_ms: REFRESH_LEASE_MS,
+  };
+  try {
+    const { data: claimed, error } = await supabase
+      .from("fpl_cache")
+      .update({ updated_at: lease.updated_at })
+      .eq("key", REFRESH_LEASE_KEY)
+      .lt("updated_at", new Date(now - REFRESH_LEASE_MS).toISOString())
+      .select("key");
+    if (error) return false;
+    if (claimed.length > 0) return true;
+
+    // Either someone else holds the lease, or the row does not exist yet.
+    const { data: created, error: createError } = await supabase
+      .from("fpl_cache")
+      .upsert(lease, { onConflict: "key", ignoreDuplicates: true })
+      .select("key");
+    return !createError && created.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+async function persistPayload({ data, updatedAt, ttl }: CacheEntry): Promise<boolean> {
+  const { error } = await supabase.from("fpl_cache").upsert(
     {
       key: CACHE_KEY,
-      value: JSON.parse(JSON.stringify(fresh)),
-      updated_at: new Date().toISOString(),
+      value: JSON.parse(JSON.stringify(data)),
+      updated_at: new Date(updatedAt).toISOString(),
       ttl_ms: ttl,
     },
     { onConflict: "key" },
   );
-  return fresh;
+  if (error) console.error("[FPL cache] failed to save payload:", error.message);
+  return !error;
 }
 
-export async function getFplData(): Promise<FplDataResult> {
-  const { data } = await supabase
-    .from("fpl_cache")
-    .select("value, updated_at, ttl_ms")
-    .eq("key", CACHE_KEY)
-    .single();
+/** Fetches from FPL and saves the result. Call only while holding the lease. */
+async function refreshPayload(): Promise<FplDataResult> {
+  const { data, ttl, pricesAvailable } = await fetchFromUpstream();
+  if (!pricesAvailable) throw new Error("Daily price history is unavailable");
+  const entry = { data, ttl, updatedAt: Date.now() };
+  // Remember first: requests arriving during the slow write are served at once.
+  remember(entry);
+  await persistPayload(entry);
+  return data;
+}
 
-  if (data) {
-    const age = Date.now() - new Date(data.updated_at).getTime();
-    const ttl = data.ttl_ms ?? TTL.DEFAULT;
-    const cached = data.value as unknown as FplDataResult;
-    if (
-      age < ttl &&
-      cached &&
-      cached.players &&
-      cached.events &&
-      cached.fixtures &&
-      // `cost_change_day` is baked into the payload, so a payload built before
-      // 00:00 UK time must not be served after the price changes land.
-      cached.ukDate === getUkDateString() &&
-      cached.dailyPriceHistory &&
-      Object.keys(cached.dailyPriceHistory).length > 0
-    ) {
-      return cached;
+async function loadFplData(): Promise<FplDataResult> {
+  let entry: CacheEntry | null = memory;
+  let needsFullRead = true;
+
+  if (memory) {
+    // Compare timestamps first; the full row is only worth reading if it is newer.
+    const { data: meta, error } = await supabase
+      .from("fpl_cache")
+      .select("updated_at, ttl_ms")
+      .eq("key", CACHE_KEY)
+      .single();
+    if (error && error.code !== NO_ROWS) return remember(memory);
+    needsFullRead = Boolean(meta && new Date(meta.updated_at).getTime() > memory.updatedAt);
+  }
+
+  if (needsFullRead) {
+    const { data: row, error } = await supabase
+      .from("fpl_cache")
+      .select("value, updated_at, ttl_ms")
+      .eq("key", CACHE_KEY)
+      .single();
+
+    if (error && error.code !== NO_ROWS) {
+      if (entry) return remember(entry);
+      // Database unreachable: serve FPL directly and leave the database alone.
+      const { data, ttl } = await fetchFromUpstream({ changesMap: new Map(), history: {} });
+      return remember({ data, ttl, updatedAt: Date.now() });
+    }
+
+    const cached = row?.value as unknown as FplDataResult | null | undefined;
+    if (row && isUsablePayload(cached)) {
+      entry = {
+        data: cached,
+        updatedAt: new Date(row.updated_at).getTime(),
+        ttl: row.ttl_ms ?? TTL.DEFAULT,
+      };
     }
   }
 
-  return fetchAndCacheFplData();
+  if (entry && isFresh(entry)) return remember(entry);
+
+  if (await claimRefreshLease()) {
+    try {
+      return await refreshPayload();
+    } catch (err) {
+      if (!entry) throw err;
+      console.error("[FPL cache] refresh failed, serving stale payload:", err);
+    }
+  }
+
+  // Someone else is refreshing (or just failed to): stale beats another refresh.
+  if (entry) return remember(entry);
+
+  const { data, ttl } = await fetchFromUpstream();
+  return remember({ data, ttl, updatedAt: Date.now() });
+}
+
+/** Returned data is shared between requests - never mutate it. */
+export async function getFplData(): Promise<FplDataResult> {
+  if (memory && Date.now() - memory.checkedAt < MEMORY_RECHECK_MS) return memory.data;
+  inFlight ??= loadFplData().finally(() => {
+    inFlight = null;
+  });
+  return inFlight;
+}
+
+/** User-triggered refresh. Limited to one per lease period across all users. */
+export async function refreshFplData(): Promise<FplDataResult> {
+  if (await claimRefreshLease()) return refreshPayload();
+  if (memory) memory.checkedAt = 0;
+  return getFplData();
 }
 
 export async function syncDailyPrices(force = false): Promise<DailyPriceSyncResult> {
@@ -500,7 +660,9 @@ export async function syncDailyPrices(force = false): Promise<DailyPriceSyncResu
     throw new Error(`Failed to fetch FPL bootstrap data: ${bootstrapRes.statusText}`);
   }
   const bootstrap: FPLBootstrapResponse = await bootstrapRes.json();
-  const { changesMap, history, updated } = await getDailyPriceChanges(bootstrap.elements);
+  const { changesMap, history, updated, status } = await getDailyPriceChanges(bootstrap.elements);
+  // Surface database failures so the scheduled job is marked as failed.
+  if (status !== "ok") throw new Error(`Daily price snapshot ${status.replace("_", " ")}`);
 
   const risers: DailyPriceSyncPlayer[] = [];
   const fallers: DailyPriceSyncPlayer[] = [];
@@ -523,7 +685,10 @@ export async function syncDailyPrices(force = false): Promise<DailyPriceSyncResu
   // This endpoint runs on a schedule, so only rewrite the (large) FPL cache
   // when the price snapshot actually moved or a refresh was requested.
   if (updated || force) {
-    await fetchAndCacheFplData({ changesMap, history });
+    const { data, ttl } = await fetchFromUpstream({ changesMap, history });
+    const entry = { data, ttl, updatedAt: Date.now() };
+    remember(entry);
+    if (!(await persistPayload(entry))) throw new Error("Failed to save FPL payload");
   }
 
   return {
@@ -542,6 +707,11 @@ export interface FplGameweekInfo {
 }
 
 export async function getFplGameweekInfo(): Promise<FplGameweekInfo> {
+  if (memory && Date.now() - memory.checkedAt < MEMORY_RECHECK_MS) {
+    const { currentGameweek, liveGameweek } = memory.data;
+    return { currentGameweek, liveGameweek: liveGameweek ?? null };
+  }
+
   try {
     const { data } = await supabase
       .from("fpl_cache")

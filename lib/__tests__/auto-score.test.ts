@@ -70,6 +70,7 @@ vi.mock("@/lib/tournament/scoring", () => ({
 }));
 
 import { autoScoreCompetition } from "@/lib/tournament/auto-score";
+import { getFplData } from "@/lib/fpl-data";
 import { scoreGameweek } from "@/lib/tournament/scoring";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
@@ -143,6 +144,44 @@ describe("autoScoreCompetition", () => {
     expect(result.attempted).toBe(false);
     expect(result.reason).toBe("Gameweek is already finalized.");
     expect(result.isFinished).toBe(true);
+  });
+
+  it("saves the finalized lock with a TTL that fits the integer column", async () => {
+    vi.mocked(getFplData).mockResolvedValueOnce({
+      currentGameweek: 5,
+      liveGameweek: null,
+      events: [{ id: 5, is_current: true, finished: true, data_checked: true }],
+      players: [],
+      teams: [],
+      fixtures: [],
+    } as unknown as Awaited<ReturnType<typeof getFplData>>);
+
+    const upsert = vi.fn().mockResolvedValue({ error: null });
+    const client = {
+      from: vi.fn((table: string) => ({
+        select: vi.fn(() => ({
+          eq: vi.fn(() => {
+            if (table === "competition_teams") return Promise.resolve({ data: [], error: null });
+            if (table === "competition_fixtures") {
+              return Promise.resolve({
+                data: [{ id: "f1", gw: 5, status: "scored" }],
+                error: null,
+              });
+            }
+            const data = table === "competitions" ? { id: "comp-1", format_config: {} } : null;
+            return { single: vi.fn().mockResolvedValue({ data, error: null }) };
+          }),
+        })),
+        upsert,
+      })),
+      rpc: vi.fn(),
+    } as unknown as SupabaseClient<Database>;
+
+    await autoScoreCompetition({ competitionId: "comp-1", gw: 5, supabaseClient: client });
+
+    const lock = upsert.mock.calls[0]?.[0] as { value: unknown; ttl_ms: number };
+    expect(lock.value).toMatchObject({ is_finalized: true });
+    expect(lock.ttl_ms).toBeLessThanOrEqual(2_147_483_647);
   });
 
   it("bypasses cooldown when force is true and applies fixture scores via RPC", async () => {

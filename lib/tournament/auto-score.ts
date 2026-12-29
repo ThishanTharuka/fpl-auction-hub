@@ -42,6 +42,13 @@ const COOLDOWNS = {
   DEFAULT: 30 * 60 * 1000, // 30 minutes otherwise
 };
 
+/**
+ * `fpl_cache.ttl_ms` is a 32-bit integer, so anything above ~24.8 days is
+ * rejected and the lock is never saved. Finalized locks do not expire anyway:
+ * `is_finalized` is checked before the TTL.
+ */
+const FINALIZED_LOCK_TTL_MS = 24 * 24 * 60 * 60 * 1000;
+
 export async function autoScoreCompetition(opts: AutoScoreOptions): Promise<AutoScoreResult> {
   const {
     competitionId,
@@ -149,7 +156,7 @@ export async function autoScoreCompetition(opts: AutoScoreOptions): Promise<Auto
         key: lockKey,
         value: { is_finalized: true, gw: targetGw, locked_at: new Date().toISOString() },
         updated_at: new Date().toISOString(),
-        ttl_ms: 365 * 24 * 60 * 60 * 1000,
+        ttl_ms: FINALIZED_LOCK_TTL_MS,
       },
       { onConflict: "key" },
     );
@@ -391,7 +398,7 @@ export async function autoScoreCompetition(opts: AutoScoreOptions): Promise<Auto
         key: lockKey,
         value: { is_finalized: true, gw: targetGw, locked_at: new Date().toISOString() },
         updated_at: new Date().toISOString(),
-        ttl_ms: 365 * 24 * 60 * 60 * 1000,
+        ttl_ms: FINALIZED_LOCK_TTL_MS,
       },
       { onConflict: "key" },
     );

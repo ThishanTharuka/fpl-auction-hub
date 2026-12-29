@@ -1,13 +1,13 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { getFplData, fetchAndCacheFplData } from "@/lib/fpl-data";
+import { getFplData, refreshFplData } from "@/lib/fpl-data";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   try {
     const refresh = request.nextUrl.searchParams.get("refresh") === "true";
-    const data = refresh ? await fetchAndCacheFplData() : await getFplData();
+    const data = refresh ? await refreshFplData() : await getFplData();
     if (refresh) {
       revalidatePath("/players");
       revalidatePath("/teams");
