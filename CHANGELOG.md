@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.35.2](https://github.com/ThishanTharuka/fpl-auction-hub/compare/v1.35.1...v1.35.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* **auction:** stop bid page crashing on refresh ([a033690](https://github.com/ThishanTharuka/fpl-auction-hub/commit/a03369044fa915fcb35086545dd462a270b866f8))
+* **fpl-cache:** stop refresh stampedes and protect price history ([3c18806](https://github.com/ThishanTharuka/fpl-auction-hub/commit/3c188066a78f9233ea08dea66f3b8dca4d242cab))
+
 ## [1.35.1](https://github.com/ThishanTharuka/fpl-auction-hub/compare/v1.35.0...v1.35.1) (2026-12-09)
 
 
