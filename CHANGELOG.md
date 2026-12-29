@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.35.3](https://github.com/ThishanTharuka/fpl-auction-hub/compare/v1.35.2...v1.35.3) (2026-12-29)
+
+
+### Performance Improvements
+
+* **fpl-cache:** cache only the FPL fields the app uses ([b60b73c](https://github.com/ThishanTharuka/fpl-auction-hub/commit/b60b73cc2ff25447b84d12030d5e614878abf993))
+
 ## [1.35.2](https://github.com/ThishanTharuka/fpl-auction-hub/compare/v1.35.1...v1.35.2) (2026-12-29)
 
 
