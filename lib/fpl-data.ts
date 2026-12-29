@@ -1,6 +1,7 @@
 import type {
   FPLBootstrapResponse,
   FPLPlayer,
+  FPLUpstreamPlayer,
   FPLTeam,
   EnrichedPlayer,
   FPLFixture,
@@ -104,7 +105,7 @@ export function calculatePriceChangeProgress(
  */
 export function resolvePriceChangePercent(
   player: Pick<
-    FPLPlayer,
+    FPLUpstreamPlayer,
     | "price_change_percent"
     | "price_change_calibrating"
     | "selected_by_percent"
@@ -126,7 +127,7 @@ export function resolvePriceChangePercent(
 
 /** Projected progress at the next update (`price_change_projections` offset 0). */
 export function resolveProjectedPriceChangePercent(
-  player: Pick<FPLPlayer, "price_change_projections">,
+  player: Pick<FPLUpstreamPlayer, "price_change_projections">,
 ): string | undefined {
   const next = player.price_change_projections?.find((entry) => entry.offset === 0);
   if (!next) return undefined;
@@ -381,6 +382,79 @@ export function getCurrentTtl(fixtures: FPLFixture[]): number {
   return TTL.DEFAULT;
 }
 
+/**
+ * The only FPL fields worth caching: the raw response is mostly data the app never
+ * reads. `satisfies` keeps these lists in step with the types.
+ */
+const PLAYER_FIELDS = Object.keys({
+  id: true,
+  code: true,
+  first_name: true,
+  second_name: true,
+  web_name: true,
+  photo: true,
+  team: true,
+  team_code: true,
+  element_type: true,
+  now_cost: true,
+  cost_change_event: true,
+  cost_change_start: true,
+  cost_change_day: true,
+  price_change_percent: true,
+  price_change_projected_percent: true,
+  price_change_locked_until: true,
+  total_points: true,
+  points_per_game: true,
+  selected_by_percent: true,
+  form: true,
+  minutes: true,
+  goals_scored: true,
+  assists: true,
+  clean_sheets: true,
+  goals_conceded: true,
+  yellow_cards: true,
+  red_cards: true,
+  saves: true,
+  bonus: true,
+  bps: true,
+  influence: true,
+  creativity: true,
+  threat: true,
+  ict_index: true,
+  expected_goals: true,
+  expected_assists: true,
+  expected_goal_involvements: true,
+  expected_goals_conceded: true,
+  starts: true,
+  transfers_in_event: true,
+  transfers_out_event: true,
+  status: true,
+  news: true,
+  chance_of_playing_next_round: true,
+  chance_of_playing_this_round: true,
+} satisfies Record<keyof FPLPlayer, true>) as Array<keyof FPLPlayer>;
+
+const FIXTURE_FIELDS = Object.keys({
+  id: true,
+  event: true,
+  team_h: true,
+  team_a: true,
+  team_h_difficulty: true,
+  team_a_difficulty: true,
+  finished: true,
+  kickoff_time: true,
+  team_h_score: true,
+  team_a_score: true,
+} satisfies Record<keyof FPLFixture, true>) as Array<keyof FPLFixture>;
+
+function pickFields<T extends object, K extends keyof T>(source: T, fields: K[]): Pick<T, K> {
+  const picked = {} as Pick<T, K>;
+  for (const field of fields) {
+    if (field in source) picked[field] = source[field];
+  }
+  return picked;
+}
+
 async function fetchFromUpstream(precomputed?: {
   changesMap: Map<number, number>;
   history: Record<string, Record<string, number>>;
@@ -399,7 +473,8 @@ async function fetchFromUpstream(precomputed?: {
   }
 
   const bootstrap: FPLBootstrapResponse = await bootstrapRes.json();
-  const fixtures: FPLFixture[] = fixturesRes.ok ? await fixturesRes.json() : [];
+  const rawFixtures: FPLFixture[] = fixturesRes.ok ? await fixturesRes.json() : [];
+  const fixtures = rawFixtures.map((f) => pickFields(f, FIXTURE_FIELDS));
 
   const ttl = getCurrentTtl(fixtures);
 
@@ -449,7 +524,7 @@ async function fetchFromUpstream(precomputed?: {
   const players: EnrichedPlayer[] = bootstrap.elements.map((p) => {
     const team = teamMap.get(p.team);
     return {
-      ...p,
+      ...pickFields<FPLPlayer, keyof FPLPlayer>(p, PLAYER_FIELDS),
       full_name: `${p.first_name} ${p.second_name}`,
       image_url: `${FPL_PHOTO_BASE_URL}${p.code}.png`,
       team_crest_url: team ? `${FPL_CREST_BASE_URL}${team.code}.png` : "",
@@ -489,7 +564,7 @@ interface CacheEntry {
 
 /**
  * Copy of the payload held by this server instance. Warm Vercel functions reuse
- * it, so most requests never touch the 2.8 MB database row.
+ * it, so most requests never touch the large database row.
  */
 let memory: (CacheEntry & { checkedAt: number }) | null = null;
 let inFlight: Promise<FplDataResult> | null = null;
