@@ -14,6 +14,10 @@ export interface FPLTeam {
   strength_defence_away: number;
 }
 
+/**
+ * A player as cached and sent to the client. FPL sends many more fields; to use
+ * one, add it here and to `PLAYER_FIELDS` in `lib/fpl-data.ts`.
+ */
 export interface FPLPlayer {
   id: number;
   code: number;
@@ -26,29 +30,18 @@ export interface FPLPlayer {
   element_type: 1 | 2 | 3 | 4; // 1=GKP 2=DEF 3=MID 4=FWD
   now_cost: number; // in tenths (e.g. 65 = £6.5m)
   cost_change_event?: number;
-  cost_change_event_fall?: number;
   cost_change_start?: number;
-  cost_change_start_fall?: number;
   /** Computed by this app from the daily price snapshot (not an FPL field). */
   cost_change_day?: number;
   /** Official FPL Price Change Predictor progress. |value| >= 100 means a move is expected. */
   price_change_percent?: string;
   /** Official projection for the next update (`price_change_projections[offset=0]`). */
   price_change_projected_percent?: string;
-  price_change_hourly_rate?: number;
-  price_change_projections?: Array<{
-    offset: number;
-    projected_percent: string;
-    likelihood: number;
-  }>;
   price_change_locked_until?: string | null;
-  price_change_calibrating?: boolean;
   total_points: number;
   points_per_game: string;
   selected_by_percent: string;
   form: string;
-  value_form: string;
-  value_season: string;
   minutes: number;
   goals_scored: number;
   assists: number;
@@ -67,22 +60,23 @@ export interface FPLPlayer {
   expected_assists: string;
   expected_goal_involvements: string;
   expected_goals_conceded: string;
-  expected_goals_per_90?: number;
-  expected_assists_per_90?: number;
-  expected_goal_involvements_per_90?: number;
-  expected_goals_conceded_per_90?: number;
-  clean_sheets_per_90?: number;
-  saves_per_90?: number;
   starts: number;
-  transfers_in?: number;
-  transfers_out?: number;
   transfers_in_event: number;
   transfers_out_event: number;
   status: "a" | "d" | "i" | "n" | "s" | "u"; // available/doubtful/injured/not eligible/suspended/unavailable
   news: string;
-  news_added: string | null;
   chance_of_playing_next_round: number | null;
   chance_of_playing_this_round: number | null;
+}
+
+/** Fields FPL sends that are only needed while building the payload. */
+export interface FPLUpstreamPlayer extends FPLPlayer {
+  price_change_projections?: Array<{
+    offset: number;
+    projected_percent: string;
+    likelihood: number;
+  }>;
+  price_change_calibrating?: boolean;
 }
 
 export interface FPLEventChipPlay {
@@ -134,7 +128,7 @@ export interface FPLFixture {
 
 export interface FPLBootstrapResponse {
   teams: FPLTeam[];
-  elements: FPLPlayer[];
+  elements: FPLUpstreamPlayer[];
   element_types: Array<{
     id: number;
     singular_name: string;

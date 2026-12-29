@@ -187,6 +187,62 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe("cached payload contents", () => {
+  it("drops FPL fields the app never reads", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        Response.json(
+          url.includes("bootstrap-static")
+            ? {
+                elements: [
+                  {
+                    id: 1,
+                    team: 1,
+                    element_type: 1,
+                    now_cost: 50,
+                    code: 1,
+                    news: "",
+                    chance_of_playing_next_round: null,
+                    opta_code: "p1",
+                    price_change_projections: [
+                      { offset: 0, projected_percent: "42.0", likelihood: 1 },
+                    ],
+                  },
+                ],
+                teams: [],
+                events: [{ id: 17, is_current: true, finished: false }],
+              }
+            : [
+                {
+                  id: 9,
+                  event: 17,
+                  team_h: 1,
+                  team_a: 2,
+                  finished: true,
+                  stats: [{}],
+                  pulse_id: 3,
+                },
+              ],
+        ),
+      ),
+    );
+    const { getFplData } = await newInstance();
+    const { players, fixtures } = await getFplData();
+
+    expect(players[0]).not.toHaveProperty("opta_code");
+    expect(players[0]).not.toHaveProperty("price_change_projections");
+    // Values derived from dropped fields, and empty values, must survive.
+    expect(players[0]).toMatchObject({
+      price_change_projected_percent: "42.0",
+      price: 5,
+      news: "",
+      chance_of_playing_next_round: null,
+    });
+    expect(fixtures).toEqual([{ id: 9, event: 17, team_h: 1, team_a: 2, finished: true }]);
+  });
+});
+
 describe("getFplData under load", () => {
   it("reads the full payload once for repeated requests on one instance", async () => {
     seedPayload(1000);

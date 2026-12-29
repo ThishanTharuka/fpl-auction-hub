@@ -78,6 +78,7 @@ Replaces `next: { revalidate }` (Vercel free tier drops >2MB; FPL bootstrap ~2.6
 - Reads go through a per-instance memory copy (rechecked against `updated_at` every 30s). The returned object is shared between requests: never mutate it
 - Only one instance refreshes at a time: `fpl_refresh_lease` row, 60s, also the back-off after a failed refresh. Everyone else is served the stale payload. Never write `fpl_data` without the lease (exception: the price sync)
 - Never treat a failed read as a cache miss (`PGRST116` is the only real miss). For `fpl_daily_prices` that would wipe the price history
+- Only fields in `PLAYER_FIELDS` / `FIXTURE_FIELDS` (`lib/fpl-data.ts`) are cached. To use another FPL field, add it to the type and the list; keep the payload small
 - `ttl_ms` is a 32-bit integer: values above ~24.8 days are rejected
 
 ## Tournaments & Competitions (`lib/tournament/`)
