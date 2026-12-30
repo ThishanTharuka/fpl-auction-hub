@@ -263,6 +263,16 @@ export function LobbyContent({
                     </Button>
                   </motion.div>
                 </Link>
+                <Link href={`/auction/${id}/analysis`}>
+                  <motion.div whileTap={shouldReduce ? undefined : { scale: 0.96 }}>
+                    <Button
+                      variant="outline"
+                      className="rounded-full border border-border/80 bg-background/80 hover:bg-muted hover:border-foreground/40 text-foreground font-medium h-8.5 text-xs px-4 shadow-2xs"
+                    >
+                      Auction Analysis
+                    </Button>
+                  </motion.div>
+                </Link>
                 <motion.div
                   whileTap={shouldReduce ? undefined : { scale: 0.96 }}
                   className="ml-auto"
@@ -317,6 +327,16 @@ export function LobbyContent({
                         className="rounded-full border border-border/80 bg-background/80 hover:bg-muted text-foreground font-medium text-xs h-9 px-4 shadow-2xs"
                       >
                         Edit Team
+                      </Button>
+                    </motion.div>
+                  </Link>
+                  <Link href={`/auction/${id}/analysis`}>
+                    <motion.div whileTap={shouldReduce ? undefined : { scale: 0.96 }}>
+                      <Button
+                        variant="outline"
+                        className="rounded-full border border-border/80 bg-background/80 hover:bg-muted text-foreground font-medium text-xs h-9 px-4 shadow-2xs"
+                      >
+                        Auction Analysis
                       </Button>
                     </motion.div>
                   </Link>
