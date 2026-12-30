@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo, useRef } from "react";
+import { useEffect, useState, useMemo, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Slider } from "@/components/ui/slider";
@@ -14,9 +14,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Info, SlidersHorizontal, ClipboardList, X, ChevronUp } from "lucide-react";
+import { Info, SlidersHorizontal, ClipboardList, Download, X, ChevronUp } from "lucide-react";
+import { toast } from "sonner";
 import { applyIndexToPlayers } from "@/lib/index-calculator";
 import { parseShortlist, type ShortlistMatch } from "@/lib/player-shortlist";
+import { formatRankingText, textFileName } from "@/lib/ranking-export";
 import { cn } from "@/lib/utils";
 import type { EnrichedPlayer, WeightConfig, IndexedPlayer } from "@/lib/fpl-types";
 
@@ -238,6 +240,8 @@ const PRESETS: Preset[] = [
   },
 ];
 
+const POSITIONS = ["ALL", "GKP", "DEF", "MID", "FWD"];
+
 const DEFAULT_WEIGHTS: Record<keyof WeightConfig, number> = Object.fromEntries(
   ALL_STAT_KEYS.map((k) => [k, 1]),
 ) as Record<keyof WeightConfig, number>;
@@ -309,7 +313,46 @@ type ShortlistState = {
   raw: string;
 };
 
-export function IndexBuilderClient({ players }: Readonly<{ players: EnrichedPlayer[] }>) {
+type IndexBuilderClientProps = Readonly<{
+  /** The ranking pool. Scores are normalised across exactly these players. */
+  players: EnrichedPlayer[];
+  title?: string;
+  description?: string;
+  /** Rendered above the page title, e.g. a back link. */
+  headerSlot?: ReactNode;
+  /** Rendered between the toolbar and the rankings, e.g. pool filters. */
+  filterSlot?: ReactNode;
+  /** Changing this returns the rankings to the first page. */
+  poolKey?: string;
+  /** Rows kept after ranking. Null shows the whole pool. */
+  maxRanked?: number | null;
+  /** Extra line under a player's name. */
+  renderPlayerNote?: (playerId: number) => ReactNode;
+  emptyMessage?: string;
+  /** Adds position buttons that, unlike the presets, leave the weights alone. */
+  showPositionFilter?: boolean;
+  /** Adds a text export of the current ranking. */
+  exportOptions?: {
+    title: string;
+    /** Filters applied by the parent, listed before the position. */
+    filters: string[];
+    playerNote: (playerId: number) => string;
+  };
+}>;
+
+export function IndexBuilderClient({
+  players,
+  title = "Index Builder",
+  description = "Select metrics and adjust weights (1–10) to generate a custom performance index for auction valuation.",
+  headerSlot,
+  filterSlot,
+  poolKey = "",
+  maxRanked = 50,
+  renderPlayerNote,
+  emptyMessage = "No players to rank.",
+  showPositionFilter = false,
+  exportOptions,
+}: IndexBuilderClientProps) {
   const shouldReduce = useReducedMotion();
 
   const [weights, setWeights] = useState<Record<keyof WeightConfig, number>>(() => ({
@@ -323,9 +366,17 @@ export function IndexBuilderClient({ players }: Readonly<{ players: EnrichedPlay
   const [metricPickerOpen, setMetricPickerOpen] = useState(false);
   const [activePreset, setActivePreset] = useState<string>("All");
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [pageIndex, setPageIndex] = useState(0);
+  const [requestedPage, setPageIndex] = useState(0);
+  const [lastPoolKey, setLastPoolKey] = useState(poolKey);
+  if (poolKey !== lastPoolKey) {
+    setLastPoolKey(poolKey);
+    setPageIndex(0);
+  }
   const PAGE_SIZE = 10;
   const pickerRef = useRef<HTMLDivElement>(null);
+
+  // Text shown in the export dialog; null while it is closed.
+  const [exportText, setExportText] = useState<string | null>(null);
 
   const [shortlistOpen, setShortlistOpen] = useState(false);
   const [shortlistDraft, setShortlistDraft] = useState("");
@@ -367,32 +418,33 @@ export function IndexBuilderClient({ players }: Readonly<{ players: EnrichedPlay
 
   const ranked = useMemo<IndexedPlayer[]>(() => {
     const ids = shortlist?.ids;
-    // A pasted shortlist takes precedence over the position filter: scores are
-    // normalised across exactly the players that were pasted.
-    const shortlistPool = ids && ids.size > 0 ? players.filter((p) => ids.has(p.id)) : null;
-    const pool =
-      shortlistPool ??
-      (posFilter === "ALL" ? players : players.filter((p) => p.position === posFilter));
+    const byPosition =
+      posFilter === "ALL" ? players : players.filter((p) => p.position === posFilter);
+    // A pasted shortlist takes precedence over a preset's position: scores are
+    // normalised across exactly the players that were pasted. Where the position
+    // has its own visible buttons, both apply.
+    const shortlistPool =
+      ids && ids.size > 0
+        ? (showPositionFilter ? byPosition : players).filter((p) => ids.has(p.id))
+        : null;
+    const pool = shortlistPool ?? byPosition;
     const indexed = applyIndexToPlayers(pool, effectiveWeights);
-    // The 50 cap keeps the default ranking tidy; a shortlist shows every match.
-    return shortlistPool ? indexed : indexed.slice(0, 50);
-  }, [players, effectiveWeights, posFilter, shortlist]);
+    // The cap keeps the default ranking tidy; a shortlist shows every match.
+    return shortlistPool || maxRanked === null ? indexed : indexed.slice(0, maxRanked);
+  }, [players, effectiveWeights, posFilter, shortlist, maxRanked, showPositionFilter]);
 
   const pageCount = useMemo(
     () => Math.max(1, Math.ceil(ranked.length / PAGE_SIZE)),
     [ranked.length],
   );
 
+  // Clamped rather than reset, so a pool that shrinks live keeps the reader's page.
+  const pageIndex = Math.min(requestedPage, pageCount - 1);
+
   const displayed = useMemo(
     () => ranked.slice(pageIndex * PAGE_SIZE, (pageIndex + 1) * PAGE_SIZE),
     [ranked, pageIndex],
   );
-
-  // Reset to first page when the ranked list changes
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset pagination when filtered data changes
-    setPageIndex(0);
-  }, [ranked.length]);
 
   function setWeight(key: keyof WeightConfig, val: number) {
     setWeights((prev) => ({ ...prev, [key]: val }));
@@ -414,12 +466,59 @@ export function IndexBuilderClient({ players }: Readonly<{ players: EnrichedPlay
   function applyPreset(preset: Preset) {
     setActivePreset(preset.label);
     setPosFilter(preset.pos);
+    setPageIndex(0);
     setActiveStats(new Set(preset.active));
     setWeights({ ...DEFAULT_WEIGHTS, ...preset.weights });
   }
 
   function resetAll() {
     applyPreset(DEFAULT_PRESET);
+  }
+
+  function openExport() {
+    if (!exportOptions) return;
+    setExportText(
+      formatRankingText({
+        title: exportOptions.title,
+        filters: [
+          ...exportOptions.filters,
+          posFilter === "ALL" ? "All positions" : posFilter,
+          ...(shortlistActive ? ["Pasted list"] : []),
+        ],
+        weights: ALL_STATS.filter((s) => activeStats.has(s.key)).map((s) => ({
+          label: s.label,
+          weight: weights[s.key],
+        })),
+        rows: ranked.map((p) => ({
+          name: p.web_name,
+          team: p.team_short,
+          position: p.position,
+          score: p.index_score,
+          note: exportOptions.playerNote(p.id),
+        })),
+      }),
+    );
+  }
+
+  async function copyExport() {
+    if (exportText === null) return;
+    try {
+      await navigator.clipboard.writeText(exportText);
+      toast.success("Ranking copied to clipboard");
+      setExportText(null);
+    } catch {
+      toast.error("Could not copy to clipboard");
+    }
+  }
+
+  function downloadExport() {
+    if (exportText === null || !exportOptions) return;
+    const url = URL.createObjectURL(new Blob([exportText], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = textFileName(exportOptions.title);
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   function openShortlist() {
@@ -596,12 +695,10 @@ export function IndexBuilderClient({ players }: Readonly<{ players: EnrichedPlay
     <div className="mx-auto max-w-[1440px] px-4 sm:px-6 py-4 sm:py-6 pb-14 lg:pb-6">
       {/* Page header */}
       <div className="mb-5 sm:mb-7">
-        <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
-          Index Builder
-        </h1>
+        {headerSlot}
+        <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">{title}</h1>
         <p className="text-xs sm:text-sm text-muted-foreground mt-1 leading-relaxed">
-          Select metrics and adjust weights (1–10) to generate a custom performance index for
-          auction valuation.
+          {description}
         </p>
       </div>
 
@@ -646,6 +743,18 @@ export function IndexBuilderClient({ players }: Readonly<{ players: EnrichedPlay
                   {shortlistActive ? `Shortlist · ${shortlistCount}` : "Paste list"}
                 </Button>
               </motion.div>
+              {exportOptions && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={openExport}
+                  disabled={ranked.length === 0}
+                  className="text-[11px] text-muted-foreground rounded-full border-border/60"
+                >
+                  <Download className="size-3.5" />
+                  Export
+                </Button>
+              )}
               <span className="text-[11px] sm:text-xs text-muted-foreground">
                 {ranked.length} players
               </span>
@@ -654,6 +763,36 @@ export function IndexBuilderClient({ players }: Readonly<{ players: EnrichedPlay
               </span>
             </div>
           </div>
+
+          {filterSlot}
+
+          {showPositionFilter && (
+            <div
+              role="group"
+              aria-label="Position"
+              className="flex flex-wrap gap-1.5 px-4 sm:px-5 py-2.5 border-b border-border/50"
+            >
+              {POSITIONS.map((pos) => (
+                <button
+                  key={pos}
+                  type="button"
+                  aria-pressed={posFilter === pos}
+                  onClick={() => {
+                    setPosFilter(pos);
+                    setPageIndex(0);
+                  }}
+                  className={cn(
+                    "text-xs px-3 py-1.5 rounded-full border font-medium transition-colors",
+                    posFilter === pos
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "border-border/60 text-muted-foreground hover:text-foreground hover:bg-muted",
+                  )}
+                >
+                  {pos === "ALL" ? "All positions" : pos}
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* Unmatched names from the active shortlist */}
           <AnimatePresence>
@@ -743,6 +882,7 @@ export function IndexBuilderClient({ players }: Readonly<{ players: EnrichedPlay
                     <td className="px-4 py-3">
                       <div className="font-medium text-foreground tracking-tight">{p.web_name}</div>
                       <div className="text-[11px] text-muted-foreground">{p.team_short}</div>
+                      {renderPlayerNote?.(p.id)}
                     </td>
                     <td className="px-4 py-3">
                       <Badge
@@ -798,6 +938,7 @@ export function IndexBuilderClient({ players }: Readonly<{ players: EnrichedPlay
                   <div className="text-[11px] text-muted-foreground">
                     {p.team_short} · {p.total_points} pts
                   </div>
+                  {renderPlayerNote?.(p.id)}
                 </div>
                 <Badge
                   className={cn("text-[10px] shrink-0 rounded-full", POSITION_COLORS[p.position])}
@@ -811,10 +952,16 @@ export function IndexBuilderClient({ players }: Readonly<{ players: EnrichedPlay
             ))}
           </div>
 
+          {ranked.length === 0 && (
+            <p className="px-4 sm:px-5 py-12 text-center text-sm text-muted-foreground">
+              {emptyMessage}
+            </p>
+          )}
+
           {/* Pagination */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-2 px-4 sm:px-5 py-3 sm:py-4 text-sm text-muted-foreground border-t border-border/50 bg-muted/20">
             <span className="text-xs sm:text-sm">
-              Showing {pageIndex * PAGE_SIZE + 1}–
+              Showing {ranked.length === 0 ? 0 : pageIndex * PAGE_SIZE + 1}–
               {Math.min((pageIndex + 1) * PAGE_SIZE, ranked.length)} of {ranked.length}
             </span>
             <div className="flex gap-2">
@@ -827,7 +974,7 @@ export function IndexBuilderClient({ players }: Readonly<{ players: EnrichedPlay
                   variant="outline"
                   className="border-border/60 text-foreground hover:bg-muted text-xs sm:text-sm rounded-full"
                   disabled={pageIndex === 0}
-                  onClick={() => setPageIndex((p) => p - 1)}
+                  onClick={() => setPageIndex(pageIndex - 1)}
                 >
                   Previous
                 </Button>
@@ -841,7 +988,7 @@ export function IndexBuilderClient({ players }: Readonly<{ players: EnrichedPlay
                   variant="outline"
                   className="border-border/60 text-foreground hover:bg-muted text-xs sm:text-sm rounded-full"
                   disabled={pageIndex >= pageCount - 1}
-                  onClick={() => setPageIndex((p) => p + 1)}
+                  onClick={() => setPageIndex(pageIndex + 1)}
                 >
                   Next
                 </Button>
@@ -850,6 +997,37 @@ export function IndexBuilderClient({ players }: Readonly<{ players: EnrichedPlay
           </div>
         </div>
       </div>
+
+      {/* Export dialog */}
+      <Dialog
+        open={exportText !== null}
+        onOpenChange={(open) => {
+          if (!open) setExportText(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Export ranking</DialogTitle>
+            <DialogDescription>
+              Every player in the current ranking, with your filters and weights.
+            </DialogDescription>
+          </DialogHeader>
+          <textarea
+            readOnly
+            value={exportText ?? ""}
+            aria-label="Ranking as text"
+            className="h-64 w-full resize-y rounded-xl border border-input bg-transparent px-3 py-2 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+          />
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={downloadExport}>
+              Download .txt
+            </Button>
+            <Button type="button" onClick={copyExport}>
+              Copy
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Paste-a-list dialog */}
       <Dialog open={shortlistOpen} onOpenChange={setShortlistOpen}>
