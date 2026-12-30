@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
+import { classifyAvailable, fetchLeagueNominations } from "@/lib/auction-pool";
 import { useAuth } from "@/components/auth-provider";
 import { useServerClock } from "@/lib/use-server-clock";
 import { ChatDrawer } from "@/components/auction-chat/chat-drawer";
@@ -183,7 +184,7 @@ export function AuctioneerContent({ initialPlayers }: { initialPlayers: Enriched
           )
           .eq("league_id", id)
           .order("created_at", { ascending: true }),
-        supabase.from("auction_nominations").select("fpl_player_id, status").eq("league_id", id),
+        fetchLeagueNominations(supabase, id).then((data) => ({ data })),
       ]);
 
       if (lg) {
@@ -239,15 +240,12 @@ export function AuctioneerContent({ initialPlayers }: { initialPlayers: Enriched
       }
 
       if (noms) {
-        const nominated = new Set<number>();
+        const owned = new Set((results ?? []).map((r) => r.fpl_player_id));
         const unsold = new Set<number>();
-        for (const n of noms) {
-          nominated.add(n.fpl_player_id);
-          if (n.status === "unsold" || n.status === "cancelled") {
-            unsold.add(n.fpl_player_id);
-          }
+        for (const [playerId, entry] of classifyAvailable(noms, owned)) {
+          if (entry.status === "unsold") unsold.add(playerId);
         }
-        setHasNominatedIds(nominated);
+        setHasNominatedIds(new Set(noms.map((n) => n.fpl_player_id)));
         setUnsoldIds(unsold);
       }
 
@@ -636,6 +634,7 @@ export function AuctioneerContent({ initialPlayers }: { initialPlayers: Enriched
   });
 
   const availablePlayers = useMemo(() => {
+    const released: EnrichedPlayer[] = [];
     const unsold: EnrichedPlayer[] = [];
     const notNominated: EnrichedPlayer[] = [];
     for (const p of players) {
@@ -643,17 +642,28 @@ export function AuctioneerContent({ initialPlayers }: { initialPlayers: Enriched
       if (p.id === nomination?.fpl_player_id) continue;
       if (unsoldIds.has(p.id)) {
         unsold.push(p);
-      } else if (!hasNominatedIds.has(p.id)) {
+      } else if (hasNominatedIds.has(p.id)) {
+        // Put up before, didn't go unsold, and no team owns them: the sale was undone.
+        released.push(p);
+      } else {
         notNominated.push(p);
       }
     }
-    return { unsold, notNominated };
+    return { released, unsold, notNominated };
   }, [players, soldIds, unsoldIds, hasNominatedIds, nomination?.fpl_player_id]);
 
   function formatPositionList(pos: (typeof POSITION_ORDER)[number]): string {
+    const posReleased = availablePlayers.released.filter((p) => p.position === pos);
     const posUnsold = availablePlayers.unsold.filter((p) => p.position === pos);
     const posNotNominated = availablePlayers.notNominated.filter((p) => p.position === pos);
     const lines: string[] = [];
+    if (posReleased.length > 0) {
+      lines.push(`${pos} — Released`);
+      for (const p of posReleased) {
+        lines.push(`• ${p.web_name} (${p.team_short})`);
+      }
+      lines.push("");
+    }
     if (posUnsold.length > 0) {
       lines.push(`${pos} — Unsold / Cancelled`);
       for (const p of posUnsold) {
@@ -817,7 +827,7 @@ export function AuctioneerContent({ initialPlayers }: { initialPlayers: Enriched
               Unsold & Available
             </span>
             <Badge variant="outline" className="text-[10px] text-primary border-border">
-              {availablePlayers.unsold.length}
+              {availablePlayers.released.length + availablePlayers.unsold.length}
             </Badge>
           </button>
 
@@ -1166,8 +1176,8 @@ export function AuctioneerContent({ initialPlayers }: { initialPlayers: Enriched
                     Unsold & Available Players
                   </h3>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    {availablePlayers.unsold.length} unsold · {availablePlayers.notNominated.length}{" "}
-                    not nominated
+                    {availablePlayers.released.length} released · {availablePlayers.unsold.length}{" "}
+                    unsold · {availablePlayers.notNominated.length} not nominated
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -1176,7 +1186,10 @@ export function AuctioneerContent({ initialPlayers }: { initialPlayers: Enriched
                     variant="outline"
                     className="border-border text-muted-foreground hover:bg-secondary h-8 px-3 text-xs"
                     disabled={
-                      availablePlayers.unsold.length + availablePlayers.notNominated.length === 0
+                      availablePlayers.released.length +
+                        availablePlayers.unsold.length +
+                        availablePlayers.notNominated.length ===
+                      0
                     }
                   >
                     Copy
@@ -1205,7 +1218,8 @@ export function AuctioneerContent({ initialPlayers }: { initialPlayers: Enriched
                 ))}
               </div>
               <div className="overflow-y-auto p-4 space-y-4">
-                {availablePlayers.unsold.length === 0 &&
+                {availablePlayers.released.length === 0 &&
+                  availablePlayers.unsold.length === 0 &&
                   availablePlayers.notNominated.length === 0 && (
                     <p className="text-sm text-muted-foreground italic text-center py-8">
                       All players have been sold or are currently being nominated.
@@ -1214,11 +1228,12 @@ export function AuctioneerContent({ initialPlayers }: { initialPlayers: Enriched
                 {POSITION_ORDER.filter(
                   (pos) => availablePosFilter === "ALL" || pos === availablePosFilter,
                 ).map((pos) => {
+                  const posReleased = availablePlayers.released.filter((p) => p.position === pos);
                   const posUnsold = availablePlayers.unsold.filter((p) => p.position === pos);
                   const posNotNominated = availablePlayers.notNominated.filter(
                     (p) => p.position === pos,
                   );
-                  if (posUnsold.length === 0 && posNotNominated.length === 0) {
+                  if (posReleased.length + posUnsold.length + posNotNominated.length === 0) {
                     return null;
                   }
                   return (
@@ -1235,6 +1250,24 @@ export function AuctioneerContent({ initialPlayers }: { initialPlayers: Enriched
                           Copy
                         </button>
                       </div>
+                      {posReleased.length > 0 && (
+                        <div className="mb-2">
+                          <div className="text-[10px] text-primary uppercase tracking-wider mb-1">
+                            Released
+                          </div>
+                          <div className="space-y-0.5">
+                            {posReleased.map((p) => (
+                              <div
+                                key={p.id}
+                                className="flex items-center justify-between text-xs bg-muted rounded px-2.5 py-1"
+                              >
+                                <span className="text-foreground">{p.web_name}</span>
+                                <span className="text-muted-foreground">{p.team_short}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                       {posUnsold.length > 0 && (
                         <div className="mb-2">
                           <div className="text-[10px] text-yellow-400 uppercase tracking-wider mb-1">
