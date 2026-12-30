@@ -1,5 +1,17 @@
 # Changelog
 
+# [1.36.0](https://github.com/ThishanTharuka/fpl-auction-hub/compare/v1.35.3...v1.36.0) (2026-12-30)
+
+
+### Bug Fixes
+
+* **auction:** list released players in the auctioneer's available list ([7bf1763](https://github.com/ThishanTharuka/fpl-auction-hub/commit/7bf17633cde943af02f58ff0e2d20ebed4d3a712))
+
+
+### Features
+
+* **auction:** add auction analysis page for released and unsold players ([b891c2b](https://github.com/ThishanTharuka/fpl-auction-hub/commit/b891c2b1bc51228e4477b842a37f03ed4b8b8790))
+
 ## [1.35.3](https://github.com/ThishanTharuka/fpl-auction-hub/compare/v1.35.2...v1.35.3) (2026-12-29)
 
 
